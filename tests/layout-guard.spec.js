@@ -98,8 +98,9 @@ for (const width of englishWidths) test.describe(`english header ${width}`, () =
     }
     const title = page.locator('.workspace-title');
     if (await title.count()) {
-      const expected = (await page.title()).replace(/ · KairoTrade$/, '');
-      expect(await title.evaluate(el => el.textContent)).toBe(expected);
+      // A redirect (/agent-watch to /watch) can land between two reads, and the document title follows the header in
+      // an effect, so read the header once and wait for the document title to match it.
+      await expect(page).toHaveTitle(`${await title.textContent()} · KairoTrade`);
     }
   });
 });
@@ -120,7 +121,8 @@ for (const lang of ['en', 'zh']) for (const signedIn of [false, true]) test.desc
       const r = el.getBoundingClientRect();
       return { width: r.width, height: r.height, hidden: getComputedStyle(el).clipPath === 'inset(50%)', whole: el.scrollWidth <= el.clientWidth, text: el.textContent };
     });
-    expect(title.text).toBe((await page.title()).replace(/ · KairoTrade$/, ''));
+    // The document title follows the header in an effect, so wait for it instead of reading it once.
+    await expect(page).toHaveTitle(`${title.text} · KairoTrade`);
     const ok = title.hidden ? title.width <= 1 && title.height <= 1 : title.whole;
     expect(ok, JSON.stringify(title)).toBe(true);
   });

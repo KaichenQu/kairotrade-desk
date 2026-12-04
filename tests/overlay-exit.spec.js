@@ -54,9 +54,12 @@ for (const surface of ['Watchlist', 'Recent research', 'Plans']) {
           position: 'fixed', left: `${x - 20}px`, top: `${y - 20}px`, width: '40px', height: '40px', zIndex: '10000',
         });
         document.body.append(backgroundButton);
-        const sample = event => {
-          if (event.target !== el || event.pseudoElement || event.propertyName !== 'opacity' || el.open) return;
-          el.removeEventListener('transitionrun', sample);
+        // Sample right after close() drops `open`, in the task that closed it. Transition events are no clock for this:
+        // Chromium sends them from main-thread frames, and when the main thread is busy for longer than the exit it
+        // sends transitionrun after the exit has ended, or never once the closed dialog is removed.
+        const sample = new MutationObserver(() => {
+          if (el.open) return;
+          sample.disconnect();
           const animations = el.getAnimations();
           window.overlayExit = {
             connected: el.isConnected,
@@ -71,16 +74,20 @@ for (const surface of ['Watchlist', 'Recent research', 'Plans']) {
             target: document.elementFromPoint(x, y) === backgroundButton,
             durations: Object.fromEntries(animations.map(animation => [animation.transitionProperty, animation.effect.getTiming().duration])),
           };
-          // The exit is painted once opacity has run its full 200 ms. On the busy desk under CPU load Chromium can cancel
-          // all four transitions at elapsed 0.201 s, where display and overlay flip, instead of ending them, so `finished`
-          // rejects; a cancel counts only if it came that late.
-          const ended = event => {
-            if (event.target === el && !event.pseudoElement && event.propertyName === 'opacity' && event.elapsedTime >= 0.2) window.opacityExitFinished = true;
-          };
-          el.addEventListener('transitionend', ended);
-          el.addEventListener('transitioncancel', ended);
-        };
-        el.addEventListener('transitionrun', sample);
+          // The exit is painted once opacity has run its full 200 ms on the page's animation timeline. On the busy desk under
+          // CPU load Chromium can cancel all four transitions at 201 ms, where display and overlay flip, instead of
+          // finishing them, and when the main thread is starved it cancels them before it ever learns the compositor's
+          // start time; a cancel counts only if it came 200 ms after the start, or after the close when no start arrived.
+          const closedAt = performance.now();
+          const opacity = animations.find(animation => animation.transitionProperty === 'opacity');
+          let start = null;
+          opacity.ready.then(() => { start = opacity.startTime; }, () => {});
+          opacity.addEventListener('finish', () => { window.opacityExitFinished = true; });
+          opacity.addEventListener('cancel', event => {
+            if (event.timelineTime - (start ?? closedAt) >= 200) window.opacityExitFinished = true;
+          });
+        });
+        sample.observe(el, { attributes: true, attributeFilter: ['open'] });
       });
 
       if (dismissal === 'Escape') await page.keyboard.press('Escape');

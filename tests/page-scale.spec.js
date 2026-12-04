@@ -381,6 +381,8 @@ for (const signedIn of [false, true]) test.describe('page scale ' + (signedIn ? 
   // In a short window the drawing strip either fits its pane or folds behind one button; every tool stays reachable.
   test('画线工具 short window', async ({ page }) => {
     await open(page, '/desk');
+    // The strip mounts with the chart, after the shell; the fold check below reads it, so wait until it exists.
+    await expect(page.locator('.studio-draw')).toBeVisible();
     for (const [width, height] of [[864, 534], [700, 534], [1024, 534], [1280, 534], [785, 485], [691, 427], [1024, 640]]) {
       await page.setViewportSize({ width, height });
       await settle(page);
