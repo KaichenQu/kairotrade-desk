@@ -214,6 +214,21 @@
   .market-home .rw-market-head .ui-segmented button { white-space: nowrap; padding-inline: var(--space-2); }
 }
 
+@media (max-width: 420px) {
+  .market-home .rw-market-head .ui-segmented { width: 100%; }
+  .market-home .rw-market-head .ui-segmented button { padding-inline: var(--space-1); }
+}
+@media (max-width: 360px) {
+  .market-home .rw-market-table table { table-layout: auto; }
+  .market-home .rw-market-table :is(th, td) { padding-inline: var(--space-1); }
+  .market-home .rw-market-table th:nth-child(n) { width: auto; white-space: normal; }
+  .market-home .rw-market-table th:first-child,
+  .market-home .rw-market-table td:first-child { padding-inline-start: 0; }
+  .market-home .rw-market-table th:last-child,
+  .market-home .rw-market-table td:last-child { padding-inline-end: 0; }
+  .market-home .rw-market-table .rw-market-spark svg { max-width: 100%; }
+}
+
 /* Market leads as a raised reading surface; the research rail sits one tier below it. */
 .market-home .rw-home { gap: var(--space-5); }
 .market-home .mh-markets {

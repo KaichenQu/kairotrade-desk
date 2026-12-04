@@ -225,7 +225,7 @@ test.describe("中文新闻速递", () => {
     await expect(news.getByRole("button", { name: /刷新/ })).toHaveCount(0);
   });
 
-  test("English controls list the source headline for untranslated articles instead of Source N", async ({
+  test("English controls show a readable original in the main feed even when translation is unavailable", async ({
     page,
   }) => {
     await page.route("**/api/news*", (route) =>
@@ -237,8 +237,8 @@ test.describe("中文新闻速递", () => {
       }),
     );
     const news = await openNews(page, true);
-    await news.locator(".news-untranslated > summary", { hasText: "Untranslated news" }).filter({ has: page.locator(".ui-badge", { hasText: /^1$/ }) }).click();
-    await expect(news.getByText(originalTitle, { exact: true })).toBeVisible();
+    await expect(news.getByRole("heading", { name: originalTitle, exact: true })).toBeVisible();
+    await expect(news.locator('a[href^="http"]')).toHaveCount(0);
     await expect(news.getByText(/^Source \d+$/)).toHaveCount(0);
   });
 
@@ -581,7 +581,7 @@ test.describe("中文新闻速递", () => {
       route.fulfill({ json: { articles: [article], translationStatus: "translated" } }),
     );
     let streams = 0;
-    await page.route("**/api/news/stream", (route) => {
+    await page.route("**/api/news/stream?*", (route) => {
       streams += 1;
       return route.fulfill(streamBody(streams === 1
         ? sse(["snapshot", { articles: [article], translationStatus: "translated" }], ["news", { articles: [breaking] }])
@@ -613,7 +613,7 @@ test.describe("中文新闻速递", () => {
     let release;
     const scrolled = new Promise((resolve) => { release = resolve; });
     let streams = 0;
-    await page.route("**/api/news/stream", async (route) => {
+    await page.route("**/api/news/stream?*", async (route) => {
       streams += 1;
       if (streams === 1)
         return route.fulfill(streamBody(sse(["snapshot", { articles, translationStatus: "translated" }])));
@@ -650,7 +650,7 @@ test.describe("中文新闻速递", () => {
     let release;
     const scrolled = new Promise((resolve) => { release = resolve; });
     let streams = 0;
-    await page.route("**/api/news/stream", async (route) => {
+    await page.route("**/api/news/stream?*", async (route) => {
       streams += 1;
       if (streams === 1)
         return route.fulfill(streamBody(sse(["snapshot", { articles, translationStatus: "translated" }])));
@@ -695,7 +695,7 @@ test.describe("中文新闻速递", () => {
       sse(["status", { stale: true }]),
     ];
     let streams = 0;
-    await page.route("**/api/news/stream", async (route) => {
+    await page.route("**/api/news/stream?*", async (route) => {
       const index = streams++;
       if (index > 0) await opens[Math.min(index, 2) - 1];
       return route.fulfill(streamBody(frames[Math.min(index, 2)]));
@@ -742,7 +742,7 @@ test.describe("中文新闻速递", () => {
       route.fulfill({ json: { articles: [article], translationStatus: "translated" } }),
     );
     let streams = 0;
-    await page.route("**/api/news/stream", (route) => {
+    await page.route("**/api/news/stream?*", (route) => {
       streams += 1;
       return route.fulfill(streamBody(sse(["snapshot", { articles: [article], translationStatus: "translated" }])));
     });

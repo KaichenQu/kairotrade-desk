@@ -23,7 +23,7 @@ export function TickerCard({
         <h3 className="dr-symbol"><CompanyLogo symbol={ticker.ticker} />{ticker.ticker}</h3>
         <Link to={`/desk?symbol=${encodeURIComponent(ticker.ticker)}`} aria-label={chartLabel} title={chartLabel}><ChartCandlestick size={16} aria-hidden="true" /></Link>
       </header>
-      <StatTile label={ui("记录", "Records")} value={dataset === "offexchange" ? ticker.observedTotalVolume == null ? "—" : ui(`${count(ticker.observedTotalVolume)} 股`, `${count(ticker.observedTotalVolume)} shares`) : ui(`${ticker.totalEvents} 笔`, `${ticker.totalEvents} ${ticker.totalEvents === 1 ? "record" : "records"}`)} />
+      <StatTile label={ui("记录", "Records")} value={dataset === "offexchange" ? ticker.observedTotalVolume == null ? "—" : ui(`${count(ticker.observedTotalVolume)} 股`, `${count(ticker.observedTotalVolume)} shares`) : ui(`${ticker.totalEvents} 笔`, ticker.totalEvents === 1 ? "1 record" : `${ticker.totalEvents} records`)} />
       {/* `interpretation` repeats these counts, so the tile shows the numbers. */}
       {dataset !== "offexchange" && <p className="dr-ticker-split">
         <span className={ticker.buyEvents ? "up" : undefined}>{ui(`买入 ${ticker.buyEvents}`, `Buy ${ticker.buyEvents}`)}</span>
@@ -35,7 +35,7 @@ export function TickerCard({
             ? ticker.shortVolumePercent != null
               ? ui(`卖空成交占比 ${ticker.shortVolumePercent.toFixed(1)}%`, `Short volume share ${ticker.shortVolumePercent.toFixed(1)}%`)
               : ui("占比无法计算", "Share not computable")
-            : ui(`${ticker.actorCount} 位申报主体`, `${ticker.actorCount} ${ticker.actorCount === 1 ? "filer" : "filers"}`)}
+            : ui(`${ticker.actorCount} 位申报主体`, ticker.actorCount === 1 ? "1 filer" : `${ticker.actorCount} filers`)}
         </span>
         <Link
           to={insightResearchLink(insights, ticker)}

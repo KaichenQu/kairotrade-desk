@@ -1,3 +1,4 @@
+import { getLang } from "../../../i18n";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { AutoscaleInfo, IChartApi, ISeriesApi, ISeriesPrimitive, ISeriesPrimitivePaneRenderer, ISeriesPrimitivePaneView, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 import type { Bar } from "../../../lib/helpers";
@@ -246,6 +247,7 @@ export function useStructureLayer({ api, bars, isDaily, chartType, style, patter
     attachedTo.current = { chart: main.chart, series: target };
   }, [isDaily, chartType]);
 
-  useEffect(() => { render(); }, [report, failed, bars, isDaily, style]);
+  const lang = getLang();
+  useEffect(() => { render(); }, [report, failed, bars, isDaily, style, lang]);
   return status;
 }

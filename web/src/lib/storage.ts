@@ -32,6 +32,7 @@ export const KEYS = {
   chartPaneHeights: key('kairo-chart-pane-heights-v1', 'local', false),
   sessionLevels: key('ab-session-levels', 'local', false),
   newsCache: key('ab-news-zh-v1', 'local', false),
+  newsCacheEn: key('ab-news-en-v1', 'local', false),
   // Suffix `<exchange>:<symbol>` goes between the base and the owner.
   aiSignals: key('kairo-ai-signals', 'local', true),
   // Chart drawings; suffix `<exchange>:<symbol>` like aiSignals, no interval, so a drawing shows on every period.

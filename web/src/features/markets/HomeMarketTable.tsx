@@ -6,6 +6,7 @@ import { getLang, ui } from '../../i18n';
 import { useIntradaySnapshot, useIntradaySparks, type IntradayItem } from '../../lib/useIntradaySparks';
 import { MarketRow, MarketTableHead, price, quotesLoading, signed, type MarketRowData as Row } from './MarketRow';
 import StateLine from '../../components/ui/StateLine';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useAccountAccess } from '../../lib/accountAccess';
 import { StatTile, StatTiles } from '../../components/ui/StatTile';
 import { Number as QuoteNumber } from '../../components/ui/Number';
@@ -25,14 +26,8 @@ const FUTURES_QUOTES: Record<string, string> = { 'CME_MINI:MES1!': 'MES=F', 'CME
 const INTRADAY_OBSERVATION_LAG_MS = 30 * 60_000;
 const marketTimeZone = 'America/New_York';
 const marketDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeZone: marketTimeZone });
-const marketDate = {
-  en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: marketTimeZone }),
-  zh: new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeZone: marketTimeZone }),
-};
-const marketTime = {
-  en: new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZone: marketTimeZone }),
-  zh: new Intl.DateTimeFormat('zh-CN', { timeStyle: 'short', timeZone: marketTimeZone }),
-};
+const marketDate = (asOf: Date) => new Intl.DateTimeFormat(ui('zh-CN', 'en-US'), { dateStyle: 'medium', timeZone: marketTimeZone }).format(asOf);
+const marketTime = (asOf: Date) => new Intl.DateTimeFormat(ui('zh-CN', 'en-US'), { timeStyle: 'short', timeZone: marketTimeZone }).format(asOf);
 
 function indexQuoteStatus(item: IntradayItem | undefined, refreshTime: number | null) {
   if (item?.price == null) return;
@@ -45,18 +40,19 @@ function indexQuoteStatus(item: IntradayItem | undefined, refreshTime: number | 
   // A prior New York date is still the latest observation over weekends and market holidays.
   if (marketDay.format(asOf) !== marketDay.format(refreshTime)) {
     if (staleStatus) return staleStatus;
-    const date = marketDate[getLang()].format(asOf);
+    const date = marketDate(asOf);
     return <time className="mh-index-status" dateTime={asOf.toISOString()}>{ui(`截至 ${date}`, `As of ${date}`)}</time>;
   }
   // Age controls whether to show the observation time. The feed owns the stale flag.
   if (item.stale || refreshTime - asOf.getTime() > INTRADAY_OBSERVATION_LAG_MS) {
-    const time = marketTime[getLang()].format(asOf);
+    const time = marketTime(asOf);
     return <time className="mh-index-status" dateTime={asOf.toISOString()}>{ui(`截至美东 ${time}`, `As of ${time} ET`)}</time>;
   }
 }
 
 export default function HomeMarketTable({ favorites }: { favorites: string[] }) {
   const id = useId();
+  const compact = useMediaQuery('(max-width: 420px)');
   const [searchParams, setSearchParams] = useSearchParams();
   const { authenticated } = useAccountAccess();
   const fromUrl = searchParams.get('market');
@@ -99,7 +95,7 @@ export default function HomeMarketTable({ favorites }: { favorites: string[] }) 
   return <section className="rw-market-table" aria-labelledby={`${id}-title`} aria-busy={rows.some(row => quotesLoading(intraday.get(row.sparkKey)))}>
     <div className="rw-market-head"><h2 id={`${id}-title`}>{ui('行情', 'Markets')}</h2>
       <Segmented label={ui('行情分类', 'Market categories')} size="sm" value={tab} onChange={value => changeTab(value as Tab)}
-        items={[{ value: 'favorites', label: ui('自选', 'Watchlist') }, { value: 'positions', label: ui('观察仓', 'Positions') }, { value: 'indices', label: ui('指数', 'Indices') }, { value: 'futures', label: ui('期货', 'Futures') }, { value: 'sectors', label: ui('板块', 'Sectors') }]} />
+        items={[{ value: 'favorites', label: compact ? ui('自选', 'Saved') : ui('自选', 'Watchlist') }, { value: 'positions', label: compact ? ui('观察仓', 'Picks') : ui('观察仓', 'Watch picks') }, { value: 'indices', label: ui('指数', 'Indices') }, { value: 'futures', label: ui('期货', 'Futures') }, { value: 'sectors', label: ui('板块', 'Sectors') }]} />
     </div>
     <div className="mh-index-cards" data-mk="spotlight"><StatTiles label={ui('主要指数', 'Major indices')}>{MAJOR_INDEXES.map(symbol => {
       const item = indexSnapshot.get(symbol);
@@ -111,14 +107,14 @@ export default function HomeMarketTable({ favorites }: { favorites: string[] }) 
     <div className="rw-table-scroll"><table className={tab === 'positions' ? 'rw-market-picks' : undefined}><MarketTableHead extra={tab === 'positions' && <WatchPickHead />} />
     <tbody key={tab} className="rw-market-rows">{rows.map(row => <MarketRow key={row.ticker} row={row} item={intraday.get(row.sparkKey)}
       extra={row.pick && <WatchPickCells pick={row.pick} item={intraday.get(row.sparkKey)} />} />)}</tbody></table>{rows.length === 0 && (tab === 'positions' && watch.list === null
-      ? <StateLine kind="loading">{ui('正在读取观察仓…', 'Loading watch positions…')}</StateLine>
+      ? <StateLine kind="loading">{ui('正在读取观察仓…', 'Loading watch picks…')}</StateLine>
       : tab === 'positions' && watch.list === 'failed'
-        ? <StateLine kind="error" action={{ label: ui('重试', 'Retry'), onClick: watch.retry }}>{ui('观察仓暂不可用', 'Watch positions unavailable')}</StateLine>
+        ? <StateLine kind="error" action={{ label: ui('重试', 'Retry'), onClick: watch.retry }}>{ui('观察仓暂不可用', 'Watch picks unavailable')}</StateLine>
       : tab === 'sectors' && sectorList === null
       ? <StateLine kind="loading">{ui('正在读取板块行情…', 'Loading sectors…')}</StateLine>
       : tab === 'sectors' && sectorList === 'failed'
         ? <StateLine kind="error" action={{ label: ui('重试', 'Retry'), onClick: () => setSectorAttempt(count => count + 1) }}>{ui('行情暂不可用', 'Market data unavailable')}</StateLine>
-        : <StateLine kind="empty">{tab === 'favorites' ? ui('暂无自选', 'No watchlist symbols') : tab === 'positions' ? ui('暂无观察仓', 'No watch positions') : '—'}</StateLine>)}</div>
+        : <StateLine kind="empty">{tab === 'favorites' ? ui('暂无自选', 'No watchlist symbols') : tab === 'positions' ? ui('暂无观察仓', 'No watch picks') : '—'}</StateLine>)}</div>
     {rows.some(row => intraday.get(row.sparkKey)?.pending) && <span className="rw-market-state">{ui('行情待更新', 'Quotes not updated')}</span>}
     {rows.some(row => intraday.get(row.sparkKey)?.stale || row.sector?.status === 'stale') && <span className="rw-market-state">{ui('行情已过期', 'Quotes stale')}</span>}
   </section>;

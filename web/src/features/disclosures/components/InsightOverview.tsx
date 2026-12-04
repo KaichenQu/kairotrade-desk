@@ -61,7 +61,7 @@ export function InsightOverview({
               {insights.window.basis === "transaction_date"
                 ? ui("近 30 日有效样本", "Valid sample, last 30 days")
                 : ui("有效样本", "Valid sample")}{" "}
-              {ui(`${count(insights.coverage.eligibleRows)} 条`, count(insights.coverage.eligibleRows))}
+              {ui(`${count(insights.coverage.eligibleRows)} 条`, `${count(insights.coverage.eligibleRows)} rows`)}
             </span>
             {insights.coverage.missingDateRows > 0 && (
               <span>{ui(`缺少交易日期 ${insights.coverage.missingDateRows} 条`, `${insights.coverage.missingDateRows} missing transaction date`)}</span>

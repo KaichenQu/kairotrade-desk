@@ -97,7 +97,7 @@ export function barsToFocusText(bars: Bar[], sym: string, ex: string, iv: string
   return [
     `${ex}:${sym} ${iv} — ${win.length}-bar sliding window (Pacific Time, newest last).`,
     ui(
-      `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} 位于 EMA20(${lastEma.toFixed(2)}) ${last.close >= lastEma ? '上方' : '下方'}.`,
+      `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} 位于 EMA20(${lastEma.toFixed(2)}) ${last.close >= lastEma ? ui('上方', 'above') : ui('下方', 'below')}.`,
       `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} is ${last.close >= lastEma ? 'above' : 'below'} EMA20 (${lastEma.toFixed(2)}).`,
     ),
     ``,
@@ -136,7 +136,7 @@ export function barsToDailyText(bars: Bar[], sym: string, ex: string, iv: string
   return [
     `${ex}:${sym} ${iv} — ${win.length}-bar sliding window (newest last).`,
     ui(
-      `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} 位于 EMA20(${lastEma.toFixed(2)}) ${last.close >= lastEma ? '上方' : '下方'}.`,
+      `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} 位于 EMA20(${lastEma.toFixed(2)}) ${last.close >= lastEma ? ui('上方', 'above') : ui('下方', 'below')}.`,
       `Window High: ${hi}   Window Low: ${lo}   Last close ${last.close} is ${last.close >= lastEma ? 'above' : 'below'} EMA20 (${lastEma.toFixed(2)}).`,
     ),
     ``,

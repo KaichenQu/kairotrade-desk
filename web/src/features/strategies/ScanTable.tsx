@@ -1,7 +1,7 @@
 import { useId, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { ui } from '../../i18n';
+import { languageTag, ui } from '../../i18n';
 import CompanyLogo from '../../components/CompanyLogo';
 import Skeleton from '../../components/ui/Skeleton';
 import { useCredits } from '../../contexts/CreditsContext';
@@ -43,7 +43,7 @@ function Ladder({ row }: { row: ScanCandidate }) {
   const style: Vars = { '--entry': pct(g.entry), '--stop': pct(g.stop), '--target': pct(g.target), '--nc': pct(g.noChase), '--sl': pct(g.stopLabel), '--tl': pct(g.targetLabel), ...(g.price == null ? {} : { '--px': pct(g.price) }) };
   const beyond = (clipped: boolean) => (clipped ? ui('（超出刻度）', ' (beyond the scale)') : '');
   const label = ui(
-    `止损 ${f(row.stop)}${beyond(g.stopClipped)}，入场 ${f(row.entry)}，不追价 ${f(row.noChase)}，目标 ${f(row.target1)}${beyond(g.targetClipped)}${row.price == null ? '' : `，现价 ${f(row.price)}`}`,
+    `止损 ${f(row.stop)}${beyond(g.stopClipped)}，入场 ${f(row.entry)}，不追价 ${f(row.noChase)}，目标 ${f(row.target1)}${beyond(g.targetClipped)}${row.price == null ? '' : ui(`，现价 ${f(row.price)}`, `, price ${f(row.price)}`)}`,
     `Stop ${f(row.stop)}${beyond(g.stopClipped)}, entry ${f(row.entry)}, no chase ${f(row.noChase)}, target ${f(row.target1)}${beyond(g.targetClipped)}${row.price == null ? '' : `, price ${f(row.price)}`}`,
   );
   return <div className="scan-lad" role="img" aria-label={label} style={style}>
@@ -89,7 +89,8 @@ function Quality({ value }: { value: ScanCandidate['quality'] }) {
 function Detail({ row, shares }: { row: ScanCandidate; shares: number | undefined }) {
   const f = (value: number) => formatLevel(value, row.decimals);
   // A third entry marks model-written Chinese text (S8), shown as it arrives in both UI languages.
-  type Item = [string, string] | [string, string, 'zh'];
+  const language = languageTag();
+  type Item = [string, string, (typeof language)?];
   const items: Item[] = [
     ...(row.price == null ? [] : [[ui('现价', 'Price'), f(row.price)] as Item]),
     [ui('入场', 'Entry'), f(row.entry)],
@@ -99,12 +100,12 @@ function Detail({ row, shares }: { row: ScanCandidate; shares: number | undefine
     [ui('目标 1', 'Target 1'), f(row.target1)],
     [ui('最长持有', 'Max hold'), ui(`${row.maxHoldDays} 日`, `${row.maxHoldDays} days`)],
     ...(shares == null ? [] : [[ui('股数', 'Shares'), String(shares)] as Item]),
-    ...(row.catalyst ? [[ui('催化', 'Catalyst'), row.catalyst, 'zh'] as Item] : []),
-    ...(row.riskFlags.length ? [[ui('风险', 'Risks'), join(row.riskFlags), 'zh'] as Item] : []),
+    ...(row.catalyst ? [[ui('催化', 'Catalyst'), row.catalyst, language] as Item] : []),
+    ...(row.riskFlags.length ? [[ui('风险', 'Risks'), join(row.riskFlags), language] as Item] : []),
   ];
   // The model comment leads the expansion; the levels follow as a quiet grid.
   return <div className="scan-detail-body">
-    {row.comment && <p lang="zh">{row.comment}</p>}
+    {row.comment && <p lang={language}>{row.comment}</p>}
     <dl>{items.map(([term, value, lang]) => <div key={term}><dt>{term}</dt><dd lang={lang}>{value}</dd></div>)}</dl>
   </div>;
 }

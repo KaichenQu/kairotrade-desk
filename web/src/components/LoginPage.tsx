@@ -159,10 +159,10 @@ export default function LoginPage({ onBypass, onComplete, onLanguageChange }: Pr
             variant="ghost"
             size="sm"
             className="auth-lang"
-            lang="en"
+            lang={getLang() === "zh" ? "en" : "zh-CN"}
             onClick={() => onLanguageChange(getLang() === "zh" ? "en" : "zh")}
           >
-            {ui("English", "Chinese")}
+            {ui("中文", "English", getLang() === "zh" ? "en" : "zh")}
           </Button>
         </span>
         <div className="auth-brand">

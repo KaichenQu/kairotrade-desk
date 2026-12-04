@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { fetchScan, type ScanRun } from '../../lib/scan';
 import { unchanged, useRefreshTick } from './useStrategies';
@@ -14,16 +15,17 @@ export function useScan(date: string | null, enabled: boolean) {
   const [state, setState] = useState<ScanState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const tick = useRefreshTick(enabled);
+  const lang = getLang();
   const shown = useRef(state);
   shown.current = state;
-  const answered = useRef<{ date: string | null; attempt: number } | null>(null);
+  const answered = useRef<{ date: string | null; attempt: number; lang: typeof lang } | null>(null);
   useEffect(() => {
     // Signing out and back in (maybe as someone else) must load with a loading state, not refresh the old answer.
     if (!enabled) { answered.current = null; return; }
     const last = answered.current;
-    answered.current = { date, attempt };
+    answered.current = { date, attempt, lang };
     const current = shown.current;
-    const sameAttempt = last?.attempt === attempt;
+    const sameAttempt = last?.attempt === attempt && last.lang === lang;
     // The page swaps an unlisted ?date for the served one; that run is already here. A retry always refetches.
     if (date && sameAttempt && last?.date !== date && current.kind === 'ready' && current.run.date === date) return;
     const background = sameAttempt && last?.date === date && current.kind !== 'loading';
@@ -38,6 +40,6 @@ export function useScan(date: string | null, enabled: boolean) {
       () => { if (!controller.signal.aborted && !background) setState({ kind: 'error' }); },
     );
     return () => controller.abort();
-  }, [date, enabled, attempt, tick]);
+  }, [date, enabled, attempt, tick, lang]);
   return { state, retry: () => setAttempt(n => n + 1) };
 }

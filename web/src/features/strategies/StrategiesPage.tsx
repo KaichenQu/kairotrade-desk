@@ -42,7 +42,7 @@ function Footer({ run }: { run: ScanRun }) {
       <li>{ui('每笔风险 ≤ 账户 1%，股数 = 账户 × 1% ÷ R，不超过账户 ÷ 入场价', 'Risk per trade ≤ 1% of the account; shares = account × 1% ÷ R, at most account ÷ entry')}</li>
     </ul>
     <div className="scan-notes">
-      {lockedCount > 0 && <p className="scan-note">{ui(`已排除 ${lockedCount} 只锁价股${locked.length ? `：${locked.join('、')}` : ''}`, `Excluded ${lockedCount} locked-price stocks${locked.length ? `: ${locked.join(', ')}` : ''}`)}</p>}
+      {lockedCount > 0 && <p className="scan-note">{ui(`已排除 ${lockedCount} 只锁价股${locked.length ? ui(`：${locked.join(ui('、', ', '))}`, `: ${locked.join(', ')}`) : ''}`, `Excluded ${lockedCount} locked-price stocks${locked.length ? `: ${locked.join(', ')}` : ''}`)}</p>}
       {run.feed === 'delayed_sip' && <p className="scan-note">{ui('行情延迟 15 分钟', 'Quotes delayed 15 minutes')}</p>}
       <p className="scan-note">{ui('非投资建议', 'Not investment advice')}</p>
     </div>

@@ -33,12 +33,14 @@ interface Filing {
 }
 
 function useOfficialData<T>(path: string | null) {
+  const lang = getLang();
   const [state, setState] = useState<{
     path: string | null;
+    lang: typeof lang;
     value: Envelope<T> | null;
     loading: boolean;
     failed: boolean;
-  }>({ path: null, value: null, loading: false, failed: false });
+  }>({ path: null, lang, value: null, loading: false, failed: false });
   const [nonce, setNonce] = useState(0);
   const quiet = useRef(false);
   useEffect(() => {
@@ -49,7 +51,8 @@ function useOfficialData<T>(path: string | null) {
     quiet.current = false;
     setState((previous) => ({
       path,
-      value: background && previous.path === path ? previous.value : null,
+      lang,
+      value: background && previous.path === path && previous.lang === lang ? previous.value : null,
       loading: Boolean(path) && !background,
       failed: false,
     }));
@@ -65,12 +68,13 @@ function useOfficialData<T>(path: string | null) {
             !Array.isArray(value?.items)
           )
             throw new Error("Official data unavailable");
-          if (active) setState({ path, value, loading: false, failed: false });
+          if (active) setState({ path, lang, value, loading: false, failed: false });
         } catch {
           if (active)
             setState((previous) => ({
               path,
-              value: background && previous.path === path ? previous.value : null,
+              lang,
+              value: background && previous.path === path && previous.lang === lang ? previous.value : null,
               loading: false,
               failed: true,
             }));
@@ -80,11 +84,12 @@ function useOfficialData<T>(path: string | null) {
       active = false;
       controller.abort();
     };
-  }, [path, nonce]);
+  }, [path, nonce, lang]);
+  const current = state.path === path && state.lang === lang;
   return {
-    value: state.path === path ? state.value : null,
-    loading: Boolean(path) && (state.path !== path || state.loading),
-    failed: state.path === path && state.failed,
+    value: current ? state.value : null,
+    loading: Boolean(path) && (!current || state.loading),
+    failed: current && state.failed,
     reload: () => setNonce((value) => value + 1),
     refresh: () => {
       quiet.current = true;
@@ -96,7 +101,7 @@ function useOfficialData<T>(path: string | null) {
 function periodLabel(period: unknown) {
   if (typeof period !== "string" || !period.trim()) return "—";
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
-    ? ui(`${period.slice(0, 4)} 年 ${Number(period.slice(5))} 月`, period)
+    ? ui(`${period.slice(0, 4)} 年 ${Number(period.slice(5))} 月`, `${period.slice(0, 4)}-${period.slice(5)}`)
     : period.slice(0, 40);
 }
 
@@ -123,22 +128,21 @@ const SERIES_LABELS: Record<string, () => string> = {
 
 function seriesLabel(item: MacroItem) {
   if (Object.prototype.hasOwnProperty.call(SERIES_LABELS, item.id)) return SERIES_LABELS[item.id]();
-  return getLang() === "zh" && typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 24) : item.id;
+  return typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 24) : "—";
 }
 
-// "%" keeps two decimals at most; "万人" is a month-over-month change, so it carries its sign.
+// Payrolls are stored in units of ten thousand jobs. The response unit is display copy.
 function formatSeries(item: MacroItem | undefined) {
   if (!item || item.status === "unavailable" || typeof item.value !== "number" || !Number.isFinite(item.value)) return null;
   const locale = getLang() === "zh" ? "zh-CN" : "en-US";
-  if (item.unit === "%") return { value: item.value.toLocaleString(locale, { maximumFractionDigits: 2 }), unit: "%" };
-  if (item.unit === "万人") {
+  if (item.id === "payrolls") {
     const sign = item.value > 0 ? "+" : item.value < 0 ? "−" : "";
     const size = Math.abs(item.value);
     return getLang() === "zh"
-      ? { value: `${sign}${size.toLocaleString(locale, { maximumFractionDigits: 1 })}`, unit: item.unit }
+      ? { value: `${sign}${size.toLocaleString(locale, { maximumFractionDigits: 1 })}`, unit: ui("万人", "K") }
       : { value: `${sign}${(size * 10).toLocaleString(locale, { maximumFractionDigits: 0 })}`, unit: "K" };
   }
-  return null;
+  return item.unit === "%" ? { value: item.value.toLocaleString(locale, { maximumFractionDigits: 2 }), unit: "%" } : null;
 }
 
 function shortPeriod(period: unknown) {
@@ -240,10 +244,10 @@ export function CompanyFilings({ symbol }: { symbol: string }) {
   const question = items.length
     ? [
         ui(`研究 ${ticker} 的公开公司申报。`, `Research ${ticker}’s public filings.`),
-        ...items.map(
-          (item) =>
-            ui(`${item.form}，申报日期 ${item.date || "未提供"}`, `${item.form}, filed ${item.date || "date unavailable"}`),
-        ),
+        ...items.map((item) => {
+          const date = item.date || ui("未提供", "date unavailable");
+          return ui(`${item.form}，申报日期 ${date}`, `${item.form}, filed ${date}`);
+        }),
         ui(
           "当前仅取得申报元数据，未读取全文。请先区分已知事实和待核实内容，判断可能影响前应核对申报全文及价格数据，不推定利多或利空。",
           "Only filing details are available here. Separate confirmed facts from open questions. Check the full filings and price data before assessing any bullish or bearish implications.",

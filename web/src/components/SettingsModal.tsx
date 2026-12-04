@@ -12,7 +12,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { getLang, setLang, type Lang } from "../i18n";
+import { getLang, setLang, ui, type Lang } from "../i18n";
 import { Dialog } from "./ui/Dialog";
 import { OverlayPresence } from "./ui/OverlayPresence";
 import { Button } from "./ui/button";
@@ -73,7 +73,7 @@ export default function SettingsModal({
   const [fallbackLang, setFallbackLang] = useState(getLang);
   const currentLang = lang || fallbackLang;
   // Sections take this rather than ui(): the modal re-renders on its own language prop.
-  const text = (zh: string, en: string) => (currentLang === "zh" ? zh : en);
+  const text = (zh: string, en: string) => ui(zh, en, currentLang);
   const [section, setSection] = useState<Section>(initialSection);
   // Phones show the category list first; a deep link (account button, model shortcut) opens its detail directly.
   const [view, setView] = useState<"list" | "detail">(initialSection === "appearance" ? "list" : "detail");

@@ -24,7 +24,7 @@ export default function AnalysisChart({
     [data, text, lang],
   );
   const levelLabel = (level: NonNullable<typeof data>["levels"][number]) =>
-    data?.provenance.id === "loaded-chart" ? referenceLevelLabel(level.basis) : level.label;
+    referenceLevelLabel(level.basis);
   const container = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(680);
   const [selected, setSelected] = useState<number | null>(null);

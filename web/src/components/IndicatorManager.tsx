@@ -107,6 +107,7 @@ export default function IndicatorManager({
   const catalogItem = INDICATOR_CATALOG.find(
     (item) => item.kind === selected?.kind,
   );
+  const lang = getLang();
   const preview = useMemo(() => {
     if (!selected) return null;
     try {
@@ -118,7 +119,7 @@ export default function IndicatorManager({
         error: ui("无法计算此指标", "Unable to calculate this indicator"),
       };
     }
-  }, [bars, selected]);
+  }, [bars, selected, lang]);
   // The Dialog returns focus to the trigger on close.
   const close = () => setOpen(false);
   function update(patch: Partial<IndicatorConfig>) {

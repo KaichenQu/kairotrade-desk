@@ -36,8 +36,8 @@ export function insightResearchLink(
   const facts =
     insights.dataset === "offexchange"
       ? ui(
-          `场外卖空成交量 ${ticker.observedShortVolume?.toLocaleString("zh-CN") ?? "未提供"} 股，场外总成交量 ${ticker.observedTotalVolume?.toLocaleString("zh-CN") ?? "未提供"} 股，卖空成交占比 ${ticker.shortVolumePercent != null ? `${ticker.shortVolumePercent.toFixed(1)}%` : "无法计算"}。卖空成交量不是未平仓空头数量，不代表看空方向或净资金流。`,
-          `Off-exchange short volume ${ticker.observedShortVolume?.toLocaleString("en-US") ?? "not provided"} shares, total off-exchange volume ${ticker.observedTotalVolume?.toLocaleString("en-US") ?? "not provided"} shares, short volume share ${ticker.shortVolumePercent != null ? `${ticker.shortVolumePercent.toFixed(1)}%` : "not computable"}. Short volume is not open short interest and does not show bearish direction or net flow.`,
+          `场外卖空成交量 ${ticker.observedShortVolume?.toLocaleString(locale()) ?? ui("未提供", "not provided")} 股，场外总成交量 ${ticker.observedTotalVolume?.toLocaleString(locale()) ?? ui("未提供", "not provided")} 股，卖空成交占比 ${ticker.shortVolumePercent != null ? `${ticker.shortVolumePercent.toFixed(1)}%` : ui("无法计算", "not computable")}。卖空成交量不是未平仓空头数量，不代表看空方向或净资金流。`,
+          `Off-exchange short volume ${ticker.observedShortVolume?.toLocaleString(locale()) ?? "not provided"} shares, total off-exchange volume ${ticker.observedTotalVolume?.toLocaleString(locale()) ?? "not provided"} shares, short volume share ${ticker.shortVolumePercent != null ? `${ticker.shortVolumePercent.toFixed(1)}%` : "not computable"}. Short volume is not open short interest and does not show bearish direction or net flow.`,
         )
       : ui(
           `买入 ${ticker.buyEvents} 笔、卖出 ${ticker.sellEvents} 笔，共 ${ticker.totalEvents} 笔记录，涉及 ${ticker.actorCount} 位申报主体。`,

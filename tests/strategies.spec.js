@@ -120,7 +120,7 @@ test('点击整行展开全部字段，再按 Enter 收起；只有一层', asyn
   await expect(detail).toBeVisible();
   const pairs = await detail.locator('dl > div').evaluateAll(items => items.map(item => `${item.querySelector('dt').textContent}=${item.querySelector('dd').textContent}`));
   expect(pairs).toEqual(['现价=40.12', '入场=40.37', '不追价=41.58', '止损=38.49', 'R=1.88 (4.66%)', '目标 1=44.13', '最长持有=5 日']);
-  await expect(detail.locator('p')).toHaveAttribute('lang', 'zh');
+  await expect(detail.locator('p')).toHaveAttribute('lang', 'zh-CN');
   await expect(detail).toContainText('跳空后全天站稳 VWAP');
   await toggle.focus();
   await page.keyboard.press('Enter');
@@ -131,7 +131,7 @@ test('点击整行展开全部字段，再按 Enter 收起；只有一层', asyn
   const path = await detailOf(page, 'PATH');
   await expect(path).not.toContainText('来源');
   await expect(path).toContainText('催化财报在 7 天内');
-  await expect(path.locator('dd[lang="zh"]')).toHaveText(['财报在 7 天内']);
+  await expect(path.locator('dd[lang="zh-CN"]')).toHaveText(['财报在 7 天内']);
   await clickRow(page, 'RIOT');
   await expect(await detailOf(page, 'RIOT')).toContainText('风险止损距离超过 8%');
 });

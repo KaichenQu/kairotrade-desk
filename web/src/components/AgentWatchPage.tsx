@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ui } from "../i18n";
+import { getLang, ui } from "../i18n";
 import {
   consensusRows,
   fetchAgentWatchIndex,
@@ -23,6 +23,10 @@ import { QuoteDrawer } from "../features/agentwatch/QuoteDrawer";
 import "../features/agentwatch/agent-watch.css";
 
 export default function AgentWatchPage() {
+  return <AgentWatch key={getLang()} />;
+}
+
+function AgentWatch() {
   const [rawCards, setCards] = useState<AgentSourceCard[] | null>(null);
   const [rawDetails, setDetails] = useState<AgentSourceDetail[]>([]);
   const [failed, setFailed] = useState<string[]>([]);

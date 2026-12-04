@@ -245,7 +245,7 @@ export default function TradePlanPage() {
   const invalid = issues.filter(issue => issue.flag === "invalid");
   const warnings = issues.length - invalid.length;
   const lines = invalid.map(issue => issue.lineNumber);
-  const report = (invalid.length ? ui(`${rows.length} 条，第 ${lines.join("、")} 行无法识别`, `${rows.length} setups; unrecognized lines: ${lines.join(", ")}`) : ui(`${rows.length} 条`, `${rows.length} setups`))
+  const report = (invalid.length ? ui(`${rows.length} 条，第 ${lines.join(ui("、", ", "))} 行无法识别`, `${rows.length} setups; unrecognized lines: ${lines.join(", ")}`) : ui(`${rows.length} 条`, `${rows.length} setups`))
     + (warnings ? ui(`，${warnings} 条提示`, `; ${warnings} warnings`) : "");
   const empty = text.trim() && parsedText.trim() ? ui("暂无有效计划", "No valid plans") : ui("暂无计划", "No plans");
 

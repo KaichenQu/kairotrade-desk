@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requireAccount } from "../../../lib/accountAccess";
-import { ui } from "../../../i18n";
+import { getLang, ui } from "../../../i18n";
 import { mergeBars } from "../../../lib/helpers";
 import { normalizeChartBar } from "../../../lib/chartData";
 import { chartSnapshotKey, validateChartWindow, writeChartSnapshot, type ChartInstrument } from "../../../lib/chartCache";
@@ -18,6 +18,8 @@ export function useLiveStream(feed: ChartFeed, active: boolean, addLog: AddLog) 
   const [reconnect, setReconnect] = useState(0); // try number while backing off, 0 when connected or stopped
   const [reconnectFailed, setReconnectFailed] = useState(false);
   const [resume, setResume] = useState(false); // live was stopped because the chart tab was left
+  const lang = getLang();
+  const streamLang = useRef(lang);
   const liveIntent = useRef(0);
   const liveAttempt = useRef(0);
   const liveTimer = useRef<number | null>(null);
@@ -138,6 +140,15 @@ export function useLiveStream(feed: ChartFeed, active: boolean, addLog: AddLog) 
     stopLive();
     setResume(true);
   }, [active]);
+
+  useEffect(() => {
+    if (streamLang.current === lang) return;
+    streamLang.current = lang;
+    if (!active || !isLive) return;
+    stopLive();
+    setIsLive(true);
+    void connectLive(liveIntent.current, activeInstrument.current);
+  }, [lang]);
 
   // Unmount: cancel a pending reconnect and close the stream.
   function dispose() {

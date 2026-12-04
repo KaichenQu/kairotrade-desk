@@ -61,7 +61,7 @@ export default function RedeemCode({ onPendingChange }: { onPendingChange?: (pen
       const reply = await (button ? feedback(button, operation) : operation)
       refresh()
       // The backend fills `plan` from the account's current state on every reply, so the message follows `kind`.
-      const kits = new Intl.NumberFormat('en-US').format(reply.kitsAdded ?? 0)
+      const kits = new Intl.NumberFormat(ui('zh-CN', 'en-US')).format(reply.kitsAdded ?? 0)
       const plan = reply.kind === 'max_month' ? 'Max' : 'Pro'
       setShowCheck(Boolean(button && kitAvailable))
       setDone(reply.kind === 'kits_10' || reply.kind === 'kits_100' ? ui(`已到账 ${kits} Kits`, `${kits} Kits added`) : ui(`已开通 ${plan}`, `${plan} activated`))

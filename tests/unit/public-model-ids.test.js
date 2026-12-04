@@ -48,6 +48,56 @@ test('web string literals contain no private model identity outside explicit exc
   for (const key of allowed.keys()) assert.ok(used.has(key), `Remove stale literal exception: ${key}`);
 });
 
+const visibleVendor = /\b(?:qwen|moonshot|kimi|openrouter|dashscope)\b|百炼|通义千问/i;
+const copyAttributes = new Set(['aria-label', 'alt', 'label', 'placeholder', 'title']);
+const copyProperties = new Set(['ariaLabel', 'description', 'heading', 'label', 'placeholder', 'title']);
+
+function visibleVendorCopy(file, input) {
+  const source = ts.createSourceFile(file, input, ts.ScriptTarget.Latest, true);
+  const hits = [];
+  function visit(node, visible = false) {
+    if (ts.isJsxAttribute(node)) {
+      if (node.initializer) visit(node.initializer, copyAttributes.has(node.name.getText(source)));
+      return;
+    }
+    if (ts.isPropertyAssignment(node)) {
+      visit(node.initializer, copyProperties.has(node.name.getText(source)));
+      return;
+    }
+    if (ts.isJsxExpression(node) && ts.isJsxElement(node.parent)) visible = true;
+    if (ts.isCallExpression(node) && ['ui', 'text'].includes(node.expression.getText(source))) {
+      node.arguments.slice(0, 2).forEach(argument => visit(argument, true));
+      return;
+    }
+    if ((visible || ts.isJsxText(node)) && (ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateLiteralToken(node)) && visibleVendor.test(node.text)) {
+      const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+      hits.push(`${file}:${line + 1}: ${JSON.stringify(node.text)}`);
+    }
+    ts.forEachChild(node, child => visit(child, visible));
+  }
+  visit(source);
+  return hits;
+}
+
+test('web labels omit additional model vendors while preset IDs and addresses remain legal', () => {
+  const src = path.join(root, 'web/src');
+  const hits = fs.readdirSync(src, { recursive: true }).filter(file => /\.[jt]sx?$/.test(file))
+    .flatMap(file => visibleVendorCopy(file, fs.readFileSync(path.join(src, file), 'utf8')));
+  assert.deepEqual(hits, [], hits.join('\n'));
+});
+
+test('additional vendor label guard catches visible copy, not wiring', () => {
+  const input = `
+    const presets = { 'qwen': 'https://dashscope.aliyuncs.com' };
+    const view = <SelectOption value="openrouter">Qwen</SelectOption>;
+    const input = <input placeholder="https://openrouter.ai/api/v1" />;
+    const tip = ui('模型', 'Moonshot');
+    const buttons = [{ label: 'Kimi' }];
+    const caption = <span>{'DashScope'}</span>;
+  `;
+  assert.equal(visibleVendorCopy('fixture.tsx', input).length, 5);
+});
+
 for (const [old, current] of [['grok', 'kairo-high'], ['codex', 'local-browser'], ['claude', 'local-client']]) {
   test(`saved ${old} reads as ${current} and the next save writes its public id`, () => {
     let raw = old;

@@ -131,7 +131,7 @@ test('English at 390px: the picks tab fits without horizontal scroll', async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   const categories = page.getByRole('group', { name: 'Market categories', exact: true });
-  await expect(categories.getByRole('button', { name: 'Positions', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(categories.getByRole('button', { name: 'Picks', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.rw-market-table thead th').nth(5)).toHaveText('Picked');
   await expect(page.locator('.rw-market-table thead th').nth(6)).toHaveText('Since pick');
   expect(await layout(page)).toEqual({ overflow: [0, 0, 0], wrapped: [] });

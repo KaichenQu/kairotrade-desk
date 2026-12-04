@@ -3,7 +3,6 @@ import { Segmented } from "./ui/Segmented";
 import { StateLine } from "./ui/StateLine";
 import { Button } from "./ui/button";
 import { ui } from "../i18n";
-import { errorMessage } from "../lib/errorCopy";
 import { NOTE_DIRECTIONS, getNoteLabels } from "../lib/journal";
 import { useCallback, useState } from "react";
 import { Upload, X } from "lucide-react";
@@ -396,7 +395,7 @@ export default function JournalNoteImport({
               </summary>
               <ul>
                 {importResult.errors.map((error, index) => (
-                  <li key={index}>{errorMessage(undefined, error.message, 422)}</li>
+                  <li key={index}>{error.message}</li>
                 ))}
               </ul>
             </details>

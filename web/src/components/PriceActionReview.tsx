@@ -22,6 +22,7 @@ export default function PriceActionReview({
   const [report, setReport] = useState<PriceActionReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const lang = getLang();
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
     controller.current?.abort();
@@ -29,7 +30,7 @@ export default function PriceActionReview({
     setError('');
     setLoading(false);
     return () => controller.current?.abort();
-  }, [bars, symbol, interval]);
+  }, [bars, symbol, interval, lang]);
 
   async function evaluate() {
     controller.current?.abort();

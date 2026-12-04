@@ -4,7 +4,7 @@ import { LIVE_BACKOFF, createLiveEventSource } from '../lib/api';
 import { apiJSON } from '../lib/apiOrigin';
 import { setIntradayLivePrice, useIntradaySparks } from '../lib/useIntradaySparks';
 import { normalizeChartBar } from '../lib/chartData';
-import { ui } from '../i18n';
+import { getLang, ui } from '../i18n';
 import { KEYS, physicalKey, readJSON } from '../lib/storage';
 import { useAccountAccess } from '../lib/accountAccess';
 import { loadUserWatchlist } from '../lib/supabaseHelpers';
@@ -188,6 +188,7 @@ export default function TickerTape() {
     return () => { active = false; window.removeEventListener('kairo-watchlist-change', changed); };
   }, [ownerKey, authenticated]);
 
+  const lang = getLang();
   useEffect(() => {
     if (!authenticated && !preview) {
       INDEX_ITEMS.forEach(item => { if (item.symbol === 'MES' || item.symbol === 'MNQ') setIntradayLivePrice(item.quoteKey, null); });
@@ -260,7 +261,7 @@ export default function TickerTape() {
       };
     });
     return () => { active = false; streams.forEach(stop => stop()); };
-  }, [authenticated, preview]);
+  }, [authenticated, preview, lang]);
 
   useLayoutEffect(() => {
     if (!cycle.current) return;

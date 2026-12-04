@@ -653,7 +653,7 @@ export function Watchlist({ onClose, activeKey, currentInterval, onSelect, heade
                   const isFav = savedAs(key).length > 0;
                   const isActive = activeKey === key;
                   const line = quoteLine(st.s);
-                  const label = ui(`选择 ${st.s}${line.spoken ? `，${line.spoken}` : ''}`, `Select ${st.s}${line.spoken ? `, ${line.spoken}` : ''}`);
+                  const label = ui(`选择 ${st.s}${line.spoken ? ui(`，${line.spoken}`, `, ${line.spoken}`) : ''}`, `Select ${st.s}${line.spoken ? `, ${line.spoken}` : ''}`);
                   const busy = busyKeys.has(pendingKey(storageKey, key));
                   return (
                     <div key={key} data-wl-key={`${group}:${key}`} className={`wl-tile${isActive ? ' active' : ''}`}>
@@ -679,7 +679,7 @@ export function Watchlist({ onClose, activeKey, currentInterval, onSelect, heade
                 const contract = futuresContract(future.s);
                 const line = quoteLine(future.q);
                 const tick = contract ? ui(`，每跳 ${formatUsd(contract.tickValue)}`, `, ${formatUsd(contract.tickValue)}/tick`) : '';
-                const spoken = line.spoken ? ui(`，${line.spoken}`, `, ${line.spoken}`) : '';
+                const spoken = line.spoken ? ui(ui(`，${line.spoken}`, `, ${line.spoken}`), `, ${line.spoken}`) : '';
                 const label = ui(`选择 ${name}${tick}${spoken}`, `Select ${name}${tick}${spoken}`);
                 return (
                   <div key={key} data-wl-key={`FUTURES:${key}`} className={`wl-tile${isActive ? ' active' : ''}`}>

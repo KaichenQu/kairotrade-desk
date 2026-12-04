@@ -188,6 +188,9 @@
     inset-inline-end: calc(var(--space-6) + var(--auth-lang-safe-end));
   }
 }
+@media (max-width: 360px) {
+  .auth-modal .auth-lang-slot { position: static; display: flex; justify-content: flex-end; }
+}
 @media (max-width: 600px) {
   .login-page {
     padding: 0 var(--space-4);

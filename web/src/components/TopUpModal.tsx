@@ -25,7 +25,7 @@ const METHOD_LABELS: Record<PaymentMethod, { label: () => string }> = {
 // Product reference rates are fixed CNY amounts per unit of foreign currency.
 const REFERENCE_RATES = [{ currency: 'USD', yuan: 6.8 }, { currency: 'GBP', yuan: 8.8 }] as const
 const RANK: Record<Plan, number> = { free: 0, pro: 1, max: 2 }
-const yuan = (value: number) => `¥${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)}`
+const yuan = (value: number) => `¥${new Intl.NumberFormat(ui('zh-CN', 'en-US'), { maximumFractionDigits: 2 }).format(value)}`
 
 export default function TopUpModal({ onClose }: Props) {
   const overlayActive = useOverlayActive()
@@ -176,7 +176,7 @@ export default function TopUpModal({ onClose }: Props) {
             ? <Button variant="outline" aria-expanded={showCheckout} aria-controls="plans-checkout" onClick={() => setShowCheckout(value => !value)}>{ui('充值', 'Top up')}</Button>
             : afdianUrl && options.packs.filter(item => item.id !== 'custom').map(item => {
                 const price = yuan(item.amount / 100)
-                const kits = `${new Intl.NumberFormat('en-US').format(item.amount)} Kits`
+                const kits = `${new Intl.NumberFormat(ui('zh-CN', 'en-US')).format(item.amount)} Kits`
                 return <a key={item.id} className={buttonVariants({ variant: 'outline' })} href={afdianUrl} target="_blank" rel="noopener noreferrer"
                   aria-label={ui(`在爱发电充 ${price}，${kits}，新窗口`, `Add ${price} on afdian, ${kits}, opens in a new tab`)}>{ui(`充 ${price}`, `Add ${price}`)}</a>
               })}
@@ -202,14 +202,14 @@ export default function TopUpModal({ onClose }: Props) {
                 <span id="topup-custom-hint">{customAmount && !validCustom ? ui('请输入 ¥5–¥999,999 之间的整数', 'Enter a whole amount from ¥5 to ¥999,999') : ui('最低 ¥5，按整数金额充值', 'Minimum ¥5, whole yuan only')}</span>
               </div>
             )}
-            {amount !== null && <p className="topup-kits-preview tabular-nums">{ui('到账', 'You receive')} {new Intl.NumberFormat('en-US').format(amount)} Kits</p>}
+            {amount !== null && <p className="topup-kits-preview tabular-nums">{ui('到账', 'You receive')} {new Intl.NumberFormat(ui('zh-CN', 'en-US')).format(amount)} Kits</p>}
           </div>
           {showConversion && (
             <div className="topup-conversion" id="topup-conversion" role="region" aria-label={ui('固定汇率换算', 'Fixed-rate conversion')}>
               {REFERENCE_RATES.map(rate => (
                 <div key={rate.currency}>
                   <span>{rate.currency}</span>
-                  <output className="tabular-nums" aria-label={rate.currency}>{amount === null ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: rate.currency, currencyDisplay: 'narrowSymbol' }).format(amount / 100 / rate.yuan)}</output>
+                  <output className="tabular-nums" aria-label={rate.currency}>{amount === null ? '—' : new Intl.NumberFormat(ui('zh-CN', 'en-US'), { style: 'currency', currency: rate.currency, currencyDisplay: 'narrowSymbol' }).format(amount / 100 / rate.yuan)}</output>
                   <small>{ui('固定汇率', 'Fixed rate')} 1 {rate.currency} = ¥{rate.yuan}</small>
                 </div>
               ))}

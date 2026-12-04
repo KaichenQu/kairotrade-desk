@@ -185,7 +185,8 @@ export default function DisclosureResearch() {
                 </div>
                 {result && ["ready", "stale"].includes(result.status) && <span className="dr-record-count">{ui(`${rows.length} / ${result.rows.length} 条记录`, `${rows.length} / ${result.rows.length} current records`)}</span>}
               </div>
-              <div className="dr-results"><Section title={ui(`${datasetName(dataset, "zh")}${dataset === "offexchange" ? "数据" : "披露"}`, datasetName(dataset))} titleId="disclosure-results-title" variant="region">
+              <div className="dr-results"><Section title={dataset === "offexchange" ? ui("场外成交数据", "Off-exchange volume")
+                : dataset === "congress" ? ui("国会交易披露", "Congress trades") : ui("内部人交易披露", "Insider trades")} titleId="disclosure-results-title" variant="region">
                 {loading && !result ? (
                   <StateLine kind="loading">{ui("正在读取公开数据…", "Loading public data…")}</StateLine>
                 ) : rows.length ? (

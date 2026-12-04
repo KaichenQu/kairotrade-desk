@@ -36,6 +36,7 @@ const FROZEN = owner => ({
   chartPaneHeights: 'local kairo-chart-pane-heights-v1',
   sessionLevels: 'local ab-session-levels',
   newsCache: 'local ab-news-zh-v1',
+  newsCacheEn: 'local ab-news-en-v1',
   aiSignals: `local kairo-ai-signals:NASDAQ:NVDA:${owner}`,
   chartDrawings: `local kairo-chart-drawings-v1:NASDAQ:NVDA:${owner}`,
   watchlistFavs: `local ab-watchlist-favs:${owner}`,

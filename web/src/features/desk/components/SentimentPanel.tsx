@@ -4,7 +4,7 @@ import { useAccountAccess } from "../../../lib/accountAccess";
 import { futuresContract } from "../../../lib/futuresContracts";
 import { fmtClock, ptParts } from "../../../lib/helpers";
 import { neutralLabel } from "../../../lib/vendorNeutral";
-import { ui } from "../../../i18n";
+import { getLang, ui } from "../../../i18n";
 
 const BIAS = {
   bullish: () => ui("多", "Bullish"),
@@ -90,10 +90,12 @@ function PostRow({ post }: { post: SentimentPost }) {
   const id = useId();
   const [original, setOriginal] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const translated = ui("zh", "en") === "zh" && !!post.zh;
+  const zh = getLang() === "zh";
+  const translated = zh && !!post.zh;
+  const gist = zh ? post.gist : undefined;
   const body = translated ? post.zh! : post.text;
   // A gist stands in for the body, which then opens whole under 展开; without one the body clamps as before.
-  const long = !!post.gist || clampAt(body, translated);
+  const long = !!gist || clampAt(body, translated);
   const age = postAge(post.at);
   return (
     <li className="sentiment-post">
@@ -102,8 +104,8 @@ function PostRow({ post }: { post: SentimentPost }) {
         {age && <time dateTime={post.at}>{age}</time>}
         <Engagement post={post} />
       </div>
-      {post.gist && <p className="sentiment-gist" data-tone={post.tone}><ToneLabel tone={post.tone} />{post.gist}</p>}
-      <p id={`${id}-body`} className="sentiment-body" hidden={post.gist ? !expanded : undefined} data-clamped={!post.gist && long && !expanded ? "" : undefined}>{body}</p>
+      {gist && <p className="sentiment-gist" data-tone={post.tone}><ToneLabel tone={post.tone} />{gist}</p>}
+      <p id={`${id}-body`} className="sentiment-body" hidden={gist ? !expanded : undefined} data-clamped={!gist && long && !expanded ? "" : undefined}>{body}</p>
       {original && <p id={`${id}-original`} className="sentiment-original">{post.text}</p>}
       {(translated || long) && (
         <div className="sentiment-actions">
@@ -208,7 +210,7 @@ export function retrySentiment(
 // Read each selected symbol once per mount and sign-in state, then keep re-reading while it has no digest and is `shown`.
 export default function SentimentPanel({ symbol, shown = true }: { symbol: string; shown?: boolean }) {
   const { authenticated } = useAccountAccess();
-  const key = `${authenticated}:${symbol}`;
+  const key = `${authenticated}:${symbol}:${getLang()}`;
   const [loaded, setLoaded] = useState<{ key: string; digest: SentimentDigest | null } | null>(null);
   const current = loaded && loaded.key === key ? loaded : null;
   const missing = current !== null && !sentimentFor(current.digest, symbol);

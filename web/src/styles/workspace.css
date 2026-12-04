@@ -883,6 +883,9 @@ body {
   text-decoration: none;
 }
 .workspace-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) {
+  .workspace-tab { padding-inline: 0; }
+}
 .workspace-tab.active { color: var(--accent); font-weight: var(--weight-semibold); }
 @media (hover: hover) and (pointer: fine) {
   .workspace-tab:not(.active):hover { color: var(--text); }

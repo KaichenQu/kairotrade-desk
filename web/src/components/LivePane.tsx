@@ -24,7 +24,7 @@ import { SESSION_LEVEL_KEYS, readSessionLevels, saveSessionLevels, sessionLevels
 import { DeskEventBand, useCalendar } from "./DeskEventChip";
 import { useTheme } from "../contexts/ThemeContext";
 import { useCredits } from "../contexts/CreditsContext";
-import { ui } from "../i18n";
+import { getLang, ui } from "../i18n";
 import { computeATR } from "../lib/helpers";
 import { chartInstrument, chartSnapshotKey, defaultPeriod } from "../lib/chartCache";
 import { linkedInstrument } from "../lib/symbolLookup";
@@ -88,9 +88,10 @@ export default function LivePane({
   const anySessionLevel = sessionConfig.vwap || SESSION_LEVEL_KEYS.some(key => sessionConfig[key]);
   const computedSessionLevels = useMemo(() => (anySessionLevel ? sessionLevels(bars, interval, sessionConfig.orMinutes) : undefined), [bars, interval, sessionConfig.orMinutes, anySessionLevel]);
   // Levels currently drawn on the chart, named for reuse (e.g. chat requests).
+  const lang = getLang();
   const enabledSessionLevels = useMemo(
     () => (computedSessionLevels?.levels ?? []).filter(level => sessionConfig[level.key]).map(level => ({ key: level.key, name: sessionLevelLabel(level.key), price: level.price })),
-    [computedSessionLevels, sessionConfig],
+    [computedSessionLevels, sessionConfig, lang],
   );
   const drawnSessionLevels = useMemo(
     () => computedSessionLevels ? { lines: enabledSessionLevels.map(level => ({ key: level.key, title: level.name, price: level.price })), vwap: sessionConfig.vwap ? computedSessionLevels.vwap : null } : undefined,

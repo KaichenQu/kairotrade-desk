@@ -364,7 +364,18 @@ test.describe("分类设置面板", () => {
     await dialog.locator('#settings-model-name').fill('qwen-test-fixture');
     await dialog.getByRole('button', { name: '保存', exact: true }).click();
     await expect(dialog.getByRole('alert')).toContainText('填写完整配置');
+    await page.route('**/api/llm-test', async route => {
+      expect(route.request().postDataJSON()).toMatchObject({
+        baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+        apiKey: 'fixture-coding-plan-key',
+      });
+      await route.fulfill({ json: { ok: false, error: '编程套餐的密钥不可用于此地址。请输入通用 API 密钥。' } });
+    });
+    await dialog.locator('#settings-api-key').fill('fixture-coding-plan-key');
+    await dialog.getByRole('button', { name: '测试连接', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toHaveText('编程套餐的密钥不可用于此地址。请输入通用 API 密钥。');
     await dialog.locator('#settings-api-key').fill('fixture-international-key');
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
     await dialog.getByRole('button', { name: '保存', exact: true }).click();
     expect(await page.evaluate(async () => (await import('/src/lib/api.ts')).loadLlmSettings())).toEqual({ baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', apiKey: 'fixture-international-key', model: 'qwen-test-fixture' });
   });

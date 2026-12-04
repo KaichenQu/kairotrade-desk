@@ -71,6 +71,7 @@ let _lang: Lang = storedLanguage();
 
 export function getLang(): Lang { return _lang; }
 export function languageTag(): 'zh-CN' | 'en' { return _lang === 'zh' ? 'zh-CN' : 'en'; }
+if (typeof document !== 'undefined') document.documentElement.lang = languageTag();
 export function setLang(l: Lang) {
   _lang = l === 'zh' ? 'zh' : 'en';
   writeRaw(KEYS.lang, _lang); // Session language still changes without storage.

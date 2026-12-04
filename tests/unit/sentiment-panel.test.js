@@ -14,7 +14,7 @@ const panel = loadTs(path.resolve(__dirname, '../../web/src/features/desk/compon
   '../../../lib/futuresContracts': loadTs(lib('futuresContracts.ts')),
   '../../../lib/helpers': loadTs(lib('helpers.ts'), { './indicators': {}, '../i18n': { ui: (_zh, en) => en } }),
   '../../../lib/vendorNeutral': loadTs(lib('vendorNeutral.ts')),
-  '../../../i18n': { ui: (zh, en) => (lang === 'en' ? en : zh) },
+  '../../../i18n': { getLang: () => lang, ui: (zh, en) => (lang === 'en' ? en : zh) },
 });
 const render = (digest, symbol) => renderToStaticMarkup(React.createElement(panel.SentimentView, { digest, symbol }));
 const posts = [1, 2, 3, 4, 5, 6].map(n => ({ url: `https://example.com/p/${n}`, author: `trader${n}`, text: `post ${n}` }));
@@ -278,8 +278,8 @@ describe('a dock folded behind its toggle', () => {
       '../../../lib/accountAccess': { useAccountAccess: () => ({ authenticated: true, preview: false }) },
       '../../../lib/futuresContracts': loadTs(lib('futuresContracts.ts')),
       '../../../lib/helpers': loadTs(lib('helpers.ts'), { './indicators': {}, '../i18n': { ui: (_zh, en) => en } }),
-  '../../../lib/vendorNeutral': loadTs(lib('vendorNeutral.ts')),
-      '../../../i18n': { ui: zh => zh },
+      '../../../lib/vendorNeutral': loadTs(lib('vendorNeutral.ts')),
+      '../../../i18n': { getLang: () => 'zh', ui: zh => zh },
     });
     const show = async shown => { h.render(SentimentPanel, { symbol: 'CL1!', shown }); await flush(); h.render(SentimentPanel, { symbol: 'CL1!', shown }); };
     await show(false);
@@ -308,8 +308,7 @@ describe('a dock folded behind its toggle', () => {
         '../../../components/MarketStructurePanel': () => null,
         './SentimentPanel': { default: SentimentPanel },
         '../../../lib/useMediaQuery': { useMediaQuery: query => (assert.equal(query, '(max-width: 760px)'), folded) },
-        '../../../lib/vendorNeutral': loadTs(lib('vendorNeutral.ts')),
-  '../../../i18n': { ui: zh => zh },
+        '../../../i18n': { ui: zh => zh },
       });
       h.render(ContextDock, { bars: [], symbol: 'CL1!', interval: '1D', volumeComplete: true });
       assert.equal(props.shown, shown, `folded=${folded} open=${open}`);

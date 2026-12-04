@@ -6,7 +6,6 @@ import LocalSubscriptionSettings from "../../../components/LocalSubscriptionSett
 import RedeemCode from "../../../components/RedeemCode";
 import { providerLabel, setResearchProvider, type ResearchProvider } from "../../../lib/localModel";
 import type { ByokForm } from "../hooks/useByokForm";
-import { PRESET_URLS } from "../modelPresets";
 
 export default function ModelSection({ form, text, researchProvider, authenticated, modelLocked, onRedeemPending }: {
   form: ByokForm;
@@ -89,7 +88,7 @@ export default function ModelSection({ form, text, researchProvider, authenticat
             setBaseUrl(event.target.value);
             changed();
           }}
-          placeholder={PRESET_URLS.default}
+          placeholder="https://api.example.com/v1"
           spellCheck={false}
           autoComplete="off"
           maxLength={2048}

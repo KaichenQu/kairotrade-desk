@@ -70,7 +70,7 @@ test.describe('Research workspace language', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openWorkspace(page, '/');
     const categories = page.getByRole('group', { name: 'Market categories', exact: true });
-    await expect(categories.getByRole('button')).toHaveText(['Watchlist', 'Positions', 'Indices', 'Futures', 'Sectors']);
+    await expect(categories.getByRole('button')).toHaveText(['Saved', 'Picks', 'Indices', 'Futures', 'Sectors']);
     await expectCleanLayout(page, 'english-home-390');
   });
 
@@ -131,5 +131,113 @@ test.describe('Research workspace language', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     expect((await chineseRequest).headers()['accept-language']).toBe('zh-CN');
     expect(mutations).toEqual([]);
+  });
+});
+
+test.describe('i18n review regressions', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockPreviewAccount(page);
+    await page.route('**/api/**', route => route.fulfill({ status: 503, json: {} }));
+  });
+
+  async function switchToChinese(page) {
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await settings.getByRole('button', { name: 'Time & language', exact: true }).click();
+    await chooseSelect(settings.getByRole('combobox', { name: 'Display language', exact: true }), 'zh');
+    await page.getByRole('button', { name: '关闭设置', exact: true }).click();
+  }
+
+  test('review: English news shows localized stories and readable originals', async ({ page }) => {
+    await page.route('**/api/news', route => route.fulfill({ json: { translationStatus: 'unavailable', articles: [
+      { title: 'Reuters: Stocks rise', description: 'CNBC: Shares gained at the open.', url: 'https://example.com/stocks', translation_status: 'translated' },
+      { title: 'Preparing English news', original_title: 'Gold holds', original_description: 'Gold held recent gains.', url: 'https://example.com/gold', translation_status: 'pending' },
+      { title: 'Preparing English news', original_title: '黄金价格持稳', url: 'https://example.com/pending', translation_status: 'pending' },
+      { title: 'English news unavailable', url: 'https://example.com/unavailable', translation_status: 'unavailable' },
+    ] } }));
+    await openWorkspace(page, '/');
+    const news = page.getByRole('region', { name: 'News flash', exact: true });
+    await expect(news.getByRole('heading', { name: 'Stocks rise', exact: true })).toBeVisible();
+    await news.getByRole('heading', { name: 'Stocks rise', exact: true }).click();
+    await expect(news.getByText('Shares gained at the open.')).toBeVisible();
+    await expect(news.getByRole('heading', { name: 'Gold holds', exact: true })).toBeVisible();
+    await expect(news.locator('.news-item')).toHaveCount(2);
+    await expect(news.getByText(/Preparing English news|English news unavailable/)).toHaveCount(0);
+    await expect(news.getByText(/Reuters|CNBC/)).toHaveCount(0);
+    await expect(news.locator('a[href^="http"]')).toHaveCount(0);
+  });
+
+  test('review: English payrolls renders a signed figure with the localized API unit', async ({ page }) => {
+    await page.route('**/api/macro', route => route.fulfill({ json: { status: 'ready', items: [
+      { id: 'payrolls', label: 'Nonfarm payrolls', value: 12.4, unit: '10,000 jobs', status: 'ready' },
+    ] } }));
+    await openWorkspace(page, '/');
+    await expect(page.getByRole('article', { name: 'Payrolls', exact: true }).locator('.om-value')).toHaveText('+124K');
+  });
+
+  test('review: news streams override the browser language and reconnect in Chinese', async ({ page }) => {
+    const streams = [];
+    const reads = [];
+    await page.route(/\/api\/news\/stream(?:\?|$)/, route => {
+      streams.push(new URL(route.request().url()).searchParams.get('lang'));
+      return route.fulfill({ status: 204 });
+    });
+    await page.route('**/api/news', route => {
+      reads.push(route.request().headers()['accept-language']);
+      return route.fulfill({ json: { articles: [] } });
+    });
+    await openWorkspace(page, '/');
+    await expect.poll(() => streams).toContain('en');
+    await switchToChinese(page);
+    await expect.poll(() => streams).toContain('zh');
+    await expect.poll(() => reads).toContain('zh-CN');
+  });
+
+  test('review: live chart streams carry the language and reconnect on switch', async ({ page }) => {
+    const streams = [];
+    await page.route(/\/api\/live\?/, route => {
+      const query = new URL(route.request().url()).searchParams;
+      if (query.get('symbol') === 'SPY') streams.push(query.get('lang'));
+      return route.fulfill({ contentType: 'text/event-stream', body: `event: bar\ndata: ${JSON.stringify({ time: '2026-10-12T13:35:00Z', open: 100, high: 103, low: 99, close: 102, volume: 22 })}\n\n` });
+    });
+    await page.route('**/api/bars?*', route => route.fulfill({ json: { bars: [{ time: '2026-10-12T13:30:00Z', open: 100, high: 102, low: 99, close: 101, volume: 20 }] } }));
+    await openWorkspace(page, '/desk');
+    await page.getByRole('button', { name: 'Live updates', exact: true }).click();
+    await expect.poll(() => streams).toContain('en');
+    await switchToChinese(page);
+    await expect.poll(() => streams).toContain('zh');
+  });
+
+  test('review: sentiment shows the original in English and reloads on a language switch', async ({ page }) => {
+    await page.route('**/api/sentiment*', route => {
+      const zh = route.request().headers()['accept-language'] === 'zh-CN';
+      return route.fulfill({ json: { items: [{
+        symbol: 'SPY', bias: 'neutral', themes: [], points: [{ tone: 'neutral', text: zh ? '交易量平稳' : 'Volume is steady' }],
+        posts: [{ url: 'https://example.com/story', author: 'Market desk', text: 'Volume held steady today.', zh: '成交量保持平稳。', gist: zh ? '成交量平稳' : 'Steady trading' }],
+      }] } });
+    });
+    await openWorkspace(page, '/desk?symbol=SPY');
+    await expect(page.getByText('Volume is steady', { exact: true })).toBeVisible();
+    await expect(page.getByText('Volume held steady today.', { exact: true })).toBeVisible();
+    await switchToChinese(page);
+    await expect(page.getByText('交易量平稳', { exact: true })).toBeVisible();
+    await expect(page.getByText('Volume is steady', { exact: true })).toHaveCount(0);
+  });
+
+  for (const route of ['/login', '/', '/?market=positions']) test(`review: 320px English layout fits on ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.route('**/api/watch-picks', route => route.fulfill({ json: { picks: [{ symbol: 'NVDA', date: '2026-10-10', close: 120 }] } }));
+    await page.route('**/api/quotes?*', route => route.fulfill({ json: { quotes: { NVDA: { price: 123.11, prevClose: 120, changePct: 2.59 } } } }));
+    await page.route('**/api/spark?*', route => route.fulfill({ json: {} }));
+    if (route === '/login') {
+      await page.goto(`${BASE}/login`);
+      await expect(page.locator('.auth-lang')).toBeVisible();
+    } else {
+      await openWorkspace(page, route);
+      if (route.includes('positions')) await expect(page.locator('.rw-market-table tbody tr').first()).toContainText('+2.59%');
+      const tabs = page.locator('.workspace-tabbar .workspace-tab span');
+      expect(await tabs.evaluateAll(labels => labels.every(label => label.scrollWidth <= label.clientWidth + 1))).toBe(true);
+    }
+    await expectCleanLayout(page, `review-320-${route}`);
   });
 });

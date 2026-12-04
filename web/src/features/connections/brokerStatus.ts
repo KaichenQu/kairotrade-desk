@@ -65,10 +65,10 @@ export function connectLabel(broker: Broker, { authenticated, method, authorized
 }): string {
   return !authenticated ? ui(`登录后连接 ${broker.name}`, `Sign in to connect ${broker.name}`) :
     method === "mcp" && !authorized && !ready
-      ? ui(`查看 ${broker.name} MCP ${publicOnly ? "限制" : "配置"}`, `View ${broker.name} MCP ${publicOnly ? "limits" : "setup"}`)
+      ? ui(`查看 ${broker.name} MCP ${publicOnly ? ui("限制", "limits") : ui("配置", "setup")}`, `View ${broker.name} MCP ${publicOnly ? "limits" : "setup"}`)
       : status === "tools_unverified"
         ? ui(`断开 ${broker.name} MCP 授权`, `Disconnect ${broker.name} MCP authorization`)
         : publicOnly
-          ? ui(`${connected ? "断开" : "连接"} ${broker.name} 行情`, `${connected ? "Disconnect" : "Connect"} ${broker.name} market data`)
-          : ui(`${connected ? (method === "web" ? "已连接" : "断开") : "连接"} ${broker.name}${method === "mcp" ? " MCP" : ""}`, `${connected ? (method === "web" ? "Connected" : "Disconnect") : "Connect"} ${broker.name}${method === "mcp" ? " MCP" : ""}`);
+          ? ui(`${connected ? ui("断开", "Disconnect") : ui("连接", "Connect")} ${broker.name} 行情`, `${connected ? "Disconnect" : "Connect"} ${broker.name} market data`)
+          : ui(`${connected ? (method === "web" ? ui("已连接", "Connected") : ui("断开", "Disconnect")) : ui("连接", "Connect")} ${broker.name}${method === "mcp" ? " MCP" : ""}`, `${connected ? (method === "web" ? "Connected" : "Disconnect") : "Connect"} ${broker.name}${method === "mcp" ? " MCP" : ""}`);
 }

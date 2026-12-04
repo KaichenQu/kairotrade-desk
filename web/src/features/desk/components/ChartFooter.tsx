@@ -71,7 +71,7 @@ export function ChartSource({ bars, lastBar, connState, snapshotState, delayed, 
             sourceAsOf ? "As of" : "Last bar",
           )}{" "}
           {new Date(sourceAsOf || lastBar.t * 1000).toLocaleString(
-            undefined,
+            ui("zh-CN", "en-US"),
             {
               timeZone: "America/New_York",
               month: "2-digit",

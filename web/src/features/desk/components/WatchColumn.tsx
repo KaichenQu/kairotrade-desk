@@ -83,7 +83,7 @@ export default function WatchColumn({ activeKey, currentInterval, onSelect, onOp
       )}
       {watched.length > 0 && (
         <section aria-labelledby="desk-watch-picks">
-          <h3 id="desk-watch-picks" className="desk-watch-label">{ui("观察仓", "Watch positions")}</h3>
+          <h3 id="desk-watch-picks" className="desk-watch-label">{ui("观察仓", "Watch picks")}</h3>
           <ul>
             {watched.map(item => row(`${item.exchange}:${item.symbol}`, item.symbol, item.symbol,
               source => onSelect(item.symbol, item.exchange, currentInterval, source)))}

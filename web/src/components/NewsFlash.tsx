@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { LIVE_BACKOFF, fetchNews, SnapshotPendingError } from "../lib/api";
 import { apiURL } from "../lib/apiOrigin";
-import { getLang, ui } from "../i18n";
+import { getLang, ui, type Lang } from "../i18n";
 import { neutralLabel } from "../lib/vendorNeutral";
 import { KEYS, readRaw, writeJSON } from "../lib/storage";
 import { useVisibleInterval } from "../lib/useVisibleInterval";
@@ -32,10 +32,6 @@ interface NewsArticle {
 }
 
 const TICKER = /^[A-Z]{1,5}(?:-[A-Z]{1,2})?$/;
-
-function englishHeadline({ title, original_title }: NewsArticle) {
-  return [original_title, title].find(value => value?.trim() && !hasChinese(value))?.trim() || "";
-}
 
 // Tickers first, then the subject as a guard for older cached payloads that lack it in tickers; "market" has no chart.
 function symbolsOf(article: NewsArticle, max = 4) {
@@ -78,9 +74,9 @@ function scrolledAway(feed: HTMLElement | null) {
   return feed.getBoundingClientRect().top < -NEAR_TOP;
 }
 
-function cleanArticles(input: unknown): NewsArticle[] {
+function cleanArticles(input: unknown, lang: Lang): NewsArticle[] {
   return (Array.isArray(input) ? input : [])
-    .map(safeArticle)
+    .map((article) => safeArticle(article, lang))
     .filter((article): article is NewsArticle => article !== null);
 }
 
@@ -120,7 +116,7 @@ function hasChinese(value?: string) {
   const latin = value.match(/[a-z]/gi)?.length || 0;
   return han >= 2 && han / Math.max(han + latin, 1) >= 0.25;
 }
-function safeArticle(article: NewsArticle): NewsArticle | null {
+function safeArticle(article: NewsArticle, lang: Lang): NewsArticle | null {
   try {
     const url = new URL(article.url);
     if (
@@ -129,7 +125,13 @@ function safeArticle(article: NewsArticle): NewsArticle | null {
       url.password
     )
       return null;
-    const translated =
+    const english = lang === "en";
+    const englishText = (value?: string) => value?.trim() && !hasChinese(value) ? value.trim() : "";
+    // Pending and unavailable payloads use title for status copy. Legacy payloads can still carry a readable original.
+    const wireHasCopy = article.translation_status !== "pending" && article.translation_status !== "unavailable";
+    const titleEn = (wireHasCopy && englishText(article.title)) || englishText(article.original_title);
+    const descriptionEn = (wireHasCopy && englishText(article.description)) || englishText(article.original_description);
+    const translated = english ? Boolean(titleEn) :
       article.translation_status === "translated" &&
       hasChinese(article.title) &&
       (!article.description || hasChinese(article.description));
@@ -149,11 +151,9 @@ function safeArticle(article: NewsArticle): NewsArticle | null {
       original_title: article.original_title || article.title,
       original_description: article.original_description || article.description,
       title: translated
-        ? article.title
-        : article.translation_status === "pending"
-          ? ui("正在准备中文新闻", "Loading news…")
-          : ui("中文翻译暂不可用", "Translation unavailable"),
-      description: translated ? article.description : "",
+        ? (english ? titleEn : article.title)
+        : article.title,
+      description: translated ? (english ? descriptionEn : article.description) : "",
       translation_status: translated
         ? "translated"
         : article.translation_status === "pending"
@@ -165,8 +165,18 @@ function safeArticle(article: NewsArticle): NewsArticle | null {
   }
 }
 
-export function NewsFlash({ t }: NewsFlashProps) {
-  const zh = getLang() === "zh";
+export function NewsFlash(props: NewsFlashProps) {
+  const lang = getLang();
+  const previous = useRef(lang);
+  const languageChanged = previous.current !== lang;
+  useEffect(() => { previous.current = lang; }, [lang]);
+  return <NewsFeed key={lang} {...props} lang={lang} languageChanged={languageChanged} />;
+}
+
+function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; languageChanged: boolean }) {
+  const revalidateOnMount = useRef(languageChanged);
+  const zh = lang === "zh";
+  const cache = zh ? KEYS.newsCache : KEYS.newsCacheEn;
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsError, setNewsError] = useState("");
@@ -197,19 +207,21 @@ export function NewsFlash({ t }: NewsFlashProps) {
     }
     if (articles.length && articles.every((article) => article.translation_status === "translated"))
       // News remains usable when browser storage is unavailable.
-      writeJSON(KEYS.newsCache, { savedAt: Date.now(), articles });
-  }, []);
+      writeJSON(cache, { savedAt: Date.now(), articles });
+  }, [cache]);
 
   const applySnapshot = useCallback((result: NewsResult) => {
-    const articles = cleanArticles(result.articles);
+    const articles = cleanArticles(result.articles, lang);
+    const pending = result.translationStatus === "pending" &&
+      (zh || articles.some((article) => article.translation_status === "pending"));
     const status =
-      result.translationStatus === "pending"
+      pending
         ? "pending"
         : articles.some(
               (article) => article.translation_status === "unavailable",
             )
           ? "unavailable"
-          : result.translationStatus || "unavailable";
+          : zh ? result.translationStatus || "unavailable" : "translated";
     // An article counts as new on the first snapshot that shows it translated; an empty list (first load) marks
     // nothing, while a list restored from the 5-minute cache marks what arrived since.
     const first = !listRef.current.length;
@@ -235,13 +247,13 @@ export function NewsFlash({ t }: NewsFlashProps) {
     );
     setStale(!!result.stale);
     setFetchedAt(typeof result.fetchedAt === "string" ? result.fetchedAt : "");
-  }, [show]);
+  }, [show, zh, lang]);
 
   // `news` events carry the added articles and `stale`; `status` events carry only `stale`.
   const applyAdded = useCallback((data: Partial<NewsResult>) => {
     if (typeof data.stale === "boolean") setStale(data.stale);
     const shown = new Set([...listRef.current, ...queuedRef.current].map((article) => article.url));
-    const added = cleanArticles(data.articles).filter((article) => !shown.has(article.url));
+    const added = cleanArticles(data.articles, lang).filter((article) => !shown.has(article.url));
     if (!added.length) return;
     // A reader scrolled into the list keeps their place; the pill brings the new rows in. Untranslated rows go
     // straight into the collapsed other-sources list, which never shifts the feed.
@@ -253,7 +265,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
       now = added.filter((article) => !translated(article));
     }
     if (now.length) show(mergeNews(now, listRef.current), now.filter(translated));
-  }, [show]);
+  }, [show, lang]);
 
   const showQueued = useCallback(() => {
     const added = queuedRef.current;
@@ -297,7 +309,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
     mounted.current = true;
     let cached = false;
     try {
-      const value = JSON.parse(readRaw(KEYS.newsCache) || "null");
+      const value = JSON.parse(readRaw(cache) || "null");
       if (
         value &&
         Number.isFinite(value.savedAt) &&
@@ -306,7 +318,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
         Array.isArray(value.articles)
       ) {
         const articles = value.articles
-          .map(safeArticle)
+          .map((article: NewsArticle) => safeArticle(article, lang))
           .filter(
             (article: NewsArticle | null): article is NewsArticle =>
               article !== null,
@@ -326,14 +338,14 @@ export function NewsFlash({ t }: NewsFlashProps) {
     } catch {
       /* Ignore corrupt or older-language cache entries. */
     }
-    if (!cached) void loadNews();
+    if (!cached || revalidateOnMount.current) void loadNews();
     return () => {
       mounted.current = false;
       generation.current += 1;
       controller.current?.abort();
       if (retry.current !== null) window.clearTimeout(retry.current);
     };
-  }, [loadNews]);
+  }, [loadNews, cache, lang]);
   // The 5-minute poll only runs while the stream is down.
   useVisibleInterval(() => { if (retry.current === null && !live.current) void loadNews(); }, CACHE_MS);
   // Relative times tick, and expired 「新」 markers drop.
@@ -364,7 +376,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
       if (!active || document.hidden || source) return;
       let next: EventSource;
       try {
-        next = new EventSource(apiURL("/api/news/stream"));
+        next = new EventSource(apiURL(`/api/news/stream?${new URLSearchParams({ lang })}`));
       } catch {
         return;
       }
@@ -416,7 +428,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
       stop();
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [applySnapshot, applyAdded]);
+  }, [applySnapshot, applyAdded, lang]);
 
   // HH:MM on the New York clock, the market's clock.
   const clock = (value?: string) => {
@@ -501,11 +513,8 @@ export function NewsFlash({ t }: NewsFlashProps) {
           <StateLine kind={newsError === "load_failed" ? "error" : loadingFeed ? "loading" : "empty"} action={(newsError === "load_failed" || newsError === "unavailable") && !newsLoading ? { label: ui("重试", "Retry"), onClick: () => void loadNews() } : undefined}>{emptyText}</StateLine>
         )}
         {translatedNews.map((article, index) => {
-          // English mode reads the source headline; the Chinese translation is for the Chinese UI.
-          const title = neutralLabel(zh ? article.title : englishHeadline(article), "—");
-          const description = neutralLabel((zh
-            ? article.description
-            : article.original_description && !hasChinese(article.original_description) ? article.original_description : "") || "", "");
+          const title = neutralLabel(article.title, "—");
+          const description = neutralLabel(article.description ?? "", "");
           const hasDescription = Boolean(description && description !== title);
           const age = formatTime(article.published_at);
           const headline = (
@@ -557,7 +566,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
                     <SymbolLinks symbols={symbolsOf(article)} />
                   </div>
                   <p className="news-original-title">
-                    {neutralLabel(zh ? article.original_title?.trim() || article.title : englishHeadline(article), "—")}
+                    {neutralLabel(zh ? article.original_title?.trim() || article.title : "", "—")}
                   </p>
                 </article>
               ))}
@@ -567,7 +576,7 @@ export function NewsFlash({ t }: NewsFlashProps) {
       </div>
       <footer>
         <span>
-          {ui(`${translatedNews.length} 条`, `${translatedNews.length} ${translatedNews.length === 1 ? "article" : "articles"}`)}
+          {ui(`${translatedNews.length} 条`, translatedNews.length === 1 ? "1 article" : `${translatedNews.length} articles`)}
         </span>
       </footer>
     </Section>

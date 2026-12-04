@@ -295,7 +295,7 @@ test.describe("账户登录与 PKCE 回调", () => {
     await page.getByRole("button", { name: "Sign in to your desk", exact: true }).click();
     await expect(page.getByRole("alert")).toHaveText("Enter a valid email address.");
     await expect(page.locator("form")).toHaveAttribute("novalidate", "");
-    await page.getByRole("button", { name: "Chinese", exact: true }).click();
+    await page.getByRole("button", { name: "中文", exact: true }).click();
     await expect(page.getByRole("heading", { name: "登录工作台" })).toBeVisible();
     expect(mock.requests.filter((item) => item.grant === "password")).toHaveLength(0);
   });

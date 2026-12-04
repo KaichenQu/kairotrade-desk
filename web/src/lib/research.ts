@@ -1,6 +1,6 @@
 import { ApiError, NeedCreditsError, apiJSON, apiStream, highModelFailure, isPlanFailure } from "./apiOrigin";
 import { STREAM_CONNECT_MS, metered, withProvider } from "./api";
-import { MODEL_UNAVAILABLE_CODES } from "./errorCopy";
+import { errorMessage, MODEL_UNAVAILABLE_CODES } from "./errorCopy";
 import { KEYS, readJSON, writeJSON } from "./storage";
 import { parseAnalysisChart, type AnalysisChartData } from "./analysisChart";
 import type { ResearchProvider } from './localModel';
@@ -61,10 +61,10 @@ export class ResearchError extends Error {
   }
 }
 
-export const researchMessage = (code: unknown, error: unknown) =>
+export const researchMessage = (code: unknown, error: unknown, status = 0) =>
   MODEL_UNAVAILABLE_CODES.includes(code as string)
     ? ui('研究服务暂时不可用，请稍后重试。', 'Research is temporarily unavailable. Please try again later.')
-    : String(error || '');
+    : error ? errorMessage(code, error, status) : '';
 
 // ApiError (status + parsed body from the shared client) becomes a ResearchError with the research copy;
 // NeedCreditsError, SnapshotPendingError and abort errors pass through.
@@ -78,7 +78,7 @@ export function researchError(failure: unknown): unknown {
   };
   const { code, error } = failure.data;
   return new ResearchError(
-    (isPlanFailure(code) && failure.message) || researchMessage(code, error) ||
+    (isPlanFailure(code) && failure.message) || researchMessage(code, error, failure.status) ||
       fallback[failure.status] ||
       (failure.status
         ? ui(`研究请求失败（HTTP ${failure.status}）`, `Research request failed (HTTP ${failure.status})`)

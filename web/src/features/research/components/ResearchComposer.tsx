@@ -167,7 +167,7 @@ export default function ResearchComposer({
       {mentionNote && <p className="rw-symbol-note" role="status">{ui(`已按问题中的 ${mentionNote} 研究`, `Researching ${mentionNote} from your question`)}</p>}
       {mentionChoices.length > 1 && (
         <div className="rw-symbol-choice" role="alert">
-          <span>{ui(`问题里提到了 ${mentionChoices.slice(0, -1).join('、')} 和 ${mentionChoices[mentionChoices.length - 1]}，请选择标的`, `Your question mentions ${mentionChoices.slice(0, -1).join(', ')} and ${mentionChoices[mentionChoices.length - 1]}. Choose a symbol.`)}</span>
+          <span>{ui(`问题里提到了 ${mentionChoices.slice(0, -1).join(ui('、', ', '))} 和 ${mentionChoices[mentionChoices.length - 1]}，请选择标的`, `Your question mentions ${mentionChoices.slice(0, -1).join(', ')} and ${mentionChoices[mentionChoices.length - 1]}. Choose a symbol.`)}</span>
           {mentionChoices.map(item => <button key={item} type="button" onClick={() => { changeSymbol(item); symbolRef.current?.focus(); }}>{item}</button>)}
         </div>
       )}

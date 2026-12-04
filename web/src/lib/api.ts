@@ -77,7 +77,7 @@ export async function createLiveEventSource(
   interval: string,
 ): Promise<EventSource> {
   if (!requireAccount(true)) throw new LoginRequiredError();
-  const u = new URLSearchParams({ symbol, exchange, interval });
+  const u = new URLSearchParams({ symbol, exchange, interval, lang: getLang() });
   if (!accountAccess().preview) {
     const { ticket } = await apiJSON<{ ticket: string }>(`/api/live/ticket`, { method: "POST" });
     u.set("ticket", ticket);
