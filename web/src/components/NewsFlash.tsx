@@ -472,7 +472,8 @@ function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; l
   return (
     <div className="news-flash" role="region" aria-label={ui("新闻速递", "News flash")}>
     <Section title={t("newsTitle")} as="div" variant="region" actions={asOf ? <span className="news-live news-as-of">{ui(`截至 ${asOf}`, `As of ${asOf}`)}<span>ET</span></span> : streaming && !stale ? <span className="news-live"><span>{ui("实时", "Live")}</span><span>ET</span></span> : undefined}>
-      {translatedNews.length > 0 && translationStatus === "unavailable" && failedCount > 0 && (
+      {/* The count opens the untranslated list below, which only the Chinese interface has. */}
+      {zh && translatedNews.length > 0 && translationStatus === "unavailable" && failedCount > 0 && (
         <details className="news-status">
           <summary>
             <Info size={13} aria-hidden="true" />
@@ -547,7 +548,7 @@ function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; l
             </article>
           );
         })}
-        {untranslatedNews.length > 0 && (
+        {zh && untranslatedNews.length > 0 && (
           <details className="news-untranslated">
             <summary className="ui-disclosure">
               <span>{ui("未翻译新闻", "Untranslated news")}</span>
@@ -566,7 +567,7 @@ function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; l
                     <SymbolLinks symbols={symbolsOf(article)} />
                   </div>
                   <p className="news-original-title">
-                    {withoutAttribution(zh ? article.original_title?.trim() || article.title : "").trim() || "—"}
+                    {withoutAttribution(article.original_title?.trim() || article.title).trim() || "—"}
                   </p>
                 </article>
               ))}

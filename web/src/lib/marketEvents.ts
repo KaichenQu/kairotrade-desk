@@ -5,7 +5,6 @@ import { futuresContract } from "./futuresContracts";
 export interface CalendarEvent {
   id: string;
   name: string;
-  nameEn: string;
   time: number; // epoch ms
   impact: "high" | "medium";
   unofficial: boolean; // the backend flags each row, since one calendar mixes official and unofficial rows
@@ -51,7 +50,6 @@ export function normalizeCalendar(raw: unknown): CalendarResponse {
     events.push({
       id: str(row.id),
       name,
-      nameEn: str(row.nameEn) || name,
       time,
       impact: row.impact === "high" ? "high" : "medium",
       unofficial: row.unofficial === true,

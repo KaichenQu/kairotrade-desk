@@ -152,8 +152,14 @@ printf '%s\n' 'Explain market evidence' | ./.bin/kairo --json
 
 Flags may appear before or after a subcommand. `--` protects literal text beginning
 with a dash. Successful `--json` prompts return one JSON object on stdout with
-`sessionId`, `provider`, `answer`, `sources`, `warnings` and `complete`; diagnostics
-go to stderr. Failures return a nonzero exit status, never a success object.
+`sessionId`, `provider`, `answer`, `warnings` and `complete`; diagnostics go to
+stderr. `kairo status --json` and `kairo sessions --json` print their own objects.
+Failures return a nonzero exit status, never a success object.
+
+`--lang en|zh` sets the language of the client's messages and of the answers it
+requests. It accepts `en`, `zh` or a tag such as `zh-CN`; another language is rejected. Without it, the client reads `LC_ALL`, then
+`LANG`: a Chinese locale gives Chinese, anything else, including an unset variable,
+gives English.
 
 ## Storage
 
@@ -169,7 +175,7 @@ process must use another profile. Locks release on exit or crash.
 Configuration, sessions and OAuth credentials use private directories and owner-only
 files. API keys are never saved by the CLI. Only completed question/reply pairs enter
 history; failed or cancelled responses remain unsaved. Sessions are bounded to
-32 rounds and 512 KB of request context, and can be continued with `/new`. Legacy
+32 rounds and 512 KB of request context; `/new` starts a fresh session. Legacy
 role and focus fields in saved profiles or sessions are ignored when loading.
 
 The CLI does not load `.env` files, import browser sessions, sync website history or
@@ -186,6 +192,6 @@ it is never interpreted as a command.
 
 Tests use fake provider credentials and loopback fixtures. They cover standalone
 execution outside the checkout, private profiles, process locking, embedded
-knowledge, session resume, source/completion handling, real interrupt cancellation,
+knowledge, session resume, completion handling, real interrupt cancellation,
 manual login completion/cancellation and the existing local subscription guards.
 Real subscription inference and account eligibility require the user's own login.

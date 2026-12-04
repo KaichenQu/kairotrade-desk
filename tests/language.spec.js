@@ -167,6 +167,46 @@ test.describe('i18n review regressions', () => {
     await expect(news.locator('a[href^="http"]')).toHaveCount(0);
   });
 
+  test('review: sector names follow a language switch', async ({ page }) => {
+    const reads = [];
+    await page.route('**/api/market-heatmap*', route => {
+      const zh = route.request().headers()['accept-language'] === 'zh-CN';
+      reads.push(zh);
+      return route.fulfill({ json: { market: 'us', status: 'ready', sectors: [{ id: 'technology', ticker: 'XLK', label: zh ? '科技' : 'Technology', leaders: [], price: 230, previousClose: 228, changePct: 0.88, status: 'ready' }] } });
+    });
+    await openWorkspace(page, '/?market=sectors');
+    await expect(page.getByText('Technology', { exact: true })).toBeVisible();
+    await switchToChinese(page);
+    await expect(page.getByText('科技', { exact: true })).toBeVisible();
+    await expect(page.getByText('Technology', { exact: true })).toHaveCount(0);
+    expect(reads).toContain(true);
+  });
+
+  test('review: the next-event chip follows a language switch', async ({ page }) => {
+    const reads = [];
+    await page.route(/\/api\/calendar(?:\?|$)/, route => {
+      const zh = route.request().headers()['accept-language'] === 'zh-CN';
+      reads.push(zh);
+      return route.fulfill({ json: { status: 'ready', stale: false, updatedAt: new Date().toISOString(), events: [{ id: 'cpi', name: zh ? '消费者物价指数' : 'CPI', impact: 'high', unofficial: false, time: new Date(Date.now() + 5 * 3600_000).toISOString() }] } });
+    });
+    await openWorkspace(page, '/desk');
+    const chip = page.locator('.desk-event-chip');
+    await expect(chip).toContainText('CPI');
+    await switchToChinese(page);
+    await expect(chip).toContainText('消费者物价指数');
+    expect(reads).toContain(true);
+  });
+
+  test('review: English news with no English title shows no untranslated list', async ({ page }) => {
+    await page.route('**/api/news', route => route.fulfill({ json: { translationStatus: 'unavailable', articles: [
+      { title: 'English news unavailable', original_title: '黄金价格持稳', url: 'https://example.com/a', translation_status: 'unavailable', published_at: '2026-10-24T01:00:00Z' },
+    ] } }));
+    await openWorkspace(page, '/');
+    const news = page.getByRole('region', { name: 'News flash', exact: true });
+    await expect(news).toBeVisible();
+    await expect(news.locator('.news-untranslated')).toHaveCount(0);
+  });
+
   test('review: English payrolls renders a signed figure with the localized API unit', async ({ page }) => {
     await page.route('**/api/macro', route => route.fulfill({ json: { status: 'ready', items: [
       { id: 'payrolls', label: 'Nonfarm payrolls', value: 12.4, unit: '10,000 jobs', status: 'ready' },

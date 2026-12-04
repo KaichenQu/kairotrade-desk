@@ -27,7 +27,7 @@ function load(file) {
 const { normalizeCalendar, normalizeCot, nextEvent, countdownParts, cotRoot, fetchCalendar, fetchCot } = load('marketEvents.ts');
 
 // The /api/calendar row shape: no source name and no link; each row carries its own unofficial flag.
-const ev = (id, time, extra = {}) => ({ id, name: '消费者物价指数', nameEn: 'CPI', time, impact: 'high', unofficial: true, forecast: '0.3%', previous: '0.2%', stale: false, ...extra });
+const ev = (id, time, extra = {}) => ({ id, name: '消费者物价指数', time, impact: 'high', unofficial: true, forecast: '0.3%', previous: '0.2%', stale: false, ...extra });
 
 describe('market events helpers', () => {
   it('picks the earliest event strictly after now', () => {
@@ -57,9 +57,9 @@ describe('market events helpers', () => {
   });
 
   it('drops malformed calendar rows and keeps the stale flag', () => {
-    const out = normalizeCalendar({ stale: true, updatedAt: 'x', events: [ev('ok', '2026-10-24T12:30:00Z', { nameEn: '' }), ev('', '2026-10-24T12:30:00Z'), ev('bad-time', 'nope'), null, 3] });
+    const out = normalizeCalendar({ stale: true, updatedAt: 'x', events: [ev('ok', '2026-10-24T12:30:00Z', {}), ev('', '2026-10-24T12:30:00Z'), ev('bad-time', 'nope'), null, 3] });
     assert.deepEqual(out.events.map(e => e.id), ['ok']);
-    assert.equal(out.events[0].nameEn, '消费者物价指数');
+    assert.equal(out.events[0].name, '消费者物价指数');
     assert.equal(out.events[0].time, Date.parse('2026-10-24T12:30:00Z'));
     assert.equal(out.stale, true);
     assert.deepEqual(normalizeCalendar(null).events, []);
@@ -82,7 +82,7 @@ describe('market events helpers', () => {
       warnings: ['Some events next week are unavailable.', '', 3],
       officialSchedule: { fetchedAt: '2026-10-01T00:00:00Z' },
       source: { id: 'calendar', name: 'US economic calendar', label: 'Economic calendar', includesUnofficial: true },
-      events: [ev('ff', '2026-10-24T12:30:00Z'), ev('cpi', '2026-10-25T12:30:00Z', { unofficial: false }), ev('fomc', '2026-10-28T18:00:00Z', { name: '联储声明', nameEn: 'FOMC Statement', unofficial: false })],
+      events: [ev('ff', '2026-10-24T12:30:00Z'), ev('cpi', '2026-10-25T12:30:00Z', { unofficial: false }), ev('fomc', '2026-10-28T18:00:00Z', { name: '联储声明', unofficial: false })],
     });
     assert.deepEqual(out.events.map(e => [e.id, e.unofficial]), [['ff', true], ['cpi', false], ['fomc', false]]);
     assert.deepEqual(out.warnings, ['Some events next week are unavailable.']);

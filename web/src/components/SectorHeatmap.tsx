@@ -49,7 +49,7 @@ export default function SectorHeatmap({ lang }: SectorHeatmapProps) {
     } finally {
       if (!current.signal.aborted) setLoading(false);
     }
-  }, [market]);
+  }, [market, lang]);
   useVisibleInterval(() => { if (retry.current === null) void load(); }, data?.status === 'partial' ? 60_000 : 5 * 60 * 1000);
   useEffect(() => {
     void load();
@@ -65,7 +65,7 @@ export default function SectorHeatmap({ lang }: SectorHeatmapProps) {
   const panelId = useId();
   const [selected, setSelected] = useState<string | null>(null);
   const active = data?.sectors.find(sector => sector.id === selected);
-  const leaderRows = useMemo<MarketRowData[]>(() => active ? [{ symbol: active.ticker, ticker: active.ticker, name: zh ? active.label : active.labelEn, sparkKey: active.ticker, fund: true, sector: active }, ...(active.leaders ?? []).map(leader => ({ symbol: leader.symbol, ticker: leader.symbol, name: leader.name, sparkKey: leader.symbol }))] : [], [active, zh]);
+  const leaderRows = useMemo<MarketRowData[]>(() => active ? [{ symbol: active.ticker, ticker: active.ticker, name: active.label, sparkKey: active.ticker, fund: true, sector: active }, ...(active.leaders ?? []).map(leader => ({ symbol: leader.symbol, ticker: leader.symbol, name: leader.name, sparkKey: leader.symbol }))] : [], [active]);
   const intraday = useIntradaySparks(leaderRows.map(row => row.sparkKey));
   const close = () => { setSelected(null); document.getElementById(`${panelId}-${selected}`)?.focus(); };
   // Bring the list into view on phones, where it opens below six rows of tiles.
@@ -81,15 +81,15 @@ export default function SectorHeatmap({ lang }: SectorHeatmapProps) {
       const change = known ? sector.changePct! : 0;
       const tone = !known || change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
       const intensity = known ? 12 + Math.min(Math.abs(change) / 3, 1) * 24 : 0;
-      return <button type="button" key={sector.id} id={`${panelId}-${sector.id}`} className={`sector-map-tile is-${tone}`} aria-expanded={selected === sector.id} aria-controls={panelId} onClick={() => setSelected(selected === sector.id ? null : sector.id)} data-ticker={sector.ticker} data-change={known ? change : undefined} style={{ '--sector-intensity': `${intensity}%` } as CSSProperties} aria-label={`${zh ? sector.label : sector.labelEn} ${sector.ticker} ${known ? `${change >= 0 ? '+' : ''}${number(change)}%` : ui('暂无数据', 'Unavailable', zh ? "zh" : "en")}`}>
-        <span className="sector-tile-title"><span>{zh ? sector.label : sector.labelEn}</span>{tone === 'up' ? <ArrowUpRight size={16} /> : tone === 'down' ? <ArrowDownRight size={16} /> : <Minus size={16} />}</span>
+      return <button type="button" key={sector.id} id={`${panelId}-${sector.id}`} className={`sector-map-tile is-${tone}`} aria-expanded={selected === sector.id} aria-controls={panelId} onClick={() => setSelected(selected === sector.id ? null : sector.id)} data-ticker={sector.ticker} data-change={known ? change : undefined} style={{ '--sector-intensity': `${intensity}%` } as CSSProperties} aria-label={`${sector.label} ${sector.ticker} ${known ? `${change >= 0 ? '+' : ''}${number(change)}%` : ui('暂无数据', 'Unavailable', zh ? "zh" : "en")}`}>
+        <span className="sector-tile-title"><span>{sector.label}</span>{tone === 'up' ? <ArrowUpRight size={16} /> : tone === 'down' ? <ArrowDownRight size={16} /> : <Minus size={16} />}</span>
         <strong>{known ? `${change > 0 ? '+' : ''}${number(change)}%` : '—'}</strong>
         <span className="sector-tile-meta"><span>{sector.ticker}</span><span>{sector.price !== null && Number.isFinite(sector.price) ? number(sector.price) : '—'}</span></span>
         {sector.status === 'stale' && <small>{ui('已过期', 'Stale', zh ? "zh" : "en")}</small>}
       </button>;
     })}</div>}
     {active && <div id={panelId} className="rw-market-table sector-leaders" role="region" aria-labelledby={`${panelId}-title`}>
-      <div className="sector-leaders-head"><h3 id={`${panelId}-title`}>{zh ? active.label : active.labelEn}</h3><Button type="button" variant="ghost" size="icon" className="sector-leaders-close" onClick={close} aria-label={ui('收起', 'Close', zh ? "zh" : "en")}><X size={16} /></Button></div>
+      <div className="sector-leaders-head"><h3 id={`${panelId}-title`}>{active.label}</h3><Button type="button" variant="ghost" size="icon" className="sector-leaders-close" onClick={close} aria-label={ui('收起', 'Close', zh ? "zh" : "en")}><X size={16} /></Button></div>
       <div className="rw-table-scroll"><table><MarketTableHead /><tbody key={active.id} className="rw-market-rows">{leaderRows.map(row => <MarketRow key={row.ticker} row={row} item={intraday.get(row.sparkKey)} />)}</tbody></table></div>
       {leaderRows.some(row => intraday.get(row.sparkKey)?.pending) && <span className="rw-market-state">{ui('行情待更新', 'Quotes not updated', zh ? "zh" : "en")}</span>}
       {leaderRows.some(row => intraday.get(row.sparkKey)?.stale || row.sector?.status === 'stale') && <span className="rw-market-state">{ui('行情已过期', 'Quotes stale', zh ? "zh" : "en")}</span>}

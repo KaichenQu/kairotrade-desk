@@ -10,10 +10,12 @@ const BAND_MS = 30 * 60 * 1000;
 // Loaded once by LivePane and handed to the chip and the band; a failed refresh keeps the last good calendar, marked stale.
 export function useCalendar(): CalendarResponse | null {
   const [calendar, setCalendar] = useState<CalendarResponse | null>(null);
+  const lang = getLang();
+  // Event names arrive in the request's language, so a language switch fetches again.
   const load = useCallback(() => {
     const keepStale = () => setCalendar((previous) => previous && { ...previous, stale: true });
     fetchCalendar().then((next) => (next ? setCalendar(next) : keepStale()), keepStale);
-  }, []);
+  }, [lang]);
   useEffect(load, [load]);
   useVisibleInterval(load, REFRESH_MS);
   return calendar;
@@ -35,8 +37,6 @@ function countdownText(ms: number) {
   return ui(`${minutes}分`, `${minutes}m`);
 }
 
-const eventName = (event: { name: string; nameEn: string }) => (getLang() === "en" ? event.nameEn : event.name);
-
 export function DeskEventChip({ calendar }: { calendar: CalendarResponse | null }) {
   const upcoming = useUpcoming(calendar);
   if (!upcoming || !calendar) return null;
@@ -45,7 +45,7 @@ export function DeskEventChip({ calendar }: { calendar: CalendarResponse | null 
   return (
     <span className={className}>
       <span>{ui("下一事件", "Next event")}</span>{" "}
-      <span>{eventName(event)}</span>{" "}
+      <span>{event.name}</span>{" "}
       <span>{countdownText(remaining)}</span>
       {event.unofficial && <small>{" "}{ui("非官方", "Unofficial")}</small>}
       {calendar.stale && <small>{ui("数据过期", "Data stale")}</small>}
@@ -58,7 +58,7 @@ export function DeskEventBand({ calendar }: { calendar: CalendarResponse | null 
   if (!upcoming || upcoming.remaining > BAND_MS) return null;
   return (
     <div className="desk-event-band" role="status">
-      <b>{eventName(upcoming.event)}</b>
+      <b>{upcoming.event.name}</b>
       <span>{countdownText(upcoming.remaining)}</span>
     </div>
   );

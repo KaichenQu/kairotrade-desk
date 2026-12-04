@@ -5,7 +5,6 @@ import type { MarketId } from "./markets";
 export interface MarketSector {
   id: string;
   label: string;
-  labelEn: string;
   ticker: string;
   leaders: { symbol: string; name: string }[];
   price: number | null;

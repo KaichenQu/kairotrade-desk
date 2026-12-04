@@ -71,6 +71,7 @@ export default function HomeMarketTable({ favorites }: { favorites: string[] }) 
   // null while the heatmap read is in flight; 'failed' once it rejects, so the 板块 tab never reads as an empty list.
   const [sectorList, setSectorList] = useState<MarketSector[] | null | 'failed'>(null);
   const [sectorAttempt, setSectorAttempt] = useState(0);
+  const lang = getLang();
   const sectors = Array.isArray(sectorList) ? sectorList : NO_SECTORS;
   const symbols = useMemo(() => tab === 'favorites' ? favorites : tab === 'positions' ? picks.map(pick => pick.symbol) : tab === 'indices' ? INDEXES : tab === 'futures' ? Object.values(FUTURES_QUOTES) : sectors.map(sector => sector.ticker), [tab, favorites, picks, sectors]);
   const intraday = useIntradaySparks(symbols);
@@ -81,8 +82,7 @@ export default function HomeMarketTable({ favorites }: { favorites: string[] }) 
     setSectorList(null);
     fetchMarketHeatmap('us', controller.signal).then(data => setSectorList(data.sectors), () => { if (!controller.signal.aborted) setSectorList('failed'); });
     return () => controller.abort();
-  }, [sectorAttempt]);
-  const lang = getLang();
+  }, [sectorAttempt, lang]);
   const rows = useMemo<Row[]>(() => tab === 'favorites'
     ? favorites.map(symbol => ({ symbol, name: '—', ticker: symbol, sparkKey: symbol }))
     : tab === 'positions'
@@ -91,7 +91,7 @@ export default function HomeMarketTable({ favorites }: { favorites: string[] }) 
       ? INDEXES.map(symbol => ({ symbol, name: INDEX_NAMES[symbol], ticker: symbol, sparkKey: symbol, fund: true }))
       : tab === 'futures'
         ? FUTURES.map(ticker => ({ ticker, symbol: ticker.split(':')[1], name: FUTURES_NAMES[ticker], sparkKey: FUTURES_QUOTES[ticker] }))
-        : sectors.map(sector => ({ symbol: sector.ticker, ticker: sector.ticker, name: ui(sector.label, sector.labelEn, lang) || sector.ticker, sparkKey: sector.ticker, fund: true, sector })), [tab, favorites, picks, sectors, lang]);
+        : sectors.map(sector => ({ symbol: sector.ticker, ticker: sector.ticker, name: sector.label || sector.ticker, sparkKey: sector.ticker, fund: true, sector })), [tab, favorites, picks, sectors]);
   return <section className="rw-market-table" aria-labelledby={`${id}-title`} aria-busy={rows.some(row => quotesLoading(intraday.get(row.sparkKey)))}>
     <div className="rw-market-head"><h2 id={`${id}-title`}>{ui('行情', 'Markets')}</h2>
       <Segmented label={ui('行情分类', 'Market categories')} size="sm" value={tab} onChange={value => changeTab(value as Tab)}
