@@ -45,7 +45,10 @@ jobs:
           KAIRO_NATIVE_BUILD=1 npm run build
           node scripts/check-bundle-vendors.mjs web/dist
       - name: Verify accounting migrations
-        run: bash scripts/check-accounting.sh
+        # The check runs its database container with --pull never, so the pinned image is fetched first.
+        run: |
+          docker pull postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          bash scripts/check-accounting.sh
       - name: Verify browser flows
         run: |
           npx playwright install --with-deps chromium

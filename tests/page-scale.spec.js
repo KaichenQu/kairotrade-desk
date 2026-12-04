@@ -1407,6 +1407,16 @@ test.describe('foldables', () => {
   const anchorTop = page => page.evaluate(() => Math.round(document.querySelector('[data-fold-anchor]').getBoundingClientRect().top));
   const markAnchor = page => page.evaluate(async () => {
     const scroller = document.querySelector('.workspace-content');
+    // The shell re-reads its anchor the frame after a box in the scroller resizes: a re-render still running from the last
+    // width change would read it after a fling's first step, one stacked cell lower than the element marked here (39px on
+    // /watch at 344). Wait for two frames with no resize, so the shell's last read is at the position marked.
+    await new Promise(resolve => {
+      let still = 0;
+      const observer = new ResizeObserver(() => { still = 0; });
+      for (const el of [scroller, ...scroller.children]) observer.observe(el);
+      const tick = () => { if (++still > 2) { observer.disconnect(); resolve(); } else requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
     for (const el of document.querySelectorAll('[data-fold-anchor]')) el.removeAttribute('data-fold-anchor');
     const target = Math.round((scroller.scrollHeight - scroller.clientHeight) / 2);
     if (Math.abs(scroller.scrollTop - target) >= 1) {
