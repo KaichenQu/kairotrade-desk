@@ -1,0 +1,85 @@
+{
+  "events": [
+    {
+      "event_ticker": "KXFEDDECISION-26DEC",
+      "title": "Central bank policy outcome",
+      "strike_date": "2026-12-09T18:00:00Z",
+      "markets": [
+        {
+          "yes_sub_title": "Large reduction",
+          "last_price_dollars": "0.04"
+        },
+        {
+          "yes_sub_title": "Small reduction",
+          "last_price_dollars": "0.36"
+        },
+        {
+          "yes_sub_title": "Policy unchanged",
+          "last_price_dollars": "0.51"
+        },
+        {
+          "yes_sub_title": "Small increase",
+          "last_price_dollars": "0.07"
+        },
+        {
+          "yes_sub_title": "Large increase",
+          "last_price_dollars": "0.02"
+        }
+      ]
+    },
+    {
+      "event_ticker": "KXFEDDECISION-26OCT",
+      "title": "Central bank policy outcome",
+      "strike_date": "2026-10-28T18:00:00Z",
+      "markets": [
+        {
+          "yes_sub_title": "Large reduction",
+          "last_price_dollars": "0.02"
+        },
+        {
+          "yes_sub_title": "Small reduction",
+          "last_price_dollars": "0.14"
+        },
+        {
+          "yes_sub_title": "Policy unchanged",
+          "last_price_dollars": "0.75"
+        },
+        {
+          "yes_sub_title": "Small increase",
+          "last_price_dollars": "0.08"
+        },
+        {
+          "yes_sub_title": "Large increase",
+          "last_price_dollars": "0.01"
+        }
+      ]
+    },
+    {
+      "event_ticker": "KXFEDDECISION-27JAN",
+      "title": "Central bank policy outcome",
+      "strike_date": "2027-01-27T18:00:00Z",
+      "markets": [
+        {
+          "yes_sub_title": "Large reduction",
+          "last_price_dollars": "0.08"
+        },
+        {
+          "yes_sub_title": "Small reduction",
+          "last_price_dollars": "0.25"
+        },
+        {
+          "yes_sub_title": "Policy unchanged",
+          "last_price_dollars": "0.54"
+        },
+        {
+          "yes_sub_title": "Small increase",
+          "last_price_dollars": "0.10"
+        },
+        {
+          "yes_sub_title": "Large increase",
+          "last_price_dollars": "0.03"
+        }
+      ]
+    }
+  ]
+}

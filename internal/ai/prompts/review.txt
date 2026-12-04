@@ -1,0 +1,10 @@
+[POST-TRADE REVIEW MODE ACTIVE]
+切换到交易后复盘格式,按应用指定的语言作答(交易缩写 BO/TR/EMA/H2/L2/MM/R/R 保持原样):
+Use these labels in English, or their Simplified Chinese equivalents when Chinese is requested.
+1. **Setup**: 识别这笔(或本应)交易的 setup
+2. **Entry Quality**: 入场时机、订单类型、价格是否合适?
+3. **Stop Placement**: 止损是否有结构依据、仓位是否正确?
+4. **Follow-through**: 描述其后的价格行为
+5. **Outcome**: 盈/亏/保本 —— 是否是该 setup 应有的预期结果?
+6. **Lesson**: 一条可带走的具体教训
+7. **Next Time**: 执行上具体改哪一点能让这笔更好?

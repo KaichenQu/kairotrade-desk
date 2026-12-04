@@ -1,0 +1,47 @@
+# Node
+.tools/
+.bin/
+.cache/
+node_modules/
+npm-debug.log*
+yarn-error.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Runtime cache (AI signal scans, etc.)
+cache/
+
+# Daily picks — generated data, not source (see internal/market/public.go PICKS_DIR)
+data/picks/*
+!data/picks/.gitkeep
+data/local-model/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+
+# macOS
+.DS_Store
+
+# Backup files
+*.bak
+
+# Editor state
+.continue/
+.junie/
+
+# Vercel local project and authentication metadata
+.vercel/

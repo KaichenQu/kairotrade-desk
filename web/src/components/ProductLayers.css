@@ -1,0 +1,15 @@
+/* Hallmark · product figure · design-system: docs/design/system.md */
+.product-layers { display: grid; justify-items: center; gap: var(--space-4); min-width: 0; padding: var(--space-5); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.product-stage { width: min(100%, 260px); height: 205px; position: relative; }
+.product-layer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-control); background: var(--panel); color: var(--text); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.product-layer span { font: var(--type-caption) var(--font-sans); font-weight: var(--weight-semibold); }
+.product-layer i { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-xs); background: var(--panel2); }
+.product-layer i:last-child { grid-column: 1 / -1; width: 70%; height: var(--space-2); }
+.product-markets i:first-of-type { background: var(--market-green-soft); }
+.product-desk i:first-of-type { background: var(--accent-bg); }
+.product-research i:first-of-type { background: var(--panel2); }
+.product-strategies i:first-of-type { background: var(--market-red-soft); }
+.product-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.product-legend span { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--panel2); color: var(--text2); font: var(--type-caption) var(--font-sans); }
+.product-explode-control { min-height: var(--hit-min); display: grid; place-items: center; padding-inline: var(--space-4); border-radius: var(--radius-control); background: var(--panel2); color: var(--text); cursor: pointer; }
+.product-explode-control:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }

@@ -1,0 +1,13 @@
+{
+  "origin": "Hand-written synthetic fixtures. No response bodies or capture metadata from live services.",
+  "fixtures": {
+    "quiver_claude_standard.html": "Strategy heading, percentage, and backtest start date.",
+    "quiver_claude_enhanced.html": "Strategy heading, percentage, and backtest start date.",
+    "quiver_chatgpt_standard.html": "Strategy heading, percentage, and backtest start date.",
+    "quiver_chatgpt_enhanced.html": "Strategy heading, percentage, and backtest start date.",
+    "stocktwits.json": "Unsorted trend ranks, scores, optional titles and trend summaries.",
+    "ai4trade.json": "Unsorted portfolio returns, including positive, zero and negative values.",
+    "kalshi_fed.json": "Unsorted meeting dates and decimal string prices.",
+    "polymarket_fed.json": "JSON-encoded outcomes, price ordering, closed and inactive markets, and outcome order."
+  }
+}

@@ -1,0 +1,47 @@
+# jieba/dict.txt at 67fa2e36e72f69d9134b8a1037b83fbb070b9775 (349046 rows).
+# https://github.com/fxsjy/jieba/blob/67fa2e36e72f69d9134b8a1037b83fbb070b9775/jieba/dict.txt
+# Unit; dictionary words beginning with unit; selected non-unit collisions (- = none).
+# Currency units are rejected. The guard recognizes 位置 as a price context and excludes 位 from the unit list.
+万	741	万一
+个	136	个股 个体
+人	824	人气 人口
+亿	121	-
+代	282	代表 代理 代替
+件	7	-
+份	11	份额
+例	29	例行
+倍	39	倍增
+元	226	-
+刀	110	-
+只	90	只是 只有 只要 只能
+台	252	台阶 台风 台积电
+名	303	名义 名次
+吨	8	吨位
+周	633	周边 周围
+圆	170	-
+块	28	-
+天	966	天花板 天气 天然
+季	112	季节
+家	363	家族 家庭
+层	82	层面
+岁	45	岁月
+年	203	年轻
+座	39	座位
+批	109	批评
+支	194	支撑 支持 支付 支出
+日	482	日益
+月	159	月亮
+期	75	期货 期间 期限
+条	93	条款 条件
+架	63	架构
+次	82	次日
+款	34	款式
+秒	6	秒杀
+笔	123	笔记
+股	81	股价 股票 股东
+艘	1	-
+起	220	起涨 起伏 起码 起来
+轮	147	轮廓
+辆	3	-
+页	15	页面
+项	57	项目

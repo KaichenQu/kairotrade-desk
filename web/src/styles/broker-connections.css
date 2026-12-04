@@ -1,0 +1,393 @@
+/* /connections: underline tabs under the page title, then one borderless list grouped by catalog category. */
+.broker-connections {
+  --bc-emblem: 32px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text);
+}
+.bc-card { margin-block: var(--space-2); padding: var(--space-4); border-radius: var(--radius-card); position: relative; isolation: isolate; }
+/* Connected stays green under either market-colour convention; ui.css has no success badge tone. */
+.bc-dialog .ui-badge.is-success {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--panel));
+}
+.bc-dialog .bc-status {
+  flex: none;
+  max-width: 100%;
+  min-height: var(--space-6);
+}
+.broker-connections > .ui-page-header { margin-bottom: 0; }
+.bc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+.bc-tabs .ui-tabs { min-width: 0; }
+.bc-tabs .ui-segmented { gap: var(--space-5); }
+.bc-tabs .ui-segmented button { min-height: var(--hit-min); padding-bottom: var(--space-1); }
+.bc-overview {
+  margin-left: auto;
+  padding-bottom: var(--space-2);
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.bc-provider-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-height: var(--row-h);
+  padding: var(--space-2) 0;
+}
+.bc-provider-row label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font: var(--type-body) var(--font-sans);
+  color: var(--text2);
+}
+.bc-provider-select {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.bc-provider-select .app-select-trigger {
+  appearance: none;
+  max-width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-8) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--panel2);
+  font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-sans);
+  cursor: pointer;
+}
+.bc-provider-select > svg {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.bc-provider-state {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.bc-provider-row > a {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--hit-min);
+  margin-left: auto;
+  font: var(--type-caption) var(--font-sans);
+  color: var(--text2);
+}
+.bc-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.bc-notice {
+  display: flex;
+  flex-wrap: wrap;
+  padding: var(--space-2) 0;
+  color: var(--text2);
+  font: var(--type-body) / var(--leading-prose) var(--font-sans);
+}
+.bc-notice > svg { flex: none; color: var(--success); }
+/* One grid for every group so status and actions line up down the page; groups and rows take its columns. */
+.bc-grid {
+  display: grid;
+  grid-template-columns: var(--bc-emblem) minmax(0, 1fr) auto auto;
+  column-gap: var(--space-3);
+}
+.bc-group { display: contents; }
+/* .bc-grid lifts it over the workspace's `h2 { margin: 0 }` reset. */
+.bc-grid .bc-group-title {
+  grid-column: 1 / -1;
+  margin: var(--space-block) 0 var(--space-3);
+  color: var(--text);
+  font: var(--type-heading) var(--font-sans);
+}
+.bc-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--row-h);
+  padding: var(--space-2) 0;
+  animation: bc-arrive var(--dur-normal) var(--ease-out) both;
+}
+.bc-card + .bc-card { border-top: var(--hairline-width) solid var(--hairline); }
+.bc-emblem {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--primary-fg);
+  color: var(--text3);
+}
+.bc-card .bc-emblem {
+  width: var(--bc-emblem);
+  height: var(--bc-emblem);
+  border-radius: var(--radius-md);
+}
+.bc-emblem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bc-emblem[data-brand="bybit"] {
+  background: var(--brand-bybit);
+  padding: var(--space-1);
+}
+.bc-emblem[data-brand="futu"],
+.bc-emblem[data-brand="snaptrade"] {
+  background: transparent;
+}
+.bc-emblem[data-brand="snaptrade"] {
+  padding: var(--space-1);
+}
+.bc-identity { min-width: 0; }
+.bc-card h3 {
+  margin: 0;
+  color: var(--text);
+  font: var(--weight-medium) var(--text-base) / 20px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.bc-card .bc-status-detail,
+.bc-tool-count {
+  display: block;
+  margin: 0;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+/* Status is quiet text; colour only for connected and error. */
+.bc-card .bc-status {
+  justify-self: end;
+  max-width: 14em;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+  text-align: end;
+}
+.bc-card .bc-status.is-connected { color: var(--success); }
+.bc-card .bc-status[data-tone="danger"] { color: var(--danger); }
+/* Pinned to the last column: a row whose status would only repeat its button has no status cell. */
+.bc-card-bottom {
+  grid-column: -2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.bc-card-bottom .bc-details { color: var(--text3); }
+.bc-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+.bc-endpoint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.bc-endpoint > span {
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+}
+.bc-endpoint code,
+.bc-setup code {
+  font: var(--type-caption) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.bc-setup {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+}
+.bc-setup summary {
+  min-height: var(--space-8);
+  cursor: pointer;
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.bc-setup p {
+  margin-top: var(--space-3);
+  line-height: var(--leading-prose);
+}
+.bc-setup ul {
+  margin: var(--space-3) 0;
+  padding-left: var(--space-5);
+}
+.bc-setup li {
+  padding: var(--space-1) 0;
+}
+@keyframes bc-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Phones: still one row per connection; the status drops under the name and actions keep 44px targets. */
+@media (max-width: 600px) {
+  .bc-grid,
+  .bc-group { display: block; }
+  .bc-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  .bc-identity { flex: 1 1 calc(100% - var(--bc-emblem) - var(--space-3)); }
+  .bc-card .bc-status {
+    margin-left: calc(var(--bc-emblem) + var(--space-3));
+    max-width: none;
+    text-align: start;
+  }
+  .bc-card-bottom { margin-left: auto; }
+  .bc-card-bottom .ui-button,
+  .bc-tabs .ui-segmented button { min-height: 44px; }
+  .bc-card-bottom .ui-button-icon { width: 44px; }
+  .bc-provider-row label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bc-provider-row > a { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .broker-connections *,
+  .broker-connections *::before,
+  .broker-connections *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.bc-monogram {
+  color: var(--text2);
+  font: var(--weight-semibold) var(--text-base) / var(--leading-tight) var(--font-sans);
+}
+.bc-plan-facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.bc-plan-facts > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.bc-plan-facts dt {
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+}
+.bc-plan-facts dd {
+  margin: 0;
+  color: var(--text2);
+  font: var(--type-body) / var(--leading-prose) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.bc-official-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--space-2);
+  color: var(--accent);
+  font: var(--type-body) var(--font-sans);
+}
+@media (max-width: 480px) {
+  .bc-plan-facts > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+
+.bc-status-detail {
+  margin: 0 0 var(--space-3);
+  color: var(--text2);
+  font: var(--type-caption) / var(--leading-prose) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.bc-grid { column-gap: var(--space-4); }
+.bc-grid .bc-group-title { margin-top: var(--space-8); }
+.bc-grid .bc-card { padding: var(--space-4); border: 0; border-radius: var(--radius-card); }
+.bc-card .ui-card-backplate { box-shadow: var(--shadow-xs), var(--edge-highlight); }
+@media (min-width: 1024px) {
+  .bc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .bc-grid .bc-group-title { grid-column: 1 / -1; margin-bottom: 0; }
+  .bc-grid .bc-card { grid-column: auto; grid-template-columns: var(--bc-emblem) minmax(0, 1fr) auto; }
+}
+
+/* From 1280 each group is a column of cards and the groups sit side by side, so a group of one or two cards no longer
+   leaves a row half empty. */
+@media (min-width: 1280px) {
+  .bc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--space-8) var(--space-4); align-items: start; margin-top: var(--space-4); }
+  .bc-group { display: grid; gap: var(--space-4); max-width: var(--card-max); }
+  .bc-grid .bc-group-title { grid-column: auto; margin: 0; }
+}
+
+@media (max-width: 1023px) {
+  .bc-grid { display: block; }
+  .bc-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-5);
+    padding: var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    box-shadow: var(--shadow-xs), var(--edge-highlight);
+  }
+  .bc-group:first-child {
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm), var(--edge-highlight);
+  }
+  .bc-grid .bc-group-title { margin: 0; padding: var(--space-2) var(--space-2) var(--space-3); }
+  .bc-grid .bc-card {
+    grid-column: auto;
+    grid-template-columns: var(--bc-emblem) minmax(0, 1fr) auto;
+    margin: 0;
+    padding: var(--space-3) var(--space-2);
+    border-radius: 0;
+  }
+  .bc-card .ui-card-backplate { box-shadow: none; }
+  .bc-grid .bc-card + .bc-card { border-top: var(--hairline-width) solid var(--hairline); }
+  .bc-card .bc-status { grid-column: 2; justify-self: start; text-align: start; }
+  .bc-card-bottom { grid-column: 3; grid-row: 1; }
+  .bc-group:first-child .bc-card .bc-status { color: var(--text2); }
+  .bc-group:first-child .bc-card .bc-status.is-connected { color: var(--success); }
+  .bc-group:first-child .bc-card .bc-status[data-tone="danger"] { color: var(--danger); }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bc-group:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bc-grid .bc-group:first-child .bc-card + .bc-card {
+    border-top: 0;
+    border-inline-start: var(--hairline-width) solid var(--hairline);
+  }
+  .bc-group:first-child .bc-card-bottom { grid-column: 2 / -1; grid-row: auto; justify-content: flex-start; flex-wrap: wrap; }
+}

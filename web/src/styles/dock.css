@@ -1,0 +1,46 @@
+/* ── AI log dock (bottom of the chart column) ── */
+.dock {
+  flex: 1; display: flex; flex-direction: column; min-height: 0;
+}
+/* Underline tabs, the house tabs look: --text2 at rest, the current one --text 600 over a 2px --text rule. */
+.dock-tabs {
+  display: flex; gap: var(--space-4); border-bottom: var(--hairline-width) solid var(--hairline);
+  flex-shrink: 0; padding: 0; background: none;
+}
+.dock-tab {
+  position: relative; min-height: var(--control-h); padding: 0; background: none; border: none; color: var(--text2);
+  font: var(--type-caption) var(--font-sans); cursor: pointer; transition: color var(--transition);
+}
+.dock-tab::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: var(--radius-pill); background: var(--text);
+  transform: scaleX(0); transition: transform var(--dur-fast) var(--ease-out);
+}
+.dock-tab:hover { color: var(--text); }
+.dock-tab.active { color: var(--text); font-weight: var(--weight-semibold); }
+.dock-tab.active::after { transform: scaleX(1); }
+.dock-tab:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+.dock-body { flex: 1; overflow: hidden; min-height: 0; position: relative; }
+.dock-pane {
+  position: absolute; inset: 0; overflow-y: auto; padding: var(--space-1) 0;
+  font-family: var(--mono); font-size: var(--text-2xs); display: flex; flex-direction: column; gap: 1px;
+}
+.reasoning-pane pre.reasoning-text { white-space: pre-wrap; color: var(--text2); line-height: var(--leading-body); font-size: var(--text-2xs); }
+
+/* ── Log rows with colored tags ── */
+.lr { display: flex; align-items: baseline; gap: 7px; padding: 2px 0; line-height: var(--leading-snug); }
+.lr-time { color: var(--text3); flex-shrink: 0; font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.lr-tag {
+  display: inline-flex; align-items: center; padding: 0 5px; border-radius: var(--radius-xs);
+  font-size: var(--text-2xs); font-weight: var(--weight-semibold); flex-shrink: 0;
+}
+.lr-tag.ok   { background: var(--tag-ok-bg);   color: var(--tag-ok); }
+.lr-tag.info { background: var(--tag-info-bg); color: var(--tag-info); }
+.lr-tag.warn { background: var(--tag-warn-bg); color: var(--tag-warn); }
+.lr-tag.err  { background: var(--tag-err-bg);  color: var(--tag-err); }
+.lr-tag.sys  { background: var(--tag-sys-bg);  color: var(--tag-sys); }
+.lr-msg { color: var(--text2); flex: 1; min-width: 0; }
+.dock-pane > .ui-state-line { padding-block: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-tab, .dock-tab::after { transition: none; }
+}

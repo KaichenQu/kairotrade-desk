@@ -1,0 +1,35 @@
+.market-compare-dialog :is(button, input):focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.market-compare-form { display: flex; align-items: end; gap: var(--space-3); }
+.market-compare-form > div { display: flex; align-items: end; gap: var(--space-2); flex: 1; min-width: 0; }
+.market-compare-form label { display: grid; gap: var(--space-1); min-width: 0; flex: 1; }
+.market-compare-form label > span { display: flex; align-items: center; justify-content: space-between; min-height: var(--space-5); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.market-compare-form input { width: 100%; box-sizing: border-box; min-width: 0; height: var(--control-h-lg); padding: 0 var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--panel); color: var(--text); font: var(--type-body) var(--font-sans); font-weight: var(--weight-semibold); }
+.market-compare-periods { display: flex; gap: var(--space-1); margin-top: var(--space-6); }
+.market-compare-chart { margin-top: var(--space-2); }
+.market-compare-chart svg { width: 100%; display: block; touch-action: pan-y; }
+.market-compare-chart text { fill: var(--text2); font: var(--type-micro) var(--font-sans); }
+.compare-grid { stroke: var(--border); stroke-width: .7; }
+.compare-baseline { stroke: var(--text2); stroke-width: .8; stroke-dasharray: 3 4; opacity: .5; }
+.market-compare-date { text-align: right; color: var(--text2); font: var(--type-micro) var(--font-sans); margin-bottom: var(--space-1); }
+.market-compare-result table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.market-compare-result th, .market-compare-result td { padding: var(--space-3) 0; border-bottom: var(--hairline-width) solid var(--hairline); text-align: left; }
+.market-compare-result tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.market-compare-result thead th { color: var(--text3); font: var(--type-caption) var(--font-sans); }
+.market-compare-result td, .market-compare-result th:last-child { text-align: right; }
+.market-compare-result th i { display: inline-block; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); margin-right: var(--space-2); }
+.compare-up { color: var(--up); }
+.compare-down { color: var(--dn); }
+.market-compare-result footer { display: flex; gap: var(--space-1) var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.market-compare-empty { padding: var(--space-16) 0; text-align: center; color: var(--text2); font-size: var(--text-sm); }
+.market-compare-error { margin: var(--space-3) 0; color: var(--danger); font-size: var(--text-sm); }
+.market-compare-dialog .ui-dialog-body { background: var(--bg); }
+.market-compare-form { padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs); }
+.market-compare-result { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.market-compare-chart { padding: var(--space-2); border-radius: var(--radius-control); background: var(--surface-field); }
+@media (max-width: 480px) {
+  .market-compare-form { flex-wrap: wrap; }
+  .market-compare-form > div { flex-basis: 100%; }
+  .market-compare-form > .ui-button { width: 100%; }
+  .market-compare-chart { margin-inline: calc(var(--space-2) * -1); }
+  .market-compare-periods { margin-top: var(--space-4); }
+}

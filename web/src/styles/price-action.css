@@ -1,0 +1,51 @@
+/* .pa-review …: the desk's 价格行为核对 (PriceActionReview.tsx, B's component); class names stay. */
+.pa-review { margin-block: var(--section-gap); min-width: 0; }
+.pa-summary { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-3); color: var(--text2); font: var(--type-caption) var(--font-sans); }
+.pa-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-block: var(--space-4); }
+.pa-review .pa-range { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-xs), var(--edge-highlight); }
+.pa-range dt { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.pa-range dd { margin: var(--space-1) 0 0; color: var(--text); font: var(--type-body) var(--font-sans); }
+.pa-observations > details { padding-block: var(--space-3); border-top: var(--hairline-width) solid var(--border); }
+.pa-review summary { display: flex; align-items: center; min-height: var(--hit-min); color: var(--text); cursor: pointer; font: var(--type-body) var(--font-sans); overflow-wrap: anywhere; }
+.pa-observations p { margin-block: var(--space-2); color: var(--text2); font: var(--type-prose) var(--font-sans); overflow-wrap: anywhere; }
+.pa-invalidation > span { display: block; color: var(--text); font-weight: var(--weight-medium); margin-bottom: var(--space-1); }
+.pa-observations a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit-min); color: var(--accent); font: var(--type-caption) var(--font-sans); text-decoration: none; }
+
+/* /methods/price-action: one reading column (760) on the canvas; from 1180 the case list is a sticky left column. */
+/* Reading page: the column (and from 1180 the case list beside it) sits centred in the main area. */
+.pa-methods { max-width: calc(var(--dialog-width-lg) + var(--space-gutter) * 2); margin-inline: auto; overflow: clip; /* sticky case list, see agent-watch.css */ }
+@media (min-width: 1180px) { .pa-methods { max-width: calc(var(--dialog-width-lg) + var(--space-16) * 3 + var(--space-10) + var(--space-gutter) * 2); } }
+.pa-methods > .ui-page-header { max-width: var(--dialog-width-lg); margin-bottom: var(--space-4); }
+.pa-methods > .ui-page-header { align-items: center; }
+.pa-methods > .ui-page-header .ui-page-actions { flex-basis: auto; margin-left: auto; }
+.pa-methods .ui-page-actions a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--hit-min); color: var(--accent); text-decoration: none; }
+.pa-layout { display: grid; grid-template-columns: minmax(0, var(--dialog-width-lg)); }
+.pa-toc { display: none; }
+@media (min-width: 1180px) {
+  /* The cases end the grid, so the title sits on their left edge by ending the row too, however far the list shrinks. */
+  .pa-methods > .ui-page-header { margin-left: auto; }
+  /* The cases keep their 760 measure; the list of cases gives way first (173 at a 1280 window). */
+  .pa-layout { grid-template-columns: minmax(0, calc(var(--space-16) * 3)) var(--dialog-width-lg); column-gap: var(--space-10); align-items: start; }
+  .pa-method-grid { grid-column: 2; grid-row: 1; }
+  .pa-toc { display: block; grid-column: 1; grid-row: 1; position: sticky; top: calc(var(--header-h, var(--chrome-height)) + var(--space-6)); }
+}
+.pa-toc ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-left: var(--hairline-width) solid var(--hairline); }
+.pa-toc a { display: flex; align-items: center; min-height: var(--hit-min); margin-left: calc(-1 * var(--hairline-width)); padding-left: var(--space-4); border-left: 2px solid transparent; color: var(--text2); font: var(--type-body) var(--font-sans); text-decoration: none; transition: color var(--transition-control), border-color var(--transition-control); }
+.pa-toc a[aria-current] { border-left-color: var(--text); color: var(--text); font-weight: var(--weight-semibold); }
+.pa-toc a:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+@media (hover: hover) and (pointer: fine) { .pa-toc a:hover { color: var(--text); } }
+.pa-method-grid { display: flex; flex-direction: column; min-width: 0; }
+.pa-method-grid > article { min-width: 0; padding-block: var(--space-8); border-top: var(--hairline-width) solid var(--hairline); scroll-margin-top: calc(var(--chrome-height) + var(--space-2)); }
+.pa-method-grid > article:focus { outline: none; } /* focus target for the case list, not a control */
+.pa-method-grid .ui-section-header { margin-bottom: var(--space-2); }
+.pa-method-grid .ui-section-header h2 { font: var(--type-heading) var(--font-sans); }
+.pa-method-grid p { font: var(--type-prose) var(--font-sans); color: var(--text2); }
+.pa-method-grid figure { margin: var(--space-5) 0 var(--space-3); }
+.pa-method-grid img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+:root[data-theme="dark"] .pa-method-grid img { filter: invert(.88) hue-rotate(180deg); }
+.pa-method-grid summary { display: flex; align-items: center; gap: var(--space-2); width: fit-content; min-height: var(--hit-min); font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.pa-method-grid summary > svg:last-child { margin-left: 0; }
+.pa-method-grid details p { margin-top: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .pa-toc a { transition: none; } }
+.pa-method-grid { gap: var(--space-5); }
+.pa-method-grid > article { padding: var(--space-5); border: 0; border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--shadow-xs), var(--edge-highlight); }

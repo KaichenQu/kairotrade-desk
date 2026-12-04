@@ -1,0 +1,14 @@
+{
+  "definition": {
+    "version": 1,
+    "timeframe": "30m",
+    "params": {},
+    "series": [],
+    "long": {
+      "entry": true,
+      "exit": false
+    },
+    "execute": "private model identity"
+  },
+  "unsupported": []
+}

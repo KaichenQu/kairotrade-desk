@@ -1,0 +1,45 @@
+/* Native and home-screen iOS apps own the notch and home-indicator space. */
+html:is([data-platform="ios"], [data-ios-standalone="true"]) {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  height: 100%;
+}
+html:is([data-platform="ios"], [data-ios-standalone="true"]) .workspace-shell {
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+html:is([data-platform="ios"], [data-ios-standalone="true"]) .login-page {
+  padding-top: max(var(--space-6), var(--safe-top));
+  padding-right: max(var(--space-5), var(--safe-right));
+  padding-bottom: max(var(--space-6), var(--safe-bottom));
+  padding-left: max(var(--space-5), var(--safe-left));
+}
+html:is([data-platform="ios"], [data-ios-standalone="true"]) .rt-overlay {
+  padding-top: max(var(--space-4), var(--safe-top));
+  padding-right: max(var(--space-4), var(--safe-right));
+  padding-bottom: max(var(--space-4), var(--safe-bottom));
+  padding-left: max(var(--space-4), var(--safe-left));
+}
+html:is([data-platform="ios"], [data-ios-standalone="true"]) :is(.settings-dialog, .ow-dialog, .indicator-dialog, .rw-history, .bc-dialog, .market-compare-dialog) {
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-8));
+}
+/* Below 768 the settings sheet fills the screen: it starts under the status bar, so it pads that band instead of shrinking. */
+@media (max-width: 767px) {
+  html:is([data-platform="ios"], [data-ios-standalone="true"]) .ui-dialog.settings-dialog { max-height: none; padding-top: var(--safe-top); }
+}
+html:is([data-platform="ios"], [data-ios-standalone="true"]) .ui-dialog.workspace-command {
+  margin-top: max(18vh, calc(var(--safe-top) + var(--space-4)));
+}
+/* iOS zooms focused controls below 16px, which displaces drawers and charts. */
+:root:is([data-platform="ios"], [data-ios-standalone="true"]) :is(input, textarea, select) {
+  font-size: var(--text-lg) !important;
+}
+@media (max-width: 760px) {
+  html:is([data-platform="ios"], [data-ios-standalone="true"]) .workspace-sidebar {
+    top: var(--safe-top);
+    left: var(--safe-left);
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--space-4));
+  }
+}

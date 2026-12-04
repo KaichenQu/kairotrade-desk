@@ -1,0 +1,2229 @@
+/* Hallmark · macrostructure: Research desk (app) · design-system: docs/design/system.md · tone: utilitarian · anchor hue: neutral */
+/* Desk: the chart is the page, edge to edge between the watchlist column and the inspector (or the viewport edges).
+   The headline and the bar readout are text on the plot; the view switch, view tools, tool bar, notices and the sheet
+   float on the floating material (materials.css tokens, solid under reduced transparency or more contrast). */
+
+/* The route's grid (chart area, then the status bar) is the shell's .workspace-desk-route; these are the desk's own measures. */
+.route-view.workspace-desk-route {
+  /* LivePane supplies the rendered price scale width once the chart has measured it. */
+  --desk-scale: var(--space-16);
+  --desk-stage-gap: var(--space-3);
+  --desk-stage-edge: 0px;
+  --desk-inset: var(--space-4);
+  /* Floating capsules: control-height buttons (44px on coarse pointers) inside a 4px pad. */
+  --desk-float-h: calc(var(--control-h) + var(--space-1) * 2);
+  --desk-inspector-w: 0px;
+  --desk-band-h: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 1180–1439 narrows both columns so the plot between them keeps its tool bar on one row. */
+@media (min-width: 1180px) {
+  .route-view.workspace-desk-route {
+    --desk-stage-edge: calc(var(--desk-stage-gap) * 2 + 1px);
+    --desk-inspector-w: 288px;
+    --desk-watch-w: 168px;
+  }
+}
+@media (min-width: 681px) and (max-width: 1179px) {
+  .route-view.workspace-desk-route { --desk-stage-edge: calc(var(--desk-stage-gap) + 1px); }
+}
+@media (min-width: 1440px) {
+  .route-view.workspace-desk-route {
+    --desk-inspector-w: 320px;
+    --desk-watch-w: 184px;
+  }
+}
+@media (max-width: 680px) {
+  .route-view.workspace-desk-route {
+    --desk-inset: var(--space-3);
+  }
+}
+/* Cover screens narrower than a phone (280-359): the headline wraps to more lines, so its padding gives the plot 8px. */
+@media (max-width: 359px) {
+  .route-view.workspace-desk-route {
+    --desk-inset: var(--space-2);
+  }
+}
+
+/* ── Desk view switch and trade-notes toggle (markup in App.tsx): one glass capsule over the chart's top-right ── */
+.route-view.workspace-desk-route > .instrumentbar {
+  position: relative;
+  z-index: var(--z-sticky);
+  align-self: start;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  min-width: 0;
+  max-width: calc(100% - var(--desk-inset) * 2);
+  margin: var(--desk-inset) calc(var(--desk-inspector-w) + var(--desk-stage-edge) + var(--desk-scale) + var(--space-2)) 0 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--float-tint);
+  -webkit-backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.route-view.workspace-desk-route > .instrumentbar::-webkit-scrollbar { display: none; }
+/* The event band takes a row above the chart; the capsule moves down with the plot. */
+.route-view.workspace-desk-route:has(#pane-live-wrap.active .desk-event-band) > .instrumentbar {
+  margin-top: calc(var(--desk-band-h) + var(--desk-inset));
+}
+/* 截图: the conversation is the page, so the capsule sits at its top-right. */
+.route-view.workspace-desk-route:has(#pane-shot.active) > .instrumentbar {
+  margin-inline-end: var(--desk-inset);
+}
+.workspace-desk-route .instrumentbar .mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Drawn like the .ui-segmented compact toggle: no track, the pressed item takes the field fill. */
+.workspace-desk-route .instrumentbar .mode-btn {
+  min-width: var(--hit-min);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+  transition: color var(--transition-control), background-color var(--transition-control), transform var(--dur-micro) var(--ease-out);
+}
+.workspace-desk-route .instrumentbar .mode-btn.active {
+  background: var(--surface-field);
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  box-shadow: none;
+}
+.workspace-desk-route .instrumentbar :is(.mode-btn, .desk-notes-toggle):focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.workspace-desk-route .instrumentbar .mode-switch:has(+ .desk-notes-toggle)::after {
+  content: "";
+  flex: none;
+  width: var(--hairline-width);
+  height: var(--space-4);
+  margin-inline: var(--space-1);
+  background: var(--hairline-strong);
+}
+/* The notes toggle is a ghost toggle, icon-only until 1440px; aria-label and title keep its name. */
+.workspace-desk-route .desk-notes-toggle {
+  width: auto;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+  font-weight: var(--weight-medium);
+}
+.workspace-desk-route .desk-notes-toggle.active {
+  background: var(--surface-selected);
+  color: var(--accent);
+}
+.workspace-desk-route .desk-notes-toggle > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.workspace-desk-route .desk-notes-error {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+@media (min-width: 1440px) {
+  .workspace-desk-route .desk-notes-toggle {
+    padding: 0 var(--space-3);
+  }
+  .workspace-desk-route .desk-notes-toggle > span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+@media (max-width: 680px) {
+  .route-view.workspace-desk-route > .instrumentbar {
+    margin-inline-end: var(--space-2);
+  }
+  .workspace-desk-route .instrumentbar .mode-btn {
+    padding: 0 var(--space-2);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .workspace-desk-route .instrumentbar .mode-btn:not(.active):hover,
+  .workspace-desk-route .desk-notes-toggle:not(.active):not(:disabled):hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+/* ── The live desk: the watchlist column from 1180px, then the chart studio ── */
+.desk-live {
+  /* Overwritten by LivePane once the headline is measured (on .desk-live, outside the studio subtree). */
+  --desk-head-h: calc(var(--space-12) * 2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+@media (min-width: 1180px) {
+  .desk-live {
+    grid-template-columns: var(--desk-watch-w) minmax(0, 1fr);
+  }
+  /* Nothing to list: the column narrows to its list button instead of standing as a blank card. */
+  .desk-live:has(> .desk-watch.is-empty) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+/* Watchlist column: the user's favourites, then the daily picks; it scrolls on its own and never sizes the row. */
+.desk-watch {
+  contain: size;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: var(--space-2);
+  border-inline-end: var(--hairline-width) solid var(--hairline);
+  background: var(--surface-canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+.desk-watch :is(h3, ul) {
+  margin: 0;
+  padding: 0;
+}
+.desk-watch ul {
+  list-style: none;
+}
+.desk-watch.is-empty {
+  contain: none;
+}
+.desk-watch-head {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--select-min-height);
+  padding: 0 var(--space-2);
+}
+.desk-watch button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.desk-watch button:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.desk-watch-all {
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+}
+.desk-watch .desk-watch-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text3);
+  font: var(--type-micro) var(--font-sans);
+}
+/* The symbol column takes its full width (tickers run to five or six characters); the price column takes the rest. */
+.desk-watch-row {
+  display: grid;
+  grid-template-columns: var(--space-6) max-content minmax(0, 1fr);
+  grid-template-areas: "mark sym price" "mark sym change";
+  align-items: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-12);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+}
+.desk-watch-row > :first-child {
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.desk-watch-row .wl-company-logo,
+.desk-watch-row .wl-company-logo img {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  object-fit: contain;
+}
+.desk-watch-row .wl-company-monogram {
+  background: var(--surface-field);
+  color: var(--text2);
+  font: var(--type-micro) var(--font-sans);
+}
+.desk-watch-row .wl-company-monogram svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+.desk-watch-sym {
+  grid-area: sym;
+  white-space: nowrap;
+  font: var(--type-tile-symbol) var(--font-sans);
+}
+.desk-watch-price {
+  grid-area: price;
+  justify-self: end;
+  text-align: right;
+  font: var(--type-row-num) var(--font-numeric);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.desk-watch-change {
+  grid-area: change;
+  justify-self: end;
+  min-height: var(--space-4);
+  color: var(--text3);
+  font: var(--type-caption) var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.desk-watch-price.is-stale { color: var(--text3); }
+.desk-watch-change.is-up { color: var(--up); }
+.desk-watch-change.is-down { color: var(--dn); }
+.desk-watch-row.active {
+  background: var(--surface-selected);
+}
+.desk-watch-row.active .desk-watch-sym {
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .desk-watch-row:not(.active):hover,
+  .desk-watch-all:hover {
+    background: var(--surface-hover);
+  }
+}
+
+/* ── Chart studio: the plot fills the row; from 1180px the inspector column sits on its right ── */
+.chart-studio {
+  --studio-up: var(--up);
+  --studio-down: var(--dn);
+  --desk-rule: var(--hairline);
+  /* Over the plot: above the empty state (--z-raised) and below the sheet. */
+  --desk-z-float: calc(var(--z-raised) + 1);
+  /* lightweight-charts' time axis at the 12px chart font. */
+  --desk-axis: 28px;
+  --desk-zoom-w: calc(var(--control-h) * 6);
+  /* Room the peeked sheet takes at the bottom of the chart; 0 beside the inspector column. */
+  --desk-clear: 0px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "main";
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  background: var(--surface-canvas);
+  /* Opacity only: a translate here moved every box between two geometry reads while the desk entered. */
+  animation: studio-enter var(--dur-normal) var(--ease-out) both;
+}
+.chart-studio:has(> .desk-event-band) {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "band" "main";
+}
+@media (min-width: 1180px) {
+  .chart-studio {
+    grid-template-columns: minmax(0, 1fr) var(--desk-inspector-w);
+    grid-template-areas: "main inspector";
+  }
+  .chart-studio:has(> .desk-event-band) {
+    grid-template-areas: "band band" "main inspector";
+  }
+}
+.chart-studio *,
+.chart-studio *::before,
+.chart-studio *::after {
+  box-sizing: border-box;
+}
+.chart-studio :is(button, input, summary) {
+  font: inherit;
+}
+.chart-studio button {
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.chart-studio button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.chart-studio button:disabled {
+  opacity: var(--control-muted-opacity);
+  cursor: not-allowed;
+}
+.chart-studio :is(button, input, summary, a):focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.chart-studio :is(h2, h3, p) {
+  margin: 0;
+}
+.chart-studio :is(h2, h3) {
+  text-wrap: balance;
+}
+.chart-studio svg {
+  flex-shrink: 0;
+}
+.chart-studio .ui-state-line {
+  padding-block: var(--space-2);
+}
+@keyframes studio-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Event band: a slim strip across the top of the desk ── */
+.desk-event-band {
+  grid-area: band;
+  display: block;
+  height: var(--desk-band-h);
+  margin: 0;
+  padding: 0 var(--desk-inset);
+  overflow: hidden;
+  border-bottom: var(--hairline-width) solid var(--danger-border);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface-canvas));
+  color: var(--danger);
+  font: var(--type-caption) var(--font-sans);
+  line-height: var(--desk-band-h);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk-event-band > * + * {
+  margin-inline-start: var(--space-3);
+}
+.desk-event-band b {
+  font-weight: var(--weight-semibold);
+}
+
+/* ── Chart column: the canvas with its dot lattice; every tool floats over it ── */
+.studio-main {
+  grid-area: main;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 var(--desk-clear);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  container: studio-main / inline-size;
+}
+.studio-chart-frame {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* The plot is transparent over a dot lattice; indicator panes inside the canvas show the same lattice through. */
+.studio-chart-canvas {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  min-height: 240px;
+  background-color: transparent;
+  background-image: radial-gradient(circle, var(--chart-dot) 1px, transparent 1.2px);
+  background-size: var(--space-3) var(--space-3);
+}
+.studio-chart-canvas #chart {
+  position: absolute;
+  inset: 0;
+  /* The library's canvases stack inside the chart, so the empty state and legends above it need only --z-raised. */
+  isolation: isolate;
+}
+/* Independent indicator charts share the candle timeline without sharing its price scale. */
+.studio-chart-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+/* Separate indicator panes take their own height; the candle pane keeps the rest of the canvas. */
+.studio-candle-pane {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 240px;
+}
+/* Indicator panes extend the column below the first screen instead of squeezing the candles; 320px is the top bar, the status bar and the first pane. */
+.has-indicator-panes .studio-candle-pane {
+  flex: none;
+  height: clamp(240px, calc(100dvh - 320px), 760px);
+  min-height: 160px;
+}
+/* Panes stay transparent so the canvas lattice runs on behind them. */
+.studio-indicator-pane {
+  position: relative;
+  min-width: 0;
+  border-top: var(--hairline-width) solid var(--desk-rule);
+}
+.studio-indicator-canvas {
+  height: 170px;
+  min-height: 64px;
+  width: 100%;
+}
+/* Drag bar on the pane's top edge: a hairline at rest, the hit area straddles the border. */
+.studio-pane-sep {
+  position: absolute;
+  z-index: var(--z-raised);
+  inset: -6px 0 auto;
+  height: 12px;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.studio-pane-sep::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0 auto;
+  height: var(--hairline-width);
+  background: transparent;
+}
+.studio-pane-sep:hover::before,
+.studio-pane-sep:focus-visible::before,
+.studio-pane-sep.is-dragging::before {
+  inset-block-start: 4px;
+  height: 3px;
+  background: var(--accent);
+}
+.is-resizing,
+.is-resizing * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+@media (pointer: coarse) {
+  .studio-pane-sep { inset-block-start: -14px; height: 28px; }
+  .studio-pane-sep::before { inset-block-start: 13px; }
+  .studio-pane-sep:hover::before, .studio-pane-sep:focus-visible::before, .studio-pane-sep.is-dragging::before { inset-block-start: 12px; }
+}
+.studio-overlay-legend,
+.studio-pane-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  color: var(--text2);
+  font: var(--type-micro) var(--font-numeric);
+  font-weight: var(--weight-regular);
+}
+/* The overlay legend starts under the headline (--desk-head-h, written by LivePane). */
+.studio-overlay-legend {
+  position: absolute;
+  z-index: var(--z-raised);
+  /* Right of the drawing strip (.studio-draw). */
+  left: calc(var(--desk-inset) + var(--control-h) + var(--space-2) - var(--space-3));
+  top: var(--desk-head-h);
+  max-width: calc(100% - var(--desk-inset) - var(--desk-scale));
+  pointer-events: none;
+}
+.studio-overlay-label,
+.studio-pane-legend > span {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.studio-overlay-legend .studio-indicator-failed { color: var(--text2); }
+.studio-overlay-legend .studio-indicator-failed b { color: var(--warn); }
+.studio-pane-legend strong,
+.studio-overlay-legend b,
+.studio-pane-legend b {
+  font-weight: var(--weight-medium);
+}
+.studio-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  padding: var(--space-6);
+  background: var(--surface-canvas);
+  text-align: center;
+}
+
+/* ── Floating material shared by the capsules over the plot ── */
+.studio-zoom,
+.studio-draw-tools,
+.studio-draw-toggle,
+.studio-toolbar,
+.studio-notices {
+  background: var(--float-tint);
+  -webkit-backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+}
+
+/* ── Headline: symbol and price, then status, next event and the bar readout; text on the plot, no backdrop ── */
+.studio-overlay-head {
+  position: absolute;
+  z-index: var(--desk-z-float);
+  top: var(--desk-inset);
+  left: var(--desk-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  /* Lines under the first keep clear of the view tools under the capsule. */
+  max-width: calc(100% - var(--desk-inset) - var(--desk-scale) - var(--space-2) - var(--desk-zoom-w) - var(--space-3));
+  pointer-events: none;
+}
+.studio-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+/* The controls and the price take the pointer (a click there leaves the chart); the bar readout lets the crosshair run under it. */
+.studio-heading :is(button, a, .studio-status, .studio-price-row) {
+  pointer-events: auto;
+}
+/* The first line keeps clear of the view switch capsule (--desk-capsule-w, measured by LivePane). */
+.studio-heading-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  min-width: 0;
+  max-width: calc(100cqw - var(--desk-inset) - var(--desk-scale) - var(--space-2) - var(--desk-capsule-w, 0px) - var(--space-3));
+}
+.studio-symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--space-10);
+  margin-inline-start: calc(-1 * var(--space-1));
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.studio-symbol > span:nth-child(2) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.studio-symbol b {
+  font: var(--type-row-symbol) var(--font-sans);
+  font-size: var(--text-lg);
+}
+.studio-symbol small {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-symbol > svg {
+  color: var(--text3);
+}
+.studio-symbol-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+  color: var(--text2);
+  font: var(--type-micro) var(--font-sans);
+  font-weight: var(--weight-semibold);
+}
+.studio-symbol-avatar:has(img) {
+  background: var(--logo-plate);
+}
+.studio-symbol-avatar .wl-company-logo,
+.studio-symbol-avatar .wl-company-logo img {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  object-fit: contain;
+}
+.studio-price-row {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  font: var(--type-headline-num) var(--font-numeric);
+  letter-spacing: var(--tracking-display);
+}
+.studio-price {
+  font-variant-numeric: tabular-nums;
+}
+.studio-price-change {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-row-num) var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+.studio-price-change.is-up {
+  color: var(--studio-up);
+}
+.studio-price-change.is-down {
+  color: var(--studio-down);
+}
+/* Second line, small and quiet: status, next event, then the latest or hovered bar. */
+.studio-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.studio-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.studio-status {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+/* --text3 drops under 4.5:1 on the badge fill. */
+.studio-status.ui-badge {
+  color: var(--text2);
+}
+.desk-event-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: min(70vw, 420px);
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: var(--hairline-width) solid var(--hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+  text-decoration: none;
+}
+.desk-event-chip small {
+  color: var(--text3);
+  font: inherit;
+}
+.studio-heading-actions .desk-event-chip {
+  display: block;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--text3);
+  line-height: var(--space-6);
+}
+.desk-event-chip.is-stale,
+.studio-heading-actions .desk-event-chip.is-stale {
+  color: var(--text3);
+}
+.studio-ohlc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-width: 0;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+  line-height: var(--space-6);
+}
+.studio-ohlc > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.studio-ohlc i {
+  font-style: normal;
+  color: var(--text3);
+}
+.studio-ohlc b {
+  color: var(--text);
+  font-family: var(--font-numeric);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.studio-hover-time {
+  color: var(--text2);
+}
+/* The bar/cursor label gives way on a narrower plot so the readout stays on the second line. */
+@container studio-main (max-width: 819px) {
+  .studio-hover-time {
+    display: none;
+  }
+}
+/* Feed errors and the reconnect state: a small notice under the headline. */
+.studio-notices {
+  display: grid;
+  gap: 0;
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  pointer-events: auto;
+}
+.chart-studio .studio-notices .ui-state-line {
+  padding-block: var(--space-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-symbol:hover {
+    background: var(--surface-hover);
+  }
+  a.desk-event-chip:hover {
+    color: var(--text);
+  }
+}
+
+/* ── View tools: a second glass group under the view switch, left of the price scale ── */
+.studio-zoom {
+  position: absolute;
+  z-index: var(--desk-z-float);
+  top: calc(var(--desk-inset) + var(--desk-float-h) + var(--space-2));
+  right: calc(var(--desk-scale) + var(--space-2));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.studio-zoom .studio-icon {
+  width: var(--control-h);
+  min-width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text2);
+}
+.studio-zoom .studio-icon[aria-pressed="true"] {
+  background: var(--surface-pressed);
+  color: var(--text);
+}
+.studio-zoom :focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-zoom .studio-icon:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .studio-zoom .studio-icon[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--surface-pressed);
+  }
+}
+
+/* ── Drawing tools: a glass strip on the plot's left edge, from under the headline to above the tool bar ── */
+.studio-draw {
+  position: absolute;
+  z-index: var(--desk-z-float);
+  top: calc(var(--desk-head-h) + var(--space-2));
+  left: var(--desk-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-height: calc(100% - var(--desk-head-h) - var(--space-2) - var(--desk-axis) - var(--desk-float-h) - var(--space-3) * 2);
+}
+.studio-draw-tools {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+  border-radius: var(--radius-lg);
+  scrollbar-width: none;
+}
+.studio-draw-tools::-webkit-scrollbar { display: none; }
+/* Beside the strip's top, over the plot. */
+.studio-draw-error {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--space-2));
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 8rem));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.studio-draw .studio-icon {
+  flex: none;
+  width: var(--control-h);
+  min-width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text2);
+}
+.studio-draw .studio-draw-toggle { border-radius: var(--radius-lg); background: var(--float-tint); }
+.studio-draw .studio-icon[aria-pressed="true"],
+.studio-draw .studio-draw-toggle[aria-expanded="true"] {
+  background: var(--surface-pressed);
+  color: var(--text);
+}
+.studio-draw :focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+/* Folded (a phone, or a pane too short for the strip): the open tools sit right of the 画线 button as a 5 × 2 grid that
+   clears the source line; the divider has no room there. */
+.studio-draw[data-folded] {
+  flex-direction: row;
+  gap: var(--space-1);
+  max-height: none;
+}
+.studio-draw[data-folded] .studio-draw-tools {
+  display: grid;
+  grid-template-columns: repeat(5, var(--control-h));
+  grid-auto-rows: var(--control-h);
+  overflow: hidden;
+}
+.studio-draw[data-folded] .studio-draw-divider { display: none; }
+/* Under the 画线 button, so an open tool grid never pushes it off the screen. */
+.studio-draw[data-folded] .studio-draw-error {
+  top: calc(100% + var(--space-2));
+  left: 0;
+  max-width: calc(100vw - var(--desk-inset) * 2 - var(--space-4));
+}
+.studio-draw-divider {
+  flex: none;
+  height: var(--hairline-width);
+  margin: var(--space-1) var(--space-2);
+  background: var(--hairline-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-draw .studio-icon:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .studio-draw .studio-icon[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--surface-pressed);
+  }
+}
+
+/* ── Right-click menu on the plot: the floating material of the select list ── */
+.studio-menu {
+  position: absolute;
+  z-index: calc(var(--desk-z-float) + 1);
+  display: flex;
+  flex-direction: column;
+  min-width: var(--select-min-width);
+  padding: var(--space-1);
+  border-radius: var(--radius-popover);
+  background: var(--float-solid);
+  color: var(--text);
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.studio-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+}
+.studio-menu [role="menuitem"]:focus { background: var(--surface-hover); }
+.studio-menu [role="menuitem"]:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.studio-menu [role="menuitem"][aria-disabled="true"] { opacity: var(--control-muted-opacity); }
+
+/* ── Tool bar: one glass capsule over the bottom-left of the plot, above the time axis ── */
+.studio-toolbar {
+  position: absolute;
+  z-index: var(--desk-z-float);
+  left: var(--desk-inset);
+  bottom: calc(var(--desk-clear) + var(--desk-axis) + var(--space-3));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: calc(100% - var(--desk-inset) - var(--desk-scale) - var(--space-2));
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.studio-toolbar::-webkit-scrollbar { display: none; }
+.studio-toolbar :is(.studio-toolbar-start, .studio-toolbar-end) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+.studio-toolbar :is(.studio-periods, .studio-indicators, .ui-segmented) {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+}
+.studio-toolbar :is(.studio-view-types, .studio-live) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* Groups are split by 1 × 16px hairlines: periods | chart type | indicators | options | live. */
+.studio-toolbar .studio-view-types::before,
+.studio-toolbar .studio-indicators::before,
+.studio-toolbar .studio-indicators::after,
+.studio-toolbar .studio-live::before {
+  content: "";
+  flex: none;
+  width: var(--hairline-width);
+  height: var(--space-4);
+  background: var(--hairline-strong);
+}
+.studio-toolbar .studio-indicators::before {
+  margin-inline-end: calc(var(--space-1) / 2);
+}
+.studio-toolbar .studio-indicators::after {
+  margin-inline-start: calc(var(--space-1) / 2);
+}
+.studio-toolbar button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-toolbar :is(.indicator-manager-trigger, .options-tool-button, .studio-volume-button) > svg {
+  display: none;
+}
+.studio-toolbar button:is(.selected, [aria-pressed="true"]) {
+  background: var(--surface-field);
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.studio-toolbar .im-trigger-count {
+  min-width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+}
+.studio-toolbar :is(button, a):focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
+.chart-studio .studio-toolbar .studio-live-button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  color: var(--accent);
+}
+/* A plot under 900 (between both columns, a narrow tablet or a phone): tighter pills, and 指标 / 期权推演 show their icon and
+   read their label (title kept), so the tool bar stays one unscrolled row where it fits. The full-label row measures about
+   600px in Chinese and 800px in English, plus the inset and price scale. */
+@container studio-main (max-width: 899px) {
+  .studio-toolbar,
+  .studio-toolbar :is(.studio-toolbar-start, .studio-toolbar-end, .studio-view-types, .studio-live) {
+    gap: calc(var(--space-1) / 2);
+  }
+  .studio-toolbar button {
+    padding-inline: var(--space-1);
+  }
+  .studio-toolbar :is(.indicator-manager-trigger, .options-tool-button) > svg {
+    display: block;
+  }
+  .studio-toolbar .indicator-manager-trigger > span:not(.im-trigger-count),
+  .studio-toolbar .options-tool-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Between both desktop rails, the compact tools keep their full hit areas. */
+@container studio-main (max-width: 560px) {
+  @media (min-width: 1180px) and (pointer: fine) {
+    .studio-toolbar :is(.studio-periods, .studio-indicators, .ui-segmented) { gap: 0; }
+    .studio-toolbar .studio-volume-button > svg { display: block; }
+    .studio-toolbar .studio-volume-button > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+/* 1180–1679: the plot is narrow between both columns, so live updates keep the icon and read its label. */
+@media (min-width: 1180px) and (max-width: 1679px) {
+  .studio-live-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-toolbar button:not(.selected, [aria-pressed="true"], :disabled):hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+/* ── Source line: one quiet line over the plot's bottom-right, above the tool bar ── */
+.studio-chart-footer {
+  position: absolute;
+  z-index: var(--desk-z-float);
+  right: calc(var(--desk-scale) + var(--space-2));
+  bottom: calc(var(--desk-clear) + var(--desk-axis) + var(--space-3) + var(--desk-float-h) + var(--space-1));
+  display: block;
+  max-width: calc(100% - var(--desk-inset) - var(--desk-scale) - var(--space-2));
+  overflow: hidden;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.studio-source-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Inspector: one list of sections; a column beside the chart from 1180px ── */
+.studio-inspector {
+  grid-area: inspector;
+  min-width: 0;
+}
+.studio-inspector-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Raised chart stage with lower watch and context rails. The plot and its controls remain pointer-flat. */
+@media (min-width: 1180px) {
+  .desk-live { gap: var(--desk-stage-gap); padding: var(--desk-stage-gap); background: var(--bg); }
+  .desk-watch { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs), inset 0 1px rgb(255 255 255 / .12); }
+  .chart-studio { gap: var(--desk-stage-gap); background: transparent; }
+  .studio-main { overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow), inset 0 1px rgb(255 255 255 / .15); }
+  .ui-inspector.studio-inspector { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+}
+@media (min-width: 681px) and (max-width: 1179px) {
+  .desk-live { padding: var(--desk-stage-gap); background: var(--bg); }
+  .chart-studio { overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow), inset 0 1px rgb(255 255 255 / .12); }
+}
+@media (max-width: 680px) {
+  .desk-live { background: var(--bg); }
+  .studio-main { background: var(--panel); box-shadow: var(--shadow-xs), inset 0 1px rgb(255 255 255 / .1); }
+}
+@media (min-width: 1180px) {
+  /* The shared inspector is sticky; on the desk it is the grid's own column and scrolls inside it. */
+  .ui-inspector.studio-inspector {
+    position: static;
+    max-height: none;
+    /* The column takes the row's height and never sizes it. */
+    contain: size;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 var(--space-4);
+    border-inline-start: var(--hairline-width) solid var(--desk-rule);
+  }
+}
+
+/* Each section head is one row: the title in --type-section, then any status. */
+.ms-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--select-min-height);
+  margin: 0;
+  padding: 0;
+}
+.ms-heading h2 {
+  color: var(--text);
+  font: var(--type-section) var(--font-sans);
+}
+.ms-heading > span {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-context .sentiment {
+  min-width: 0;
+  margin: var(--space-4) 0 0;
+  border-top: var(--hairline-width) solid var(--desk-rule);
+}
+/* Metric groups: a title over label/value rows, each row closed by a hairline. */
+.ms-card {
+  position: relative;
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  border: 0;
+  background: none;
+}
+/* One control-height row, so the ⓘ button on its right shares the title's centre line. */
+.ms-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: space-between;
+  min-height: var(--control-h);
+  padding-right: var(--space-8);
+}
+.ms-card-heading h3 {
+  color: var(--text2);
+  font: var(--type-label) var(--font-sans);
+  font-weight: var(--weight-medium);
+}
+.ms-card-heading > span {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.ms-info > summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  color: var(--text3);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+}
+.ms-info > summary::-webkit-details-marker {
+  display: none;
+}
+.ms-info[open] > summary {
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ms-info > summary:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .ms-info[open] > summary:hover {
+    color: var(--accent);
+  }
+}
+.ms-candle-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding-left: calc(var(--space-3) + 2px);
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+}
+.ms-candle-counts > div { display: flex; gap: var(--space-1); }
+.ms-candle-counts dd { margin: 0; color: var(--text); }
+/* Rows: 13px label on the left, 16px tabular value on the right. */
+.ms-power-row,
+.ms-pair > div,
+.ms-range-value,
+.ms-average {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-10);
+  padding: var(--space-1) 0;
+  border-bottom: var(--hairline-width) solid var(--desk-rule);
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+}
+.ms-power-row strong,
+.ms-pair strong,
+.ms-range-value strong,
+.ms-average > strong {
+  margin-left: auto;
+  color: var(--text);
+  /* 16/24 figures: the dialog-title role at weight 500. */
+  font: var(--type-dialog-title) var(--font-numeric);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Power rows read label, sparkline, value: the label/value wrapper steps aside so all three share the row. */
+.ms-power-row > div {
+  display: contents;
+}
+.ms-power-row > div > span {
+  order: 0;
+}
+.ms-power-line {
+  order: 1;
+  flex: 0 1 auto;
+  width: 108px;
+  min-width: 0;
+  height: 28px;
+  margin-left: auto;
+  overflow: visible;
+}
+.ms-power-row strong {
+  order: 2;
+  margin-left: 0;
+}
+.ms-power-row:not(:has(.ms-power-line)) strong {
+  margin-left: auto;
+}
+.ms-zero-line {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.ms-up,
+.ms-power-row strong.ms-up,
+.ms-pair strong.ms-up,
+.ms-average > .ms-up {
+  color: var(--studio-up);
+}
+.ms-down,
+.ms-power-row strong.ms-down,
+.ms-pair strong.ms-down,
+.ms-average > .ms-down {
+  color: var(--studio-down);
+}
+/* Rising and falling signed values carry a triangle; the empty alt text keeps it out of the accessible name. */
+.ms-power-row strong:is(.ms-up, .ms-down)::before,
+.ms-average > :is(.ms-up, .ms-down)::before {
+  margin-right: var(--space-1);
+  font-size: var(--text-2xs);
+  vertical-align: 2px;
+}
+.ms-power-row strong.ms-up::before,
+.ms-average > .ms-up::before {
+  content: "\25B2";
+  content: "\25B2" / "";
+}
+.ms-power-row strong.ms-down::before,
+.ms-average > .ms-down::before {
+  content: "\25BC";
+  content: "\25BC" / "";
+}
+.ms-pair > div > span {
+  order: -1;
+}
+.ms-balance {
+  display: flex;
+  gap: var(--space-1);
+  height: var(--space-1);
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--desk-rule);
+}
+.ms-balance > span {
+  height: 100%;
+  border-radius: var(--radius-xs);
+}
+.ms-up-fill {
+  background: var(--studio-up);
+}
+.ms-down-fill {
+  background: var(--studio-down);
+}
+.ms-flat-fill {
+  background: var(--text3);
+}
+.ms-unavailable {
+  display: block;
+  padding: var(--space-2) 0;
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+}
+.ms-range-value {
+  border-bottom: 0;
+}
+.ms-range-value > span {
+  order: -1;
+}
+.ms-range-track {
+  position: relative;
+  height: var(--space-1);
+  margin: var(--space-1) var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--desk-rule);
+}
+.ms-range-track > span {
+  position: absolute;
+  top: 50%;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--text);
+  border: 2px solid var(--surface-canvas);
+  transform: translate(-50%, -50%);
+}
+.ms-range-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--hairline-width) solid var(--desk-rule);
+  color: var(--text2);
+  font: var(--type-body) var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+.ms-average > span:last-child {
+  font-family: var(--font-numeric);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ms-window-note {
+  display: block;
+  padding: var(--space-2) 0 0;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+/* COT: a dense table, figures right-aligned. */
+.ms-cot table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-caption) var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+.ms-cot th {
+  padding: var(--space-1) 0;
+  border-bottom: var(--hairline-width) solid var(--desk-rule);
+  color: var(--text3);
+  font: var(--type-micro) var(--font-sans);
+  font-weight: var(--weight-regular);
+  text-align: right;
+}
+.ms-cot td {
+  padding: var(--space-1) 0;
+  border-bottom: var(--hairline-width) solid var(--desk-rule);
+  color: var(--text);
+  text-align: right;
+}
+.ms-cot th:first-child,
+.ms-cot td:first-child {
+  text-align: left;
+}
+.ms-cot td:first-child {
+  color: var(--text2);
+}
+.ms-cot td.ms-up { color: var(--studio-up); }
+.ms-cot td.ms-down { color: var(--studio-down); }
+.ms-cot.is-stale table,
+.ms-cot.is-stale td {
+  color: var(--text2);
+}
+.ms-cot-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+
+/* Sentiment: bias chip beside the summary, theme chips, then posts as a hairline-ruled list. */
+.studio-context .sentiment .ms-card { padding-top: 0; }
+.sentiment-lead { display: flex; align-items: flex-start; gap: var(--space-3); }
+.sentiment-summary { margin: 0; min-width: 0; font: var(--type-body) var(--font-sans); line-height: var(--leading-prose); color: var(--text); overflow-wrap: anywhere; }
+.sentiment-bias { flex: none; margin-top: var(--space-1); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); font: var(--type-caption) var(--font-sans); font-weight: var(--weight-medium); color: var(--text2); background: var(--surface-field); }
+.sentiment-bias[data-bias="bullish"] { color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--surface-canvas)); }
+.sentiment-bias[data-bias="bearish"] { color: var(--dn); background: color-mix(in srgb, var(--dn) 12%, var(--surface-canvas)); }
+.sentiment-bias[data-bias="mixed"] { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--surface-canvas)); }
+/* Points and gists take the tone's color: --up/--dn follow the 红涨绿跌 / 绿涨红跌 setting; neutral stays body text. */
+.sentiment-points { display: grid; gap: var(--space-1); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.sentiment-points li { position: relative; padding-left: var(--space-4); font: var(--type-body) var(--font-sans); line-height: var(--leading-prose); color: var(--text); overflow-wrap: anywhere; }
+.sentiment-points li::before { content: ""; position: absolute; left: 2px; top: calc(0.8em - 3px); width: 6px; height: 6px; border-radius: var(--radius-xs); background: currentColor; }
+.sentiment-points li[data-tone="bullish"], .sentiment-gist[data-tone="bullish"] { color: var(--up); }
+.sentiment-points li[data-tone="bearish"], .sentiment-gist[data-tone="bearish"] { color: var(--dn); }
+.sentiment-gist { margin: var(--space-1) 0 0; font: var(--type-body) var(--font-sans); font-weight: var(--weight-medium); line-height: var(--leading-prose); color: var(--text); overflow-wrap: anywhere; }
+.sentiment-themes { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.sentiment-themes li { padding: 0 var(--space-2); border: var(--hairline-width) solid var(--hairline); border-radius: var(--radius-sm); font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.sentiment-posts { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: var(--hairline-width) solid var(--hairline); }
+.sentiment-post { padding: var(--space-3) 0; border-bottom: var(--hairline-width) solid var(--hairline); }
+.sentiment-meta { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font: var(--type-caption) var(--font-sans); }
+.sentiment-author { min-width: 0; overflow: hidden; color: var(--text); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.sentiment-meta time { flex: none; color: var(--text3); font-size: var(--text-2xs); }
+.sentiment-engagement { display: flex; flex: none; gap: var(--space-2); margin-left: auto; color: var(--text3); font-family: var(--font-numeric); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.sentiment-engagement > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.sentiment-engagement svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sentiment-body, .sentiment-original { margin: var(--space-1) 0 0; font: var(--type-body) var(--font-sans); line-height: var(--leading-prose); color: var(--text); overflow-wrap: anywhere; }
+.sentiment-body[data-clamped] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.sentiment-original { padding-left: var(--space-3); border-left: 2px solid var(--hairline-strong); color: var(--text2); font-size: var(--text-xs); }
+.sentiment-actions { display: flex; gap: var(--space-3); margin-top: var(--space-1); }
+.sentiment-actions button, .chart-studio .sentiment-more { min-height: var(--space-6); padding: var(--space-1) 0; border: 0; background: none; color: var(--text2); font: var(--type-caption) var(--font-sans); cursor: pointer; }
+.sentiment-actions button[aria-expanded="true"] { color: var(--accent); }
+.sentiment-more { margin-top: var(--space-2); }
+@media (hover: hover) and (pointer: fine) {
+  .sentiment-actions button:hover, .sentiment-more:hover { color: var(--accent); }
+}
+
+/* Collapsible sections: one full-width row with a hairline on top; the chevron turns when open. */
+.studio-disclosure {
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--hairline-width) solid var(--desk-rule);
+  border-radius: 0;
+  background: none;
+}
+.studio-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--select-min-height);
+  padding: 0;
+  color: var(--text);
+  font: var(--type-section) var(--font-sans);
+  cursor: pointer;
+  list-style: none;
+}
+.studio-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.chart-studio .studio-ai-disclosure > summary .ui-state-line {
+  padding: 0;
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-disclosure > summary > svg:last-child,
+.studio-context-toggle > svg {
+  margin-left: auto;
+  color: var(--text3);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.studio-disclosure[open] > summary > svg:last-child,
+.studio-context-toggle[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.studio-disclosure[open] {
+  padding-bottom: var(--space-4);
+}
+/* AI analysis inside the inspector: the one primary button on the page, at full width. */
+.studio-research .ai-signal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+}
+.studio-research .ai-signal > * {
+  padding-inline: 0;
+  border-bottom: 0;
+}
+.studio-research .ai-signal-head {
+  flex-wrap: wrap;
+  padding: 0 0 var(--space-3);
+  border: 0;
+  background: transparent;
+}
+.studio-research .ai-signal-title {
+  display: none;
+}
+.studio-research :is(.instant-btn, .intraday-btn) {
+  width: 100%;
+  margin-left: 0;
+}
+.studio-research .sig-section {
+  padding: var(--space-3) 0;
+  border-top: var(--hairline-width) solid var(--desk-rule);
+}
+.studio-research .sig-section .ai-signal-head {
+  padding-bottom: var(--space-2);
+}
+.studio-context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1 1 100%;
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-context-attach { flex: 1 1 100%; justify-content: flex-start; }
+/* The verdict is a hairline-bounded block; its signal colour stays on the inline-start rule. */
+.studio-research .verdict-card {
+  margin-top: var(--space-2);
+  border: var(--hairline-width) solid var(--desk-rule);
+  border-inline-start: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: none;
+}
+.studio-research .verdict-card-long { border-inline-start-color: var(--long); }
+.studio-research .verdict-card-short { border-inline-start-color: var(--short); }
+.studio-research .verdict-card-flatten { border-inline-start-color: var(--warn); }
+.studio-research .verdict-card-aside { border-inline-start-color: var(--aside); }
+.studio-research .verdict-banner {
+  padding: var(--space-3);
+  background: none;
+}
+.studio-research .analysis-stream {
+  min-height: 0;
+  max-width: none;
+  padding: var(--space-3) 0 0;
+  overflow: visible;
+}
+.studio-research .rw-markdown {
+  max-width: 72ch;
+  font: var(--type-body) var(--font-sans);
+  line-height: var(--leading-prose);
+  overflow-wrap: anywhere;
+}
+.studio-research .rw-markdown > * + * {
+  margin-top: var(--space-3);
+}
+.studio-research .rw-markdown :is(h3, h4) {
+  margin-top: var(--space-4);
+  font: var(--type-section) var(--font-sans);
+  letter-spacing: normal;
+}
+.studio-research .rw-markdown ul {
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+.studio-research .rw-markdown ol {
+  padding-left: var(--space-4);
+  list-style: decimal;
+}
+/* Long tables scroll inside their own box, never the inspector sideways. */
+.studio-research :is(.rw-answer-table, .as-body pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.studio-pa-disclosure .pa-review {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.studio-pa-disclosure .pa-review > .ui-section-plain { border: 0; }
+.studio-research-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--space-8);
+  border-top: var(--hairline-width) solid var(--desk-rule);
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Symbol form: one code field and the 加载 key, inside the watchlist drawer. Its well and slab are shared with the
+   list search in watchlist.css. ── */
+/* The key's focus edge: 3:1 or more against the key face and the raised field around it, in both themes. */
+.studio-drawer-search { flex: none; padding: var(--space-4) var(--space-4) 0; --key-edge: var(--text3); }
+:root[data-theme="dark"] .studio-drawer-search { --key-edge: var(--text); }
+.studio-drawer-search .studio-symbol-form {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 var(--space-1) 0 10px;
+  border-radius: var(--radius-control);
+  color: var(--text2);
+}
+.studio-drawer-search .studio-symbol-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-xs);
+}
+/* The slab is this form's focus indicator, so the studio-wide accent outline is off; the key keeps a transparent
+   outline, which forced-colors mode draws where it drops the box-shadows. */
+.studio-drawer-search .studio-symbol-form input:focus-visible { outline: 0; }
+.studio-drawer-search .studio-symbol-form button:focus-visible { outline: 2px solid transparent; }
+/* The 44px hit area stays; the key is drawn 6px in from its top and bottom: raised with a lip, lifted with an edge
+   under keyboard focus, pressed flat on :active. */
+.studio-drawer-search .studio-symbol-form button {
+  position: relative;
+  isolation: isolate;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-2xs);
+}
+.studio-drawer-search .studio-symbol-form button::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  background: var(--seg-thumb);
+  box-shadow: var(--shadow-key);
+  transition: box-shadow var(--dur-press) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.studio-drawer-search .studio-symbol-form button:focus-visible::before {
+  box-shadow: 0 0 0 1px var(--key-edge), var(--shadow-slab);
+  transform: translateY(-1px);
+}
+.studio-drawer-search .studio-symbol-form button:active:not(:disabled)::before {
+  box-shadow: var(--shadow-key-pressed);
+  transform: translateY(2px);
+}
+
+/* ── Inspector sections: 44px head rows, a hairline between sections, no fills ── */
+.studio-context,
+.studio-research {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.studio-research {
+  display: flex;
+  flex-direction: column;
+}
+.chart-studio .studio-context-toggle,
+.chart-studio .studio-dock-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--select-min-height);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: var(--type-section) var(--font-sans);
+  text-align: left;
+}
+.chart-studio :is(.studio-context-toggle, .studio-dock-toggle, .ui-inspector-grabber):active:not(:disabled) {
+  transform: none;
+}
+.chart-studio :is(.studio-context-toggle, .studio-dock-toggle):focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.studio-context-toggle > svg,
+.studio-dock-toggle > svg:last-of-type {
+  margin-left: auto;
+  color: var(--text3);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.studio-context-toggle[aria-expanded="true"] > svg,
+.studio-dock-toggle > svg.is-open {
+  transform: rotate(180deg);
+}
+.studio-dock-toggle > svg:first-child {
+  display: none;
+}
+.studio-context-body {
+  display: grid;
+  gap: 0;
+}
+/* From 761px a closed 市场结构 folds its own groups; COT and sentiment stay as their own sections. */
+.studio-context-body:not([data-open]) > .market-structure {
+  display: none;
+}
+.studio-context-body[data-open] > .market-structure {
+  padding-bottom: var(--space-4);
+}
+/* The head row names the section; the panel's own heading stays for assistive tech. */
+.market-structure > .ms-heading {
+  min-height: 0;
+}
+.market-structure > .ms-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.studio-context .sentiment {
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-top: var(--hairline-width) solid var(--desk-rule);
+}
+.studio-disclosure > summary small {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.studio-log {
+  flex: none;
+  border-top: var(--hairline-width) solid var(--desk-rule);
+}
+.studio-dock {
+  display: flex;
+  flex: none;
+  height: 240px;
+  margin-bottom: var(--space-4);
+  border-top: var(--hairline-width) solid var(--desk-rule);
+  overflow: hidden;
+}
+/* .chart-studio buttons inherit their font; the dock tabs take the caption role (look in dock.css). */
+.chart-studio .studio-dock .dock-tab {
+  font: var(--type-caption) var(--font-sans);
+}
+.chart-studio .studio-dock .dock-tab.active {
+  font-weight: var(--weight-semibold);
+}
+
+/* ── Below 1180: the shared Inspector's bottom sheet, held inside the chart area (above the status bar and the tab bar) ── */
+@media (max-width: 1179px) {
+  .chart-studio {
+    /* Grabber row plus the 市场结构 head row. */
+    --desk-peek: calc(var(--hit-min) + var(--select-min-height));
+    --desk-clear: var(--desk-peek);
+    overflow: clip;
+  }
+  .ui-inspector.studio-inspector {
+    --inspector-peek: var(--desk-peek);
+    grid-area: auto;
+    position: absolute;
+    z-index: var(--z-sticky);
+    inset: auto 0 0;
+    width: calc(100% - var(--space-2) * 2);
+    max-height: min(70%, 70dvh);
+    margin-inline: auto;
+    padding: 0 var(--space-4) var(--space-4);
+    scrollbar-width: thin;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .studio-inspector > .ui-inspector-grabber {
+    width: calc(100% + var(--space-4) * 2);
+    margin: 0 calc(-1 * var(--space-4));
+  }
+  /* Peeked, the scrollport is the visible band itself, so a head scrolled into view (keyboard, find, a test's click)
+     lands where it can be seen and pressed; the shared translate is then 0. Opening slides the full sheet up from there. */
+  /* :where keeps these at the sheet's own weight, so the half-folded panel below overrides them by order. */
+  .ui-inspector.studio-inspector:where(:not([data-open])) {
+    max-height: var(--desk-peek);
+  }
+  .ui-inspector.studio-inspector:where([data-open]) {
+    animation: desk-sheet-open var(--dur-spring-sheet) var(--ease-spring);
+  }
+}
+/* A short phone (the first Galaxy Fold's 280x653 cover): the peeked sheet is its grabber alone, as in a wide, short
+   window, so the plot keeps its share of the height. */
+@media (max-width: 680px) and (max-height: 660px) {
+  .chart-studio { --desk-peek: var(--hit-min); }
+}
+@keyframes desk-sheet-open {
+  from { transform: translateY(calc(100% - var(--desk-peek))); }
+}
+@media (max-width: 1179px) and (prefers-reduced-motion: reduce) {
+  .ui-inspector.studio-inspector:where([data-open]) {
+    animation-name: desk-sheet-fade;
+  }
+}
+@keyframes desk-sheet-fade {
+  from { opacity: 0.4; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .ui-inspector.studio-inspector {
+    width: min(560px, calc(100% - var(--space-2) * 2));
+  }
+}
+
+/* Open in a short window below the desktop, the sheet belongs to the window: fixed under the top bar, so it fits the
+   screen and scrolls inside itself however far the page is scrolled, and it covers the plot whole. */
+@media (min-width: 681px) and (max-height: 660px) and (max-width: 1179px) {
+  .ui-inspector.studio-inspector:where([data-open]) {
+    position: fixed;
+    /* The home-screen and native app pad the shell by the safe areas (native.css); the sheet keeps clear of them too. */
+    inset: auto calc(var(--space-2) + var(--safe-right, 0px)) var(--safe-bottom, 0px) calc(var(--safe-left, 0px) + var(--sidebar-width, 0px) + var(--space-2));
+    width: auto;
+    height: calc(100dvh - var(--safe-top, 0px) - var(--header-h) - var(--space-2) - var(--safe-bottom, 0px));
+    max-height: none;
+  }
+}
+/* ── Wide, short windows (from 681 wide, up to 660 tall; WorkspaceShell DESKTOP_SIDEBAR): the plot keeps its height.
+   The tool bar and the view tools share one row under the plot, the source line sits on the legend line, and the
+   peeked sheet is its grabber alone. ── */
+@media (min-width: 681px) and (max-height: 660px) {
+  .route-view.workspace-desk-route { --desk-inset: var(--space-3); }
+  .chart-studio { --desk-peek: var(--hit-min); }
+  .studio-toolbar {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    height: calc(var(--desk-float-h) + var(--hairline-width));
+    margin-inline-end: calc(var(--desk-zoom-w) + var(--space-2) * 2);
+    padding-inline: var(--space-2);
+    border-top: var(--hairline-width) solid var(--hairline-strong);
+    border-radius: 0;
+    background: var(--surface-raised);
+    box-shadow: var(--edge-highlight);
+    scroll-padding-inline: var(--space-2);
+  }
+  .studio-zoom {
+    top: auto;
+    right: 0;
+    bottom: var(--desk-clear);
+    justify-content: center;
+    width: calc(var(--desk-zoom-w) + var(--space-2) * 2);
+    height: calc(var(--desk-float-h) + var(--hairline-width));
+    border-top: var(--hairline-width) solid var(--hairline-strong);
+    border-radius: 0;
+    background: var(--surface-raised);
+    box-shadow: var(--edge-highlight);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .studio-chart-footer {
+    top: var(--desk-head-h);
+    bottom: auto;
+  }
+  /* The view tools left the top band, so the lines under the symbol row take the plot's width. */
+  .studio-overlay-head {
+    max-width: calc(100% - var(--desk-inset) - var(--desk-scale) - var(--space-2));
+  }
+  /* The drawing strip keeps a gutter of its own at the plot's left edge, so no candle is drawn under it. */
+  .studio-chart-canvas #chart {
+    left: calc(var(--control-h) + var(--space-2) * 2);
+    /* Chart.tsx sizes the element inline (width: 100%); here the insets size it. */
+    width: auto !important;
+  }
+  .studio-price-row { font-size: var(--text-2xl); }
+  .studio-symbol { height: var(--space-8); }
+  /* One line that ends before the source line (LivePane writes --desk-footer-w); overlays that do not fit wrap out of
+     sight, so the band the candles keep clear of stays one line. */
+  .studio-overlay-legend {
+    max-width: calc(100% - var(--desk-inset) - var(--control-h) - var(--space-2) + var(--space-3) - var(--desk-scale) - var(--space-2) - var(--desk-footer-w, 0px) - var(--space-3));
+    max-height: 1lh;
+    padding-block: 0;
+    overflow: hidden;
+  }
+  .studio-ohlc { line-height: var(--space-5); }
+  .studio-draw {
+    left: var(--space-2);
+    max-height: calc(100% - var(--desk-head-h) - var(--space-2) - var(--desk-axis) - var(--space-3));
+  }
+}
+
+/* ── Phones: market structure folds with sentiment and COT behind its head row ── */
+@media (max-width: 760px) {
+  .studio-context-body:not([data-open]) {
+    display: none;
+  }
+  .studio-context-body[data-open] {
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* ── ≤680, and the first segment of a book posture up to 1040 wide (a segment narrower than about 520px): the quote
+   header and scrolling tool row frame the plot ── */
+@media (max-width: 680px), (horizontal-viewport-segments: 2) and (max-width: 1040px) {
+  /* The view tools and the source line sit this far above the plot's bottom edge, over the tool row. */
+  .chart-studio { --desk-over-tools: calc(var(--desk-clear) + var(--desk-axis) + var(--space-2) + var(--desk-float-h) + var(--space-2)); }
+  .studio-overlay-head {
+    position: relative;
+    inset: auto;
+    order: -1;
+    max-width: none;
+    padding: var(--desk-inset);
+    border-bottom: var(--hairline-width) solid var(--hairline-strong);
+    background: var(--surface-raised);
+    box-shadow: var(--edge-highlight), var(--shadow-xs);
+  }
+  :root[data-theme="dark"] .studio-overlay-head { --text3: var(--text2); }
+  .studio-overlay-legend {
+    top: 0;
+  }
+  /* The plot starts under the header block. */
+  .studio-draw {
+    top: var(--space-2);
+  }
+  .studio-heading-main {
+    display: contents;
+  }
+  /* As tall as the view switch beside it, so the price line starts under the capsule. */
+  .studio-symbol {
+    max-width: calc(100cqw - var(--desk-inset) - var(--space-4) - var(--desk-capsule-w, 0px));
+    height: var(--desk-float-h);
+  }
+  .studio-symbol-avatar { display: none; }
+  .studio-symbol > span:nth-child(2) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .studio-symbol b { line-height: var(--space-5); }
+  .studio-symbol small {
+    font-size: var(--text-2xs);
+    line-height: var(--space-4);
+  }
+  .studio-symbol > svg { width: 13px; }
+  .studio-price-row { flex-wrap: wrap; }
+  .studio-price-row { font-size: var(--text-2xl); }
+  .studio-heading-actions { flex-wrap: wrap; gap: 0 var(--space-2); }
+  .studio-heading-actions .desk-event-chip small { display: none; }
+  .studio-ohlc {
+    flex-basis: 100%;
+    gap: 0 var(--space-2);
+    font-size: var(--text-2xs);
+    line-height: var(--space-4);
+  }
+  .studio-toolbar {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    padding-inline: var(--space-2);
+    border-top: var(--hairline-width) solid var(--hairline-strong);
+    border-radius: 0;
+    background: var(--surface-raised);
+    box-shadow: var(--edge-highlight);
+    scroll-padding-inline: var(--space-2);
+  }
+  /* Where the six view tools do not fit beside the price scale (a phone under about 340px), the capsule shows whole
+     buttons only and scrolls to the rest. */
+  .studio-zoom {
+    top: auto;
+    bottom: var(--desk-over-tools);
+    /* The plain width first: an engine without round() (Chromium before 125, an older Samsung Internet) drops the second
+       declaration and keeps this one, so the capsule still ends at the price scale, a button perhaps cut. */
+    max-width: calc(100% - var(--desk-scale) - var(--space-2) * 2);
+    max-width: round(down, calc(100% - var(--desk-scale) - var(--space-2) * 2), var(--control-h));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .studio-zoom > * { scroll-snap-align: start; }
+  .studio-chart-footer {
+    left: calc(var(--space-2) + var(--space-1));
+    right: auto;
+    bottom: calc(var(--desk-over-tools) + var(--control-h) + var(--space-1));
+    max-width: calc(100% - var(--space-2) * 3);
+    text-align: left;
+  }
+  .studio-indicator-canvas { height: 150px; }
+}
+@media (max-width: 600px) {
+  .ms-power-line {
+    width: 128px;
+    max-width: 50%;
+  }
+}
+
+/* tokens.css swaps the tints to solid here; the filters would only cost frames. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .route-view.workspace-desk-route > .instrumentbar,
+  .studio-zoom,
+  .studio-draw-tools,
+  .studio-draw-toggle,
+  .studio-toolbar,
+  .studio-notices,
+  .studio-inspector {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Reduced motion: nothing slides; desk.css cross-fades the sheet between its two states. */
+@media (prefers-reduced-motion: reduce) {
+  .chart-studio,
+  .chart-studio *:not(.studio-inspector),
+  .desk-watch * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .chart-studio {
+    --desk-rule: var(--text2);
+  }
+}
+
+/* ── Half-folded (Chrome and Edge report posture from 132 and segments from 138; nothing else does, so nothing below
+   applies anywhere else). Viewport segments are viewport coordinates: env(viewport-segment-<edge> <x> <y>). ── */
+/* Book: two segments side by side. The chart takes the first and the inspector column the second, so the split falls on
+   the fold; a hinge mask (Surface Duo) is the gap between them. .desk-live pads the stage on the right by --desk-stage-gap. */
+@media (horizontal-viewport-segments: 2) {
+  .route-view.workspace-desk-route {
+    --desk-fold-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    /* The stage's right pad and its 1px edge. */
+    --desk-inspector-w: calc(env(viewport-segment-width 1 0) - var(--desk-stage-gap) - 1px);
+    --desk-stage-edge: calc(var(--desk-stage-gap) + var(--desk-fold-gap) + 1px);
+  }
+  .chart-studio {
+    --desk-clear: 0px;
+    grid-template-columns: minmax(0, 1fr) var(--desk-inspector-w);
+    grid-template-areas: "main inspector";
+    column-gap: var(--desk-fold-gap);
+  }
+  .chart-studio:has(> .desk-event-band) { grid-template-areas: "band band" "main inspector"; }
+  /* The desk does not scroll here, so the scroller's reserved gutter would only push the inspector off the fold. */
+  .workspace-content:has(> .workspace-desk-route) { scrollbar-gutter: auto; }
+}
+/* Book, a narrow first segment (the phone rules above apply): the view tools leave the plot for a band under the tool row,
+   and the tool row wraps, so no control covers a candle or a volume bar and every button shows whole. */
+@media (horizontal-viewport-segments: 2) and (max-width: 1040px) {
+  .chart-studio { --desk-clear: calc(var(--control-h) + var(--space-2) * 2); }
+  .studio-toolbar { flex-wrap: wrap; column-gap: var(--space-3); height: auto; overflow: visible; }
+  /* Capped at the row, so a group wider than the segment (six periods and the chart types) wraps inside itself. */
+  .studio-toolbar > * { flex-wrap: wrap; max-width: 100%; }
+  /* A wrapped row would start or end on a group hairline; the gap splits the groups instead. */
+  .studio-toolbar :is(.studio-view-types, .studio-indicators, .studio-live)::before,
+  .studio-toolbar .studio-indicators::after { display: none; }
+  .studio-zoom { top: auto; bottom: var(--space-2); max-width: none; }
+  /* The source line takes its own line above the tool row. */
+  .studio-chart-footer { position: static; max-width: none; padding: var(--space-1) var(--space-3) 0; }
+}
+/* On a touch screen the symbol button is a full touch target. A short window keeps it 32px, because a taller symbol
+   lowers the candles' top margin (Chart.tsx clears the floating head), and centres a --hit-min hit area on it instead. */
+@media (pointer: coarse) {
+  .studio-symbol { min-height: var(--hit-min); }
+}
+@media (pointer: coarse) and (min-width: 681px) and (max-height: 660px) {
+  .studio-symbol { position: relative; min-height: 0; }
+  .studio-symbol::after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: var(--hit-min); transform: translateY(-50%); }
+}
+/* Tabletop: two segments stacked. The plot fills the top one; the tool row, the view tools and the inspector open as a
+   panel fill the bottom one. --header-h is the top bar (WorkspaceShell); .desk-live drops its top pad so the stage starts
+   right under it. */
+@media (device-posture: folded) and (vertical-viewport-segments: 2) {
+  .route-view.workspace-desk-route {
+    --desk-fold-top: env(viewport-segment-bottom 0 0);
+    --desk-fold-gap: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));
+    /* Two rows: the tool row wraps there rather than hiding its last tools. */
+    --desk-tools-h: calc((var(--desk-float-h) + var(--space-2)) * 2 + var(--space-2));
+  }
+  .desk-live { padding-top: 0; }
+  .chart-studio {
+    --desk-clear: 0px;
+    /* 1px: the stage's top edge. */
+    grid-template-rows: calc(var(--desk-fold-top) - var(--header-h) - 1px) minmax(0, 1fr);
+    grid-template-areas: "main" "inspector";
+    row-gap: var(--desk-fold-gap);
+  }
+  .chart-studio:has(> .desk-event-band) {
+    grid-template-rows: var(--desk-band-h) calc(var(--desk-fold-top) - var(--header-h) - var(--desk-band-h) - 1px) minmax(0, 1fr);
+    grid-template-areas: "band" "main" "inspector";
+  }
+  .studio-main { overflow: visible; }
+  .studio-toolbar,
+  .studio-zoom {
+    position: absolute;
+    top: calc(100% + var(--desk-fold-gap) + var(--space-2));
+    bottom: auto;
+    margin: 0;
+  }
+  .studio-toolbar {
+    left: var(--space-2);
+    right: calc(var(--desk-zoom-w) + var(--space-2) * 3);
+    max-width: none;
+    flex-wrap: wrap;
+    height: auto;
+    overflow: visible;
+    border-radius: var(--radius-lg);
+  }
+  .studio-toolbar > * { flex-wrap: wrap; }
+  /* A wrapped row would start or end on a group hairline; the gap splits the groups instead. */
+  .studio-toolbar :is(.studio-view-types, .studio-indicators, .studio-live)::before,
+  .studio-toolbar .studio-indicators::after { display: none; }
+  .studio-toolbar { column-gap: var(--space-3); }
+  .studio-zoom { right: var(--space-2); }
+  .ui-inspector.studio-inspector { margin-top: var(--desk-tools-h); }
+}
+@media (device-posture: folded) and (vertical-viewport-segments: 2) and (max-width: 680px) {
+  /* The tool row takes the full width and up to two rows; the view tools go under it. */
+  .route-view.workspace-desk-route { --desk-tools-h: calc((var(--desk-float-h) + var(--space-2)) * 3 + var(--space-2)); }
+  .studio-toolbar { right: var(--space-2); }
+  .studio-zoom { top: calc(100% + var(--desk-fold-gap) + (var(--desk-float-h) + var(--space-2)) * 2 + var(--space-2)); }
+}
+/* In both postures the inspector is a panel in its own segment, not the bottom sheet it is below 1180; the desk keeps the
+   window's height, so the panel scrolls inside instead of growing the page. */
+@media (horizontal-viewport-segments: 2), (device-posture: folded) and (vertical-viewport-segments: 2) {
+  .route-view.workspace-desk-route { height: calc(100% - var(--header-h)); }
+  .ui-inspector.studio-inspector {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    /* A grid item that scrolls inside its track instead of sizing it. */
+    min-height: 0;
+    max-height: none;
+    margin-inline: 0;
+    padding: 0 var(--space-4);
+    overflow-y: auto;
+    transform: none;
+    animation: none;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .studio-inspector > .ui-inspector-grabber { display: none; }
+}

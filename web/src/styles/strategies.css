@@ -1,0 +1,336 @@
+/* Strategies: library, Scan, strategy page, import dialog, home block. Everything sits on the canvas: hairline rows,
+   no panel fills, no boxes. The Scan ladder shares one axis per table (lib/scanLadder.ts). */
+.scan-page, .strategy-page { display: grid; gap: var(--space-4); min-width: 0; }
+.scan-list, .strategy-page > div:has(.strategy-scroll) { min-width: 0; border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.scan-list { padding: var(--space-4); }
+:root[data-theme="dark"] .scan-list { --text3: var(--text2); }
+.strategy-page > div:has(.strategy-scroll) { padding: var(--space-4); }
+.mh-strategies:empty { display: none; }
+
+/* The page grid's gap spaces the header from the body. The Scan legend sits at the right end of the tabs line. */
+:is(.scan-page, .strategy-page) > .ui-page-header { margin-bottom: 0; }
+.scan-page .ui-page-tabs { display: flex; align-items: center; gap: var(--space-4); }
+.scan-page .ui-page-tabs > .ui-tabs { min-width: 0; }
+.scan-page .ui-page-tabs > .scan-legend { margin-left: auto; flex: none; }
+
+/* header controls */
+.scan-legend { display: inline-flex; align-items: center; gap: var(--space-3); font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.scan-legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.scan-legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.scan-legend-tick { width: 2px; height: 12px; background: var(--warn); }
+.scan-account { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.scan-account .ui-input { width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+.scan-step { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-body) var(--font-sans); color: var(--text2); }
+.scan-step-date { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--text); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.scan-step-date > span { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+
+/* the kairo-low badge is a button: reset it, keep the badge look */
+.scan-badge-button { border: 0; cursor: pointer; transition: color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out); }
+.scan-badge-button:active { transform: scale(.97); }
+.scan-badge-button:hover { color: var(--text); }
+.scan-badge-button:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+
+/* Scan rows. Wide: symbol, ladder, price over change, RVOL, shares, quality, chevron; every row shares the grid, so the
+   ladder axis lines up. The last track fits the comment header with its tier chip (点评 kairo-high). */
+.scan { position: relative; container: scan / inline-size; min-width: 0; --cols: minmax(176px, 1fr) minmax(280px, 1.7fr) 88px 52px 56px 32px 120px; }
+.scan-compact { --cols: minmax(160px, 1fr) minmax(260px, 1.6fr) 84px 52px 32px; }
+.scan-row { position: relative; display: grid; grid-template-columns: var(--cols); grid-template-areas: "tk lad px rv sh q note" "tk lad chg rv sh q note"; align-items: center; column-gap: var(--space-3); min-height: 56px; padding: var(--space-2); border-bottom: var(--hairline-width) solid var(--hairline); }
+.scan-compact .scan-row { grid-template-areas: "tk lad px rv q" "tk lad chg rv q"; }
+.scan-row-head { grid-template-areas: "tk lad chg rv sh q note"; min-height: 40px; padding-block: 0; font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.scan-compact .scan-row-head { grid-template-areas: "tk lad chg rv q"; }
+.scan-row-body, .scan-row-copy { font: var(--type-body) var(--font-sans); transform-origin: top left; }
+.scan-row-body { transition: background-color var(--dur-fast) var(--ease-out); }
+.scan-row-body:is(:hover, :focus-within) { background: var(--surface-hover); }
+.scan > :last-child, .scan > .scan-row-body:has(+ .scan-detail:last-child) { border-bottom: 0; }
+.scan-leaves, .scan-leaves > div, .scan-leaves > div > * { position: absolute; pointer-events: none; }
+.scan-leaves, .scan-leaves > div { inset: 0; }
+.c-tk { grid-area: tk; }
+.c-lad { grid-area: lad; }
+.c-px { grid-area: px; }
+.c-chg { grid-area: chg; }
+.c-rv { grid-area: rv; }
+.c-sh { grid-area: sh; }
+.c-q { grid-area: q; display: flex; justify-content: flex-end; }
+.c-note { grid-area: note; }
+:is(.scan-row-body, .scan-row-copy) .c-px { align-self: end; color: var(--text); font: var(--type-row-num) var(--font-numeric); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-numeric); }
+:is(.scan-row-body, .scan-row-copy) .c-chg { align-self: start; font: var(--type-caption) var(--font-numeric); }
+:is(.scan-row-body, .scan-row-copy) :is(.c-rv, .c-sh) { font: var(--type-caption) var(--font-numeric); color: var(--text2); }
+.scan-num { text-align: right; font-variant-numeric: tabular-nums; }
+.scan-up { color: var(--up); }
+.scan-dn { color: var(--dn); }
+
+.c-tk { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.c-tk .wl-company-logo { flex: none; display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border-radius: var(--logo-plate-radius); font: var(--type-micro) var(--font-sans); color: var(--text2); }
+.c-tk .wl-company-logo img { width: 100%; height: 100%; object-fit: contain; }
+.c-tk-id { display: grid; gap: 2px; min-width: 0; }
+.c-tk-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.c-tk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.c-tk a { position: relative; z-index: var(--z-raised); font: var(--type-row-symbol) var(--font-sans); color: var(--text); text-decoration: none; border-radius: var(--radius-xs); }
+.c-tk a:hover { color: var(--accent); }
+.c-tk a:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.scan-row-head .c-note { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+:is(.scan-row-body, .scan-row-copy) .c-note { display: flex; justify-content: flex-end; color: var(--text3); }
+.scan-chev { transition: transform var(--dur-fast) var(--ease-out); }
+:is(.scan-row-body, .scan-row-copy)[data-open] .scan-chev { transform: rotate(180deg); }
+
+/* One real button per row; its ::after covers the row, the ticker link sits above it. */
+.scan-toggle { width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; }
+.scan-toggle::after { content: ""; position: absolute; inset: 0; }
+.scan-toggle:focus-visible { outline: none; }
+.scan-toggle:focus-visible::after { outline: var(--focus-outline); outline-offset: calc(var(--focus-offset) * -1); }
+
+.scan-group > [role="cell"] { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-6) var(--space-2) var(--space-2); border-bottom: var(--hairline-width) solid var(--hairline); font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.scan-group b { font: var(--type-section) var(--font-sans); color: var(--text); }
+
+/* quality: three bars */
+.scan-q { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.scan-q i { width: 4px; background: var(--border-strong); }
+.scan-q i:nth-child(1) { height: 6px; }
+.scan-q i:nth-child(2) { height: 10px; }
+.scan-q i:nth-child(3) { height: 14px; }
+.scan-q i.is-filled { background: var(--text); }
+
+/* ladder: the track is the cell minus room for the outside labels */
+.scan-lad { position: relative; height: 38px; margin: 0 calc(var(--space-12) + var(--space-1)); }
+.scan-lad > * { position: absolute; }
+.scan-risk { top: 8px; height: 8px; left: var(--stop); width: calc(var(--entry) - var(--stop)); border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: repeating-linear-gradient(135deg, var(--text3) 0 1.5px, transparent 1.5px 5px); }
+.scan-gain { top: 8px; height: 8px; left: var(--entry); width: calc(var(--target) - var(--entry)); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--accent); }
+.scan-axis { top: 2px; left: var(--entry); width: 2px; height: 20px; transform: translateX(-50%); background: var(--text); }
+.scan-nc { top: 5px; left: var(--nc); width: 2px; height: 14px; transform: translateX(-50%); background: var(--warn); }
+.scan-px { top: 7px; left: var(--px); width: 10px; height: 10px; transform: translateX(-50%); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface-canvas); }
+/* break cap: a stop or target beyond the axis ends in a slanted gap cut through the bar */
+.scan-cut { top: 6px; width: 5px; height: 12px; transform: translateX(-50%) skewX(-20deg); background: var(--surface-canvas); border-inline: 1px solid var(--text2); }
+.scan-cut-s { left: calc(var(--stop) + var(--space-2)); }
+.scan-cut-t { left: calc(var(--target) - var(--space-2)); }
+.scan-lb { top: 4px; font: var(--type-caption) var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.scan-lb-s { right: calc(100% - var(--sl) + var(--space-2)); }
+.scan-lb-t { left: calc(var(--tl) + var(--space-2)); }
+.scan-lb-e { top: 22px; left: var(--entry); transform: translateX(-50%); font: var(--type-micro) var(--font-sans); font-weight: 400; color: var(--text2); }
+.scan-row-head .scan-lb { color: var(--text3); }
+
+/* expansion: the model comment first, then the levels as a quiet grid; indented to the symbol, no fill */
+.scan-detail > [role="cell"] { padding: var(--space-1) var(--space-2) var(--space-4) calc(var(--space-2) + 28px + var(--space-3)); border-bottom: var(--hairline-width) solid var(--hairline); }
+.scan-detail-body { display: grid; gap: var(--space-3); max-width: 760px; }
+.scan-detail-body p { margin: 0; font: var(--type-body) var(--font-sans); line-height: var(--leading-prose); color: var(--text); }
+.scan-detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
+.scan-detail dt { font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.scan-detail dd { margin: 0; font: var(--type-body) var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* loading: shaped like a row, never a number */
+.scan-row-skeleton { --skeleton-h: var(--space-3); }
+.scan-row-skeleton .c-tk { gap: var(--space-3); }
+.scan-row-skeleton .c-px .ui-skeleton { margin-left: auto; }
+.scan-row-skeleton .c-lad .ui-skeleton { margin: 0 calc(var(--space-12) + var(--space-1)); }
+
+/* exit rules and notes, under the list */
+.scan-rules { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding-left: var(--space-5); list-style: disc; font: var(--type-body) var(--font-sans); color: var(--text2); }
+.scan-notes { display: grid; gap: var(--space-1); }
+.scan-note { margin: var(--space-1) 0 0; font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.scan-notes .scan-note { margin: 0; }
+
+/* Narrow (under the 880 px the wide tracks and gaps need): two lines per row, symbol and price over the full-width ladder. */
+@container scan (max-width: 55rem) {
+  .scan:not(.scan-compact) .scan-row { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "tk px rv q" "tk chg rv q" "lad lad lad lad"; row-gap: 2px; padding: var(--space-3) var(--space-1); }
+  .scan:not(.scan-compact) .scan-row-head { grid-template-areas: "note note note note" "lad lad lad lad"; padding: var(--space-1); }
+  .scan:not(.scan-compact) .scan-row-head > :not(.c-lad, .c-note) { display: none; }
+  .scan:not(.scan-compact) .scan-row-head .c-note:not(:has(.ui-badge)) { display: none; }
+  .scan:not(.scan-compact) :is(.scan-row-body, .scan-row-copy) :is(.c-sh, .c-note) { display: none; }
+  .scan:not(.scan-compact) .scan-row-skeleton { grid-template-areas: "tk px rv q" "lad lad lad lad"; }
+  .scan:not(.scan-compact) .scan-detail > [role="cell"] { padding-left: var(--space-1); }
+  .scan:not(.scan-compact) .c-lad { margin-top: var(--space-1); }
+}
+@container scan (max-width: 44rem) {
+  .scan-compact .scan-row { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "tk px rv q" "tk chg rv q" "lad lad lad lad"; row-gap: 2px; padding: var(--space-3) var(--space-1); }
+  .scan-compact .scan-row-head { grid-template-areas: "lad lad lad lad"; padding: var(--space-1); }
+  .scan-compact .scan-row-head > :not(.c-lad) { display: none; }
+  .scan-compact .scan-row-skeleton { grid-template-areas: "tk px rv q" "lad lad lad lad"; }
+  .scan-compact .scan-detail > [role="cell"] { padding-left: var(--space-1); }
+  .scan-compact .c-lad { margin-top: var(--space-1); }
+}
+@container scan (max-width: 36rem) {
+  .c-tk-name { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-row-body, .scan-badge-button, .scan-chev { transition: none; }
+  .scan-badge-button:active { transform: none; }
+}
+
+/* Tables on the canvas: hairline rows, no sticky fill. */
+.strategy-scroll { overflow-x: auto; min-width: 0; }
+.strategy-scroll:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+/* The edge fade clips anything painted outside the box, so the focus ring goes inside. */
+.strategy-scroll[data-more-end]:focus-visible { outline-offset: calc(var(--focus-offset) * -1); }
+.strategy-table :is(th, td) { white-space: nowrap; }
+/* The sticky column uses the same fill as its enclosing strategy panel. */
+.strategy-signals :is(th, td):first-child { background: var(--surface-raised); }
+.strategy-table td a { color: var(--text); font-weight: var(--weight-semibold); text-decoration: none; border-radius: var(--radius-xs); }
+.strategy-table td a:hover { color: var(--accent); }
+.strategy-table td a:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.strategy-unit { font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.strategy-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+td[data-provisional] { color: var(--text3); }
+.strategy-list th[data-col="timeframe"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Library: one hairline row per strategy, name and badges over timeframe · author; the open count is the heavy figure. */
+.strategy-list, .strategy-list :is(thead, tbody) { display: block; }
+.strategy-list tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 72px 112px; grid-template-areas: "name open bar" "tf open bar"; align-items: center; column-gap: var(--space-2); row-gap: 2px; min-height: 60px; padding: var(--space-2); border-bottom: var(--hairline-width) solid var(--hairline); box-sizing: border-box; }
+.strategy-list tbody tr:last-child { border-bottom: 0; }
+.strategy-list thead tr { grid-template-areas: "name open bar"; min-height: 32px; padding-block: 0; }
+.strategy-list :is(th, td) { position: static; height: auto; padding: 0; border: 0; background: none; }
+.strategy-list [data-col="name"] { grid-area: name; min-width: 0; }
+.strategy-list [data-col="timeframe"] { grid-area: tf; }
+.strategy-list [data-col="open"] { grid-area: open; }
+.strategy-list [data-col="bar"] { grid-area: bar; }
+.strategy-list td[data-col="name"] { font: var(--type-row-symbol) var(--font-sans); white-space: normal; }
+.strategy-list td[data-col="timeframe"] { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.strategy-list td[data-col="open"] { font: var(--type-row-num) var(--font-numeric); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-numeric); }
+.strategy-list td[data-col="bar"] { font: var(--type-caption) var(--font-numeric); color: var(--text2); }
+/* One link per library row: its ::after covers the row. */
+.strategy-row a::after { content: ""; position: absolute; inset: 0; }
+.strategy-row a:focus-visible { outline: none; }
+.strategy-row a:focus-visible::after { outline: var(--focus-outline); outline-offset: calc(var(--focus-offset) * -1); border-radius: var(--radius-xs); }
+@media (max-width: 599px) {
+  /* The author stays on the quiet line; only its header goes, so the header row names four columns. */
+  .strategy-list tr { grid-template-columns: minmax(0, 1fr) 40px 80px; }
+}
+
+/* Strategy page: signals lead, the definition is the inspector (a right column from 1180). */
+.strategy-body { display: grid; gap: var(--space-block); min-width: 0; }
+.strategy-main { display: grid; gap: var(--space-6); min-width: 0; align-content: start; }
+@media (min-width: 1180px) {
+  .strategy-detail:not([data-draft]) .strategy-body { grid-template-columns: minmax(0, var(--column-max)) minmax(var(--inspector-width), 1fr); align-items: start; gap: var(--space-8); }
+}
+
+/* Signals: hairline table from 600; the reference price is the heavy figure. */
+.strategy-signals td { height: 48px; }
+.strategy-signals td:nth-child(4) { font-weight: var(--weight-semibold); color: var(--text); }
+.strategy-signals td:nth-child(4)[data-provisional] { color: var(--text3); }
+.strategy-signals td:is([data-col="time"], [data-col="status"]) { color: var(--text2); }
+@media (max-width: 599px) {
+  /* Two lines per signal: symbol, side and reference price; then time, status, stop and target. No sideways scroll. */
+  .strategy-signals, .strategy-signals tbody { display: block; }
+  /* Each header (and its ET unit) is clipped on its own, the way .ui-visually-hidden is, so the names stay for screen readers. */
+  .strategy-signals thead, .strategy-signals thead tr { display: block; height: 0; padding: 0; border: 0; }
+  .strategy-signals thead :is(th, th *) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .strategy-signals tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "sym side . . ref" "time status . stop target"; align-items: center; column-gap: var(--space-3); row-gap: 2px; padding: var(--space-3) var(--space-1); border-bottom: var(--hairline-width) solid var(--hairline); }
+  .strategy-signals tbody tr:last-child { border-bottom: 0; }
+  .strategy-signals td { position: static; height: auto; padding: 0; border: 0; background: none; }
+  .strategy-signals td:first-child { background: none; }
+  .strategy-signals td[data-col="symbol"] { grid-area: sym; }
+  .strategy-signals td[data-col="side"] { grid-area: side; }
+  .strategy-signals td[data-col="time"] { grid-area: time; text-align: start; font: var(--type-caption) var(--font-sans); }
+  .strategy-signals td[data-col="status"] { grid-area: status; font: var(--type-caption) var(--font-sans); }
+  .strategy-signals td:nth-child(4) { grid-area: ref; }
+  .strategy-signals td:nth-child(5) { grid-area: stop; font: var(--type-caption) var(--font-numeric); }
+  .strategy-signals td:nth-child(6) { grid-area: target; font: var(--type-caption) var(--font-numeric); }
+  .strategy-signals td:is(:nth-child(5), :nth-child(6))::before { content: attr(data-label) " "; color: var(--text3); }
+}
+
+.strategy-source { display: grid; gap: var(--space-1); font: var(--type-body) var(--font-sans); color: var(--text2); overflow-wrap: anywhere; }
+.strategy-source a { color: var(--accent); justify-self: start; }
+.strategy-source a:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); border-radius: var(--radius-xs); }
+.strategy-error { color: var(--danger); font: var(--type-caption) var(--font-sans); }
+.strategy-notes { display: grid; gap: var(--space-1); }
+.strategy-notes p { margin: 0; font: var(--type-caption) var(--font-sans); color: var(--text3); }
+
+.strategy-rule-group { display: grid; justify-items: start; gap: var(--space-2); padding-top: var(--space-3); }
+.strategy-rule-kind { display: grid; gap: var(--space-1); width: 100%; }
+.strategy-rule-label { font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.strategy-rule-group ul { display: grid; gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; }
+.strategy-rule-text { min-width: 0; overflow-wrap: anywhere; font: var(--type-body) var(--font-sans); color: var(--text); }
+.strategy-code { font-family: var(--font-code); font-size: var(--text-sm); }
+
+.strategy-import { display: grid; gap: var(--space-4); padding-bottom: var(--space-4); }
+.strategy-field { display: grid; gap: var(--space-1); }
+.strategy-field > label { font: var(--type-body) var(--font-sans); color: var(--text2); }
+.strategy-field .ui-input { width: 100%; box-sizing: border-box; }
+.strategy-textarea { padding: var(--space-2) var(--space-3); font-family: var(--font-code); resize: vertical; }
+.strategy-field-line { display: flex; justify-content: space-between; gap: var(--space-3); font: var(--type-caption) var(--font-sans); color: var(--text3); }
+.strategy-count[data-over] { color: var(--danger); }
+.strategy-failure { display: grid; gap: var(--space-2); color: var(--text); }
+.strategy-failure p { margin: 0; font-weight: 600; }
+.strategy-failure ul { margin: 0; padding-left: var(--space-5); }
+.strategy-failure code { font-family: var(--font-code); }
+/* The failure takes focus after a refused import so Tab stays inside the dialog. */
+.strategy-failure-focus { border-radius: var(--radius-control); scroll-margin-block: var(--space-4); }
+.strategy-failure-focus:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+
+.strategy-leads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.strategy-lead { display: grid; align-content: space-between; gap: var(--space-8); min-height: calc(var(--space-16) * 2); min-width: 0; padding: var(--space-5); border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--shadow-xs), var(--edge-highlight); color: var(--text); text-decoration: none; }
+.strategy-lead:first-child { background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.strategy-lead strong { font: var(--type-heading) var(--font-sans); overflow-wrap: anywhere; }
+.strategy-lead span { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.strategy-lead:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.strategy-detail .strategy-main > .ui-stat-tiles { padding: var(--space-5); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+/* Scan's exit rules: a card under the list, beside it once the list keeps 960 (below). */
+.scan-page > .scan-list + .ui-section { max-width: var(--card-max); padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--shadow-xs), var(--edge-highlight); }
+@media (min-width: 1024px) {
+  .scan-page { align-items: start; }
+  .scan-page > .ui-page-header { grid-column: 1 / -1; }
+  .strategy-page:has(.strategy-leads) { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; }
+  .strategy-page:has(.strategy-leads) > .ui-page-header { grid-column: 1 / -1; }
+  .strategy-page .strategy-leads { grid-column: 1 / -1; }
+  .strategy-page:has(.strategy-leads) > div:has(.strategy-scroll) { grid-column: 1 / -1; }
+}
+/* `frame` is the route frame (workspace.css); its width less two 32 px gutters is the page body. */
+/* /strategies: once the table would pass --column-max, the three featured strategies stack in a side column that takes
+   the rest. 1377 derives from --section-column-max. */
+@container frame (min-width: 1377px) {
+  .strategy-page:has(.strategy-leads) { grid-template-columns: minmax(var(--lead-column), 1fr) minmax(0, var(--section-column-max)); }
+  .strategy-page .strategy-leads { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .strategy-page:has(.strategy-leads) > div:has(.strategy-scroll) { grid-column: 2; }
+}
+/* Scan: the exit rules move beside the list where the list keeps --page-max-reading (1320 = that + 16 gap + --side-min
+   + two 32 px gutters). Only a run has exit rules; without one (loading, error, no data) the list keeps the whole frame. */
+@container frame (min-width: 1320px) {
+  .scan-page:has(> .scan-list + .ui-section) { grid-template-columns: minmax(var(--page-max-reading), 1fr) minmax(var(--side-min), var(--card-max)); }
+  .scan-page:has(> .scan-list + .ui-section) > .scan-list { grid-column: 1; }
+  .scan-page > .scan-list + .ui-section { grid-column: 2; }
+}
+@media (max-width: 680px) { .strategy-leads { grid-template-columns: minmax(0, 1fr); } .strategy-lead { min-height: var(--space-16); gap: var(--space-2); } }
+
+.strategy-sign-in {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm), var(--edge-highlight);
+}
+.strategy-sign-in-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  color: var(--text2);
+  background: var(--surface-field);
+  box-shadow: var(--edge-highlight);
+}
+.strategy-sign-in p { margin: 0; font: var(--type-title) var(--font-sans); }
+.strategy-sign-in .ui-button { min-height: max(44px, var(--hit-min)); }
+@media (max-width: 600px) {
+  .strategy-sign-in { grid-template-columns: minmax(0, 1fr); justify-items: start; padding: var(--space-6); }
+  .strategy-sign-in .ui-button { justify-self: stretch; }
+}
+@media (max-width: 1179px) {
+  .strategy-detail { --strategy-inspector-peek: calc(var(--hit-min) + 2 * var(--row-h)); }
+  .strategy-detail:not([data-draft]) { padding-block-end: calc(var(--strategy-inspector-peek) + var(--space-4)); }
+  .ui-inspector.strategy-inspector {
+    bottom: var(--tabbar-clearance);
+    padding-bottom: 0;
+    --inspector-peek: var(--strategy-inspector-peek);
+  }
+  .strategy-source { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+}
+@media (max-width: 599px) {
+  .strategy-main { gap: var(--space-3); }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .ui-inspector.strategy-inspector { inset-inline-start: var(--sidebar-width); }
+  .is-rail-floating .ui-inspector.strategy-inspector { inset-inline-start: var(--sidebar-expanded); }
+}

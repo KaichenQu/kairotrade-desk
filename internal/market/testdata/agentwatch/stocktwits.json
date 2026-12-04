@@ -1,0 +1,158 @@
+{
+  "symbols": [
+    {
+      "symbol": "ZXBE",
+      "rank": 30,
+      "trending_score": 0.3333333333333333
+    },
+    {
+      "symbol": "ZXBD",
+      "rank": 29,
+      "trending_score": 0.3448275862068966
+    },
+    {
+      "symbol": "ZXBC",
+      "rank": 28,
+      "trending_score": 0.35714285714285715
+    },
+    {
+      "symbol": "ZXBB",
+      "rank": 27,
+      "trending_score": 0.37037037037037035
+    },
+    {
+      "symbol": "ZXBA",
+      "rank": 26,
+      "trending_score": 0.38461538461538464
+    },
+    {
+      "symbol": "ZXAZ",
+      "rank": 25,
+      "trending_score": 0.4
+    },
+    {
+      "symbol": "ZXAY",
+      "rank": 24,
+      "trending_score": 0.4166666666666667
+    },
+    {
+      "symbol": "ZXAX",
+      "rank": 23,
+      "trending_score": 0.43478260869565216
+    },
+    {
+      "symbol": "ZXAW",
+      "rank": 22,
+      "trending_score": 0.45454545454545453
+    },
+    {
+      "symbol": "ZXAV",
+      "rank": 21,
+      "trending_score": 0.47619047619047616
+    },
+    {
+      "symbol": "ZXAU",
+      "rank": 20,
+      "trending_score": 0.5
+    },
+    {
+      "symbol": "ZXAT",
+      "rank": 19,
+      "trending_score": 0.5263157894736842
+    },
+    {
+      "symbol": "ZXAS",
+      "rank": 18,
+      "trending_score": 0.5555555555555556
+    },
+    {
+      "symbol": "ZXAR",
+      "rank": 17,
+      "trending_score": 0.5882352941176471
+    },
+    {
+      "symbol": "ZXAQ",
+      "rank": 16,
+      "trending_score": 0.625
+    },
+    {
+      "symbol": "ZXAP",
+      "rank": 15,
+      "trending_score": 0.6666666666666666
+    },
+    {
+      "symbol": "ZXAO",
+      "rank": 14,
+      "trending_score": 0.7142857142857143
+    },
+    {
+      "symbol": "ZXAN",
+      "rank": 13,
+      "trending_score": 0.7692307692307693
+    },
+    {
+      "symbol": "ZXAM",
+      "rank": 12,
+      "trending_score": 0.8333333333333334
+    },
+    {
+      "symbol": "ZXAL",
+      "rank": 11,
+      "trending_score": 0.9090909090909091
+    },
+    {
+      "symbol": "ZXAK",
+      "rank": 10,
+      "trending_score": 1.0
+    },
+    {
+      "symbol": "ZXAJ",
+      "rank": 9,
+      "trending_score": 1.1111111111111112
+    },
+    {
+      "symbol": "ZXAI",
+      "rank": 8,
+      "trending_score": 1.25
+    },
+    {
+      "symbol": "ZXAH",
+      "rank": 7,
+      "trending_score": 1.4285714285714286
+    },
+    {
+      "symbol": "ZXAG",
+      "rank": 6,
+      "trending_score": 1.6666666666666667
+    },
+    {
+      "symbol": "ZXAF",
+      "rank": 5,
+      "trending_score": 2.0
+    },
+    {
+      "symbol": "ZXAE",
+      "rank": 4,
+      "trending_score": 2.5
+    },
+    {
+      "symbol": "ZXAD",
+      "rank": 3,
+      "trending_score": 3.3333333333333335
+    },
+    {
+      "symbol": "ZXAC",
+      "rank": 2,
+      "trending_score": 5.0
+    },
+    {
+      "symbol": "XAMP",
+      "title": "Example Instruments",
+      "rank": 1,
+      "trending_score": 15.25,
+      "trends": {
+        "summary": "Discussion rose ahead of the fixture report."
+      }
+    }
+  ]
+}

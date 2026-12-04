@@ -1,0 +1,30 @@
+{
+  "stream": "data: {\"choices\":[{\"delta\":{\"content\":\"KairoTrade research answer\"}}]}\n\ndata: {\"created\":1792458000,\"choices\":[],\"usage\":{\"prompt_tokens\":100,\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":100,\"completion_tokens\":10}}\n\ndata: [DONE]\n\n",
+  "credits": {"balanceUnits":0,"reservedUnits":0,"unitVersion":1,"currency":"CNY","unitsPerYuan":100000000,"freeDeepseekRemaining":200,"freeQuestionsRemaining":5,"dailyFreeQuestionsLimit":5,"welcomeQuestionsRemaining":100,"welcomeQuestionsLimit":100,"enabled":true,"plan":"max","planExpiresAt":"2026-12-01T00:00:00Z","planFlashRemaining":30,"planFlashLimit":30,"planStrongRemaining":20,"planStrongLimit":20},
+  "upstreamError": "deepseek grok xai x.ai claude anthropic openai gpt haiku sonnet opus private-key",
+  "requests": [
+    {"name":"chat","method":"POST","path":"/api/chat","status":200,"body":{"messages":[{"role":"user","content":"test"}]}},
+    {"name":"advanced-chat","method":"POST","path":"/api/chat","status":200,"body":{"provider":"grok","messages":[{"role":"user","content":"test"}]}},
+    {"name":"research","method":"POST","path":"/api/research/run","status":200,"body":{"question":"test","agent":"custom","customFocus":"test"}},
+    {"name":"advanced-research","method":"POST","path":"/api/research/run","status":200,"body":{"provider":"grok","question":"test","agent":"custom","customFocus":"test"}},
+    {"name":"capabilities","method":"GET","path":"/api/research/capabilities","status":200},
+    {"name":"credits","method":"GET","path":"/api/credits","status":200},
+    {"name":"packs","method":"GET","path":"/api/packs","status":200},
+    {"name":"chat-error","method":"POST","path":"/api/chat","status":200,"upstreamFails":true,"body":{"messages":[{"role":"user","content":"test"}]}},
+    {"name":"research-error","method":"POST","path":"/api/research/run","status":200,"upstreamFails":true,"body":{"question":"test","agent":"custom","customFocus":"test"}},
+    {"name":"advanced-error","method":"POST","path":"/api/chat","status":200,"upstreamFails":true,"body":{"provider":"grok","messages":[{"role":"user","content":"test"}]}},
+    {"name":"validation-error","method":"POST","path":"/api/chat","status":400,"body":{"messages":[{"role":"invalid","content":"test"}]}},
+    {"name":"public-advanced-chat","method":"POST","path":"/api/chat","status":200,"body":{"provider":"kairo-high","messages":[{"role":"user","content":"test"}]}},
+    {"name":"public-advanced-research","method":"POST","path":"/api/research/run","status":200,"body":{"provider":"kairo-high","question":"test","agent":"custom","customFocus":"test"}},
+    {"name":"public-advanced-error","method":"POST","path":"/api/chat","status":200,"upstreamFails":true,"body":{"provider":"kairo-high","messages":[{"role":"user","content":"test"}]}},
+    {"name":"codex-chat","method":"POST","path":"/api/chat","status":403,"body":{"provider":"codex","messages":[{"role":"user","content":"test"}]}},
+    {"name":"codex-research/run","method":"POST","path":"/api/research/run","status":403,"body":{"provider":"codex","question":"test"}},
+    {"name":"claude-chat","method":"POST","path":"/api/chat","status":403,"body":{"provider":"claude","messages":[{"role":"user","content":"test"}]}},
+    {"name":"claude-research/run","method":"POST","path":"/api/research/run","status":403,"body":{"provider":"claude","question":"test"}},
+    {"name":"local-browser-chat","method":"POST","path":"/api/chat","status":403,"body":{"provider":"local-browser","messages":[{"role":"user","content":"test"}]}},
+    {"name":"local-browser-research/run","method":"POST","path":"/api/research/run","status":403,"body":{"provider":"local-browser","question":"test"}},
+    {"name":"local-client-chat","method":"POST","path":"/api/chat","status":403,"body":{"provider":"local-client","messages":[{"role":"user","content":"test"}]}},
+    {"name":"local-client-research/run","method":"POST","path":"/api/research/run","status":403,"body":{"provider":"local-client","question":"test"}},
+    {"name":"personal-native-protocol-error","method":"POST","path":"/api/chat","status":400,"body":{"provider":"byok","messages":[{"role":"user","content":"test"}],"llm":{"baseUrl":"https://api.anthropic.com/v1","apiKey":"fixture-user-key","model":"claude-test"}}}
+  ]
+}

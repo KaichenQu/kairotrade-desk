@@ -1,0 +1,107 @@
+{
+  "fetchedAt": "2026-10-24T06:40:08Z",
+  "sources": {
+    "BLS": [
+      "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "https://www.bls.gov/schedule/news_release/empsit.htm"
+    ],
+    "BEA": [
+      "https://www.bea.gov/news/schedule"
+    ],
+    "FOMC": [
+      "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    ]
+  },
+  "events": [
+    {
+      "name": "联储声明",
+      "nameEn": "FOMC Statement",
+      "source": "FOMC",
+      "date": "2026-10-28",
+      "timeET": "14:00",
+      "impact": "high",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    {
+      "name": "GDP初值",
+      "nameEn": "GDP (Advance Estimate)",
+      "source": "BEA",
+      "date": "2026-10-29",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bea.gov/news/schedule"
+    },
+    {
+      "name": "PCE物价指数",
+      "nameEn": "Personal Income and Outlays (PCE)",
+      "source": "BEA",
+      "date": "2026-10-29",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bea.gov/news/schedule"
+    },
+    {
+      "name": "非农就业",
+      "nameEn": "Employment Situation",
+      "source": "BLS",
+      "date": "2026-11-06",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bls.gov/schedule/news_release/empsit.htm"
+    },
+    {
+      "name": "消费者物价指数",
+      "nameEn": "Consumer Price Index",
+      "source": "BLS",
+      "date": "2026-11-10",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    {
+      "name": "PCE物价指数",
+      "nameEn": "Personal Income and Outlays (PCE)",
+      "source": "BEA",
+      "date": "2026-11-25",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bea.gov/news/schedule"
+    },
+    {
+      "name": "非农就业",
+      "nameEn": "Employment Situation",
+      "source": "BLS",
+      "date": "2026-12-04",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bls.gov/schedule/news_release/empsit.htm"
+    },
+    {
+      "name": "联储声明",
+      "nameEn": "FOMC Statement",
+      "source": "FOMC",
+      "date": "2026-12-09",
+      "timeET": "14:00",
+      "impact": "high",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    {
+      "name": "消费者物价指数",
+      "nameEn": "Consumer Price Index",
+      "source": "BLS",
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    {
+      "name": "PCE物价指数",
+      "nameEn": "Personal Income and Outlays (PCE)",
+      "source": "BEA",
+      "date": "2026-12-23",
+      "timeET": "08:30",
+      "impact": "high",
+      "url": "https://www.bea.gov/news/schedule"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+*
+!/web
+!/web/**
+!/vercel.json
+web/node_modules
+web/dist
+web/.cache
+web/ios
+web/android
+**/.env*
+**/.vercel
+**/.claude
+**/.DS_Store
+**/*.bak

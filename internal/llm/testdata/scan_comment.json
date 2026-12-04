@@ -1,0 +1,5 @@
+{
+  "candidate": {"ticker":"FIXTURE","price":40.1,"changePct":5.8,"rvol":3.4,"entry":40.37,"stop":38.49,"target1":44.13,"rPct":4.66},
+  "headlines": ["Fixture headline: quarterly results scheduled next week","Fixture headline: shares outperform the sector","Fixture headline: management updates annual outlook","Fixture headline: trading volume rises above its recent average","Fixture headline: market awaits the next economic release"],
+  "comment": {"ticker":"FIXTURE","catalyst":"财报临近且成交量放大","risk_flags":["财报事件","突破失败"],"setup_quality":"B","comment_zh":"等待突破确认，关注财报事件及量能持续性。"}
+}

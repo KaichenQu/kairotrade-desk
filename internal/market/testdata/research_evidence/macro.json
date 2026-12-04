@@ -1,0 +1,73 @@
+{
+  "asOf": "2026-09",
+  "fetchedAt": "2026-10-17T12:00:00.000Z",
+  "items": [
+    {
+      "comparisonPeriod": "2025-09",
+      "id": "cpi-yoy",
+      "label": "CPI YoY",
+      "period": "2026-09",
+      "sourceSeries": "CUUR0000SA0",
+      "status": "ready",
+      "unit": "%",
+      "value": 10.000000000000009
+    },
+    {
+      "comparisonPeriod": "2025-09",
+      "id": "core-cpi-yoy",
+      "label": "Core CPI YoY",
+      "period": "2026-09",
+      "sourceSeries": "CUUR0000SA0L1E",
+      "status": "ready",
+      "unit": "%",
+      "value": 4.0000000000000036
+    },
+    {
+      "id": "unemployment",
+      "label": "Unemployment rate",
+      "period": "2026-09",
+      "sourceSeries": "LNS14000000",
+      "status": "ready",
+      "unit": "%",
+      "value": 4.1
+    },
+    {
+      "comparisonPeriod": "2026-08",
+      "id": "payrolls",
+      "label": "Nonfarm payrolls change",
+      "period": "2026-09",
+      "previousPeriod": "2026-08",
+      "previousValue": -10,
+      "sourceSeries": "CES0000000001",
+      "status": "ready",
+      "unit": "10,000 jobs",
+      "value": 15
+    },
+    {
+      "comparisonPeriod": "2025-09",
+      "id": "wages-yoy",
+      "label": "Hourly earnings YoY",
+      "period": "2026-09",
+      "sourceSeries": "CES0500000003",
+      "status": "ready",
+      "unit": "%",
+      "value": 4.999999999999982
+    },
+    {
+      "comparisonPeriod": "2025-09",
+      "id": "ppi-yoy",
+      "label": "PPI YoY",
+      "period": "2026-09",
+      "sourceSeries": "WPUFD4",
+      "status": "ready",
+      "unit": "%",
+      "value": 19.999999999999996
+    }
+  ],
+  "source": {
+    "id": "bls"
+  },
+  "stale": false,
+  "status": "ready",
+  "warnings": null
+}

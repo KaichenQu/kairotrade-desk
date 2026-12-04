@@ -1,0 +1,51 @@
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · Ledger tape: symbol, tabular price and signed change */
+.ticker-tape {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--tape-height);
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--sans);
+}
+/* In the shell header (unlayered like this file, so it is declared here): a slim strip under the bar on the page gutter; the header's own hairline closes it. */
+.workspace-header > .ticker-tape { padding-inline-start: var(--space-gutter); }
+/* The mask fades moving text out over a wide edge instead of cutting it; data-clip-ok keeps overlap and vertical checks active. */
+.ticker-tape-viewport { --tape-fade: var(--space-8); mask-image: linear-gradient(to right, transparent, black var(--tape-fade), black calc(100% - var(--tape-fade)), transparent); flex: 1; min-width: 0; overflow: hidden; }
+.ticker-tape-track { display: flex; width: max-content; height: 100%; animation: ticker-tape-scroll linear infinite; animation-duration: calc(var(--tape-duration) * var(--tape-slow, 1)); }
+/* Keyboard focus pauses moving text; pointer hover keeps it running. */
+.ticker-tape:has(.ticker-tape-viewport:focus-visible) .ticker-tape-track { animation-play-state: paused !important; }
+.ticker-tape-cycle, .ticker-tape-segment { display: flex; align-items: center; flex: none; height: 100%; }
+/* The first item starts past the left fade, so at rest nothing sits under it. */
+.ticker-tape-cycle { gap: var(--space-8); padding: 0 var(--space-8) 0 var(--tape-fade); justify-content: space-between; }
+.ticker-tape-segment { gap: var(--space-6); }
+.ticker-tape-label { flex: none; align-self: center; color: var(--text3); font: var(--type-label) var(--sans); white-space: nowrap; }
+.ticker-tape-item { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; cursor: pointer; }
+.ticker-tape-item:hover .ticker-tape-symbol { color: var(--accent); }
+.ticker-tape-item .wl-company-logo { display: grid; place-items: center; flex: none; width: var(--space-5); height: var(--space-5); }
+.ticker-tape-item .wl-company-logo img { display: block; width: var(--space-5); height: var(--space-5); object-fit: contain; }
+.ticker-tape-symbol { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* min-width holds room for 600.12 and +1.23% before quotes arrive, so the first quote does not widen the moving track mid-scroll. */
+.ticker-tape-price, .ticker-tape-change { min-width: 6ch; font-family: var(--font-numeric); font-size: var(--text-sm); letter-spacing: var(--tracking-numeric); font-variant-numeric: tabular-nums; text-align: end; }
+.ticker-tape-price { color: var(--text); }
+.ticker-tape-change { color: var(--text2); }
+.ticker-tape-change.is-up { color: var(--up); }
+.ticker-tape-change.is-down { color: var(--dn); }
+@keyframes ticker-tape-scroll { to { transform: translateX(calc(-1 * var(--tape-distance))); } }
+/* Owner decision: the tape keeps moving under reduced motion, at half speed. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-tape-track { --tape-slow: 2; }
+}
+/* base.css and workspace.css kill every animation under reduced motion with !important inside layers; for !important the earliest layer wins, so the tape's own rule sits in the first one. */
+@layer theme {
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-tape .ticker-tape-track { animation: ticker-tape-scroll calc(var(--tape-duration) * var(--tape-slow)) linear infinite !important; }
+    .ticker-tape:has(.ticker-tape-viewport:focus-visible) .ticker-tape-track { animation-play-state: paused !important; }
+  }
+}
+
+/* Paint on the unmasked parent so both edge fades retain the full focus ring. */
+.ticker-tape:has(.ticker-tape-viewport:focus-visible) { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+.ticker-tape-viewport:focus-visible { outline: none; }
+.workspace-header > .ticker-tape { background: var(--panel2); box-shadow: inset 0 1px color-mix(in srgb, var(--text) 12%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 5%, transparent); }

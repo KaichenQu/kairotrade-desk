@@ -1,0 +1,809 @@
+/* Hallmark · macrostructure: Focused Workspace · tone: modern-minimal · anchor hue: violet · studied: yes */
+.research-workspace {
+  /* Reading measure of the thread (about 50 CJK characters at 14px) and the centred composer's width. */
+  --rw-measure: 760px;
+  --rw-composer-radius: var(--radius-xl);
+  min-width: 0;
+  width: 100%;
+  display: block;
+  position: relative;
+  overflow: visible;
+  flex: none;
+  min-height: 100%;
+  padding: 0 var(--space-gutter) var(--space-8);
+  color: var(--text);
+  background: transparent;
+  font-family: var(--sans);
+  font-optical-sizing: auto;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  text-align: left;
+}
+.research-workspace *,
+.research-workspace *::before,
+.research-workspace *::after {
+  box-sizing: border-box;
+}
+.research-workspace h1,
+.research-workspace h2,
+.research-workspace h3,
+.research-workspace p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.research-workspace button,
+.research-workspace .app-select-trigger,
+.research-workspace textarea,
+.research-workspace input {
+  font: inherit;
+}
+.research-workspace button:not(:where(.ui-button, .ui-dialog-close, .ui-segmented button, .ui-state-line button)) {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.research-workspace button:disabled,
+.research-workspace .app-select-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.research-workspace a {
+  color: inherit;
+  text-decoration: none;
+}
+.research-workspace button,
+.research-workspace a {
+  -webkit-tap-highlight-color: transparent;
+}
+.research-workspace :is(button, a, .app-select-trigger, textarea, input):focus-visible:not(:where(.ui-tabs > .ui-segmented > :is(button, a))) {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.research-workspace svg {
+  flex-shrink: 0;
+}
+/* The thread's toolbar: the running line at the left, two icon actions at the right end. */
+.rw-topline {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rw-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+.rw-count {
+  font: var(--type-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text3);
+}
+.rw-research-body {
+  max-width: calc(var(--rw-measure) + 224px + var(--space-8));
+  margin: 0 auto;
+}
+.rw-composer textarea:disabled {
+  cursor: not-allowed;
+  color: var(--text2);
+}
+.rw-composer-tools,
+.rw-composer-submit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rw-composer-tools {
+  flex: 1;
+  min-width: 0;
+}
+.rw-composer-submit {
+  flex-shrink: 0;
+}
+
+.rw-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  gap: var(--space-1);
+  color: var(--text2);
+}
+.rw-select-wrap .app-select-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  padding: 7px var(--space-6) 7px 2px;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  border-radius: var(--radius-xs);
+  max-width: 160px;
+}
+.rw-select-wrap > svg {
+  position: absolute;
+  right: 6px;
+  pointer-events: none;
+}
+.rw-symbol-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.rw-symbol-control input {
+  padding: 5px 2px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.rw-symbol-control input::placeholder {
+  color: var(--text2);
+}
+.rw-symbol-error {
+  margin: var(--space-2) 2px 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.rw-config-state {
+  margin: var(--space-2) 2px 0;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.rw-config-state button {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rw-symbol-note {
+  margin: var(--space-2) 2px 0;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.rw-symbol-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2) 2px 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+.rw-symbol-choice button {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+@media (pointer: coarse) {
+  .rw-symbol-choice button { min-height: 44px; min-width: 44px; }
+}
+.rw-key-hint {
+  font-family: var(--sans);
+  font-size: var(--text-xs);
+  color: var(--text2);
+  margin-right: var(--space-2);
+}
+.research-workspace .rw-send {
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-normal) var(--ease-out);
+}
+.research-workspace .rw-send:not(:disabled):hover {
+  background: var(--primary-hover);
+}
+.rw-send:not(:disabled):active {
+  transform: scale(0.97);
+}
+.research-workspace .rw-send:disabled {
+  background: var(--panel2);
+  color: var(--text2);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.rw-small-note {
+  color: var(--text2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-prose);
+}
+/* Recent research: one line per run, the question leading and the date quiet at the right, rows divided by one hairline. */
+.rw-history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.rw-history-row + .rw-history-row { border-top: var(--hairline-width) solid var(--hairline); }
+.research-workspace .rw-history-row > button:first-child,
+.rw-history-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--row-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--radius-control);
+  text-align: left;
+  color: var(--text);
+  font: var(--type-body) var(--font-sans);
+}
+.rw-history-row > button:first-child:hover:not(:disabled) { background: var(--surface-hover); }
+.research-workspace .rw-history-row > button[aria-current="true"] { color: var(--accent); }
+.rw-history-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rw-history-row small { flex: none; color: var(--text3); font: var(--type-caption) var(--font-sans); }
+/* Thread: the reading column centred; from 1280 the recent runs take a left column of their own. */
+.rw-thread { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rw-thread-recent { display: none; }
+@media (min-width: 1280px) {
+  .rw-thread.has-recent { grid-template-columns: 224px minmax(0, 1fr); column-gap: var(--space-8); }
+  .rw-thread-recent { display: block; position: sticky; top: calc(var(--header-h, var(--chrome-height)) + var(--space-6)); align-self: start; max-height: calc(100dvh - var(--header-h, var(--chrome-height)) - var(--space-12)); overflow: hidden auto; padding: var(--space-2) var(--space-2) 0; margin-inline: calc(-1 * var(--space-2)); }
+  .rw-thread-recent h2 { margin: 0 0 var(--space-2); color: var(--text3); font: var(--type-label) var(--font-sans); }
+  .rw-thread-recent .rw-history-row + .rw-history-row { border-top: 0; }
+  .rw-thread-recent .rw-history-row > button:first-child { min-height: 36px; }
+  .rw-thread-recent .rw-history-row small { display: none; }
+}
+.rw-conversation {
+  width: 100%;
+  max-width: var(--rw-measure);
+  margin: 0 auto;
+  min-width: 0;
+}
+/* The question is the page title. */
+.rw-question { padding: var(--space-2) 0 var(--space-3); }
+.rw-question h1 {
+  font: var(--type-title) var(--font-sans);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  word-break: break-word;
+}
+/* The answer sits on the canvas: no fill, separated from the question and the dock by space alone. */
+.rw-answer {
+  background: transparent;
+  padding: 0;
+}
+/* Status and progress: one slim line under the title. */
+.rw-answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 24px;
+  margin-bottom: var(--space-6);
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.rw-status { display: inline-flex; align-items: center; gap: var(--space-1); }
+.rw-status[data-tone="accent"] { color: var(--accent); }
+.rw-status[data-tone="warn"] { color: var(--warn); }
+.rw-status[data-tone="danger"] { color: var(--danger); }
+.rw-phases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rw-phases > li + li::before { content: "·"; margin-inline-end: var(--space-2); color: var(--text3); }
+.rw-phases > li.is-current { color: var(--text); }
+/* Notes and sources: collapsible rows under the answer, each opened row a hairline list. */
+.rw-sources,
+.rw-notes { border-top: var(--hairline-width) solid var(--hairline); }
+.rw-answer-text + :is(.rw-sources, .rw-notes) { margin-top: var(--space-6); }
+.rw-notes + .rw-sources,
+.rw-sources + .rw-notes { margin-top: 0; }
+.rw-notes > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; color: var(--text2); font: var(--type-body) var(--font-sans); }
+.rw-notes > summary > svg { color: var(--warn); }
+.rw-notes > summary > span,
+.rw-sources > summary > span { color: var(--text3); font-variant-numeric: tabular-nums; }
+.rw-notes[open] { padding-bottom: var(--space-3); }
+.rw-sources > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  column-gap: var(--space-6);
+  padding-bottom: var(--space-3);
+}
+.rw-source {
+  padding: var(--space-3) 0;
+  border-top: var(--hairline-width) solid var(--hairline);
+  min-width: 0;
+}
+.rw-source a,
+.rw-source strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.rw-source a:hover {
+  color: var(--accent);
+}
+.rw-source p {
+  margin-top: 5px;
+  font-size: var(--text-xs);
+  color: var(--text2);
+  overflow-wrap: anywhere;
+}
+.rw-source > span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text2);
+  margin-top: 5px;
+}
+.rw-answer-text {
+  color: var(--text);
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.research-workspace .rw-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  margin: 28px 0 10px;
+}
+.research-workspace .rw-markdown strong {
+  font-weight: var(--weight-semibold);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: var(--radius-xs);
+  padding: 0 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.research-workspace .rw-answer-text > .rw-markdown > p:first-child,
+.research-workspace .rw-answer-text > .rw-markdown > .analysis-chart:first-child + p {
+  border-inline-start: 2px solid var(--hairline);
+  padding-inline-start: 14px;
+  font-size: var(--text-lg);
+}
+.research-workspace .rw-answer-text .rw-markdown .analysis-chart {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.rw-stream-cursor {
+  display: inline-block;
+  width: 5px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: baseline;
+  background: var(--accent);
+  animation: rw-blink 1s var(--ease-in-out) infinite;
+}
+/* A data warning is a quiet line in the open 提示 row, not a red fill: the signal colours stay on numbers. */
+.rw-warning {
+  padding: var(--space-1) 0 var(--space-1) var(--space-6);
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.rw-answer > .ui-state-line,
+.rw-answer > .rw-small-note { margin-top: var(--space-3); }
+.rw-answer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-2));
+  color: var(--text3);
+}
+/* ComposerDock supplies the floating material, sticky offset and measured scroll clearance. */
+.rw-follow-up { min-width: 0; }
+.rw-question .ui-page-header { margin-bottom: 0; }
+.rw-follow-up > p {
+  margin-top: var(--space-3);
+  text-align: center;
+  font-size: var(--text-xs);
+}
+.rw-spinner {
+  animation: rw-spin var(--dur-spinner) linear infinite;
+}
+.rw-page-content {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-top: var(--space-6);
+}
+/* /connections research services: one group of borderless rows, same anatomy as the broker rows above it. */
+/* The page column's flex gap supplies the rest of the 32px above the heading. */
+.rw-connection-group { margin-top: calc(var(--space-block) - var(--space-4)); }
+.rw-connection-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  margin-bottom: var(--space-3);
+}
+.rw-connection-group-head h2 {
+  margin: 0;
+  color: var(--text);
+  font: var(--type-heading) var(--font-sans);
+}
+.rw-connection-group-head > .ui-button { margin-left: auto; }
+.rw-connection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-h);
+  padding: var(--space-2) 0;
+}
+.rw-connection + .rw-connection { border-top: var(--hairline-width) solid var(--hairline); }
+.rw-connection-icon {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  width: 32px;
+  color: var(--text3);
+  flex-shrink: 0;
+}
+.rw-connection-copy {
+  flex: 1;
+  min-width: 0;
+}
+.rw-connection h3 {
+  margin: 0;
+  color: var(--text);
+  font: var(--weight-medium) var(--text-base) / 20px var(--font-sans);
+}
+.rw-connection p {
+  font: var(--type-caption) var(--font-sans);
+  color: var(--text3);
+  overflow-wrap: anywhere;
+}
+.rw-model-label {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: var(--text-xs);
+  color: var(--text2);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.rw-connection-meta {
+  flex: none;
+  text-align: end;
+}
+/* Status is quiet text; success stays green under either market-colour convention. */
+.rw-connection-status {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.rw-connection-status.is-connected { color: var(--success); }
+.rw-connections-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  font: var(--type-caption) var(--font-sans);
+  color: var(--text3);
+}
+.rw-connections-footer > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@keyframes rw-surface-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes rw-surface-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rw-blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* The page edge is the shell gutter, so 研究 and 连接中心 line up with every other page. */
+@media (max-width: 1100px) {
+  .research-workspace {
+    padding-left: var(--space-gutter);
+    padding-right: var(--space-gutter);
+  }
+}
+@media (max-width: 760px) {
+  .research-workspace {
+    padding: 0 var(--space-gutter) var(--space-8);
+  }
+  .rw-topline {
+    min-height: 64px;
+  }
+  .rw-top-actions {
+    gap: 3px;
+  }
+  .rw-page-content {
+    padding-top: var(--space-8);
+  }
+}
+/* Phones: one row per service; the status drops under the name. */
+@media (max-width: 600px) {
+  .rw-connection { flex-wrap: wrap; row-gap: var(--space-1); }
+  .rw-connection-copy { flex-basis: calc(100% - 32px - var(--space-3)); }
+  .rw-connection-meta { margin-left: calc(32px + var(--space-3)); text-align: start; }
+}
+@media (max-width: 560px) {
+  .rw-topline {
+    gap: var(--space-2);
+  }
+  .rw-top-button > span:not(.rw-count) {
+    display: none;
+  }
+  .rw-key-hint {
+    display: none;
+  }
+  .rw-answer-text {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .research-workspace *,
+  .research-workspace *::before,
+  .research-workspace *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .research-workspace .rw-send:hover{
+    transform: none;
+  }
+}
+.rw-history .rw-small-note {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+.rw-history-row button:first-child {
+  min-height: 68px;
+  padding: var(--space-3) var(--space-1);
+}
+.rw-history-row button:first-child:hover {
+  color: var(--accent);
+}
+.rw-history-row button:first-child > span {
+  font-size: var(--text-sm);
+}
+.rw-history-row small {
+  font-size: var(--text-xs);
+  margin-top: 6px;
+}
+
+.research-workspace .rw-answer-sections > section > :first-child {
+  margin-top: 0;
+}
+.rw-sources > summary {
+  cursor: pointer;
+  min-height: 44px;
+  font: var(--type-body) var(--font-sans);
+  color: var(--text2);
+}
+.rw-sources > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rw-context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 10px 2px;
+  padding: 3px var(--space-1) 3px 10px;
+  border: 1px solid var(--material-border);
+  border-radius: var(--radius-pill);
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.rw-context-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.rw-context-chip button:hover:not(:disabled) { color: var(--text); }
+/* Risk decisions are workflow outcomes, not market moves: no red/green. */
+
+/* Hallmark · genre: modern-minimal · macrostructure: research workbench · design-system: design.md
+ * pre-emit critique: P5 H4 E4 S5 R5 V4 */
+.rw-view-research:has(.rw-home) { padding: 0; min-height: calc(100% - var(--header-h)); }
+.rw-view-research .rw-research-body:has(.rw-home) { max-width: none; margin: 0; }
+/* On / the home sits in the 市场 page's Ledger grid (market-home.css); on /research with no conversation it is the composer and recent runs in one column. */
+.research-workspace.rw-on-markets { min-height: 0; }
+.rw-home { min-width: 0; }
+/* /research with no conversation: one reading column, the composer at normal input size on top, the saved runs as the page's content. */
+.rw-home-solo { width: 100%; max-width: var(--rw-measure); margin: 0 auto; padding: var(--page-pad-top) var(--space-gutter) var(--space-8); }
+.rw-view-research:has(.rw-home-solo) { background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%), var(--bg); }
+.rw-home-solo { max-width: calc(var(--rw-measure) + var(--space-16)); }
+.rw-home-solo .rw-solo-recent { padding: var(--space-4) var(--space-5); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs); }
+.rw-conversation .rw-answer { padding: var(--space-5); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.rw-thread.has-recent .rw-thread-recent { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs), inset 0 1px rgb(255 255 255 / .1); padding: var(--space-4); margin-inline: 0; }
+.rw-conversation .rw-question { padding: var(--space-4) 0; }
+.rw-conversation .rw-answer-head { padding-bottom: var(--space-4); border-bottom: 1px solid var(--hairline); }
+.rw-history .rw-history-list { padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs); }
+.rw-home-solo .rw-solo-recent .rw-history-row > button:first-child { border-radius: var(--radius-control); }
+@media (prefers-contrast: more) { .research-workspace .rw-home-solo > .rw-composer:not(:focus-within) { border-color: var(--border-strong); box-shadow: none; } }
+@media (max-width: 600px) { .rw-home-solo .rw-home-composer, .rw-home-solo .rw-solo-recent, .rw-conversation .rw-answer { padding: var(--space-4); } }
+.rw-solo-recent { margin-top: var(--space-8); }
+.rw-solo-recent-head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); margin-bottom: var(--space-3); }
+.rw-solo-recent-head h2 { margin: 0; color: var(--text); font: var(--type-heading) var(--font-sans); }
+.rw-solo-recent-head .ui-button { margin-inline-start: auto; margin-inline-end: calc(-1 * var(--space-2)); color: var(--text2); }
+.rw-home-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--control-h); margin-bottom: var(--space-3); }
+.rw-home-head h2, .rw-home .ui-section-header h2 { margin: 0; font: var(--type-heading) var(--font-sans); }
+.rw-home .mh-section > .ui-section-plain { border-top: 0; }
+/* Recent runs sit in the 研究 card under the composer; their rows carry the hairlines. */
+.rw-home-composer > .ui-section-plain { margin-top: var(--space-5); border-top: 0; }
+.rw-home-composer > .ui-section-plain .rw-history-list { margin-top: 0; }
+.research-workspace .rw-composer {
+  text-align: left;
+  padding: var(--space-md);
+  border: var(--hairline-width) solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
+}
+.research-workspace .rw-composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.research-workspace .rw-composer textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: none !important;
+  background: transparent;
+  height: auto;
+  min-height: calc(2lh + 8px);
+  max-height: calc(8lh + 8px);
+  padding: var(--space-1) 0;
+  resize: none;
+  overflow-y: auto;
+  color: var(--text);
+  caret-color: var(--accent);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  transition: none;
+}
+.research-workspace .rw-composer textarea::placeholder { color: var(--text-muted); }
+/* Pickers on the left, the counter and send on the right of one row; the row wraps before anything is clipped. */
+.research-workspace .rw-composer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: var(--space-sm); gap: var(--space-sm); }
+.research-workspace .rw-composer-tools { flex-wrap: wrap; gap: var(--space-1); }
+.research-workspace .rw-composer-submit { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.research-workspace .rw-composer .app-select-trigger { white-space: nowrap; min-height: 44px; gap: var(--space-1); background: transparent; border: 0; border-radius: var(--radius-control); padding-inline: var(--space-1); color: var(--text); box-shadow: none; }
+.research-workspace .rw-composer .app-select-trigger:hover { background: var(--surface-hover); }
+.research-workspace .rw-symbol-control { white-space: nowrap; flex: none; min-height: 44px; gap: var(--space-1); margin-left: 0; padding-left: var(--space-sm); border-left: var(--hairline-width) solid var(--hairline); }
+.research-workspace .rw-symbol-control input { width: 64px; min-height: 44px; padding-block: 0; font-size: var(--text-lg); color: var(--text); caret-color: var(--accent); }
+.research-workspace .rw-follow-up .rw-composer button { min-height: 44px; min-width: 44px; white-space: nowrap; }
+.research-workspace .rw-send { width: 44px; height: 44px; min-height: 44px; min-width: 44px; background: var(--primary); color: var(--primary-fg); border-radius: var(--radius-control); }
+/* Market table rows live in market-table.css so the markets page can share them. */
+.rw-market-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md); min-height: 44px; }
+.rw-market-head h2 { font: var(--type-heading) var(--font-sans); white-space: nowrap; }
+/* Home composer: one input row with the send button inside it, the pickers on one line under it. */
+/* Three columns so the counter under the send button never narrows the text: the textarea spans the first two, the counter the last two. */
+.rw-home .rw-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: end; column-gap: var(--space-2); }
+.rw-home .rw-composer > * { grid-column: 1 / -1; }
+/* One line to start (it grows with the text); the 6px margins centre that line on the 44px send button. */
+.research-workspace .rw-home .rw-composer > textarea { grid-column: 1 / 3; grid-row: 1; min-height: calc(1lh + 8px); margin-block: 6px; field-sizing: content; }
+/* Touch: the field's 6px margins become part of it, so the one-line form keeps its height and the target is 44px. */
+@media (pointer: coarse) {
+  .research-workspace .rw-home .rw-composer > textarea { min-height: var(--hit-min); margin-block: 0; padding-block: calc((var(--hit-min) - 1lh) / 2); }
+}
+.research-workspace .rw-home .rw-composer-bottom, .research-workspace .rw-home .rw-composer-submit { display: contents; }
+.rw-home .rw-composer .rw-send { grid-column: 3; grid-row: 1; }
+.rw-home .rw-composer-tools { grid-column: 1; grid-row: 2; margin-top: var(--space-2); }
+.rw-home .rw-key-hint { grid-column: 2 / 4; grid-row: 2; align-self: center; justify-self: end; margin: var(--space-2) 0 0; }
+/* The assistant composer is raised on /research and docked under an active thread. */
+.research-workspace .rw-home-solo .rw-composer,
+.research-workspace .rw-follow-up .rw-composer { display: block; border-radius: var(--rw-composer-radius); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
+.research-workspace .rw-home-solo > .rw-composer {
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  box-shadow: var(--edge-highlight), var(--shadow);
+}
+.research-workspace .rw-home-solo > .rw-composer:focus-within {
+  border-color: var(--border-strong);
+}
+.research-workspace .rw-home-solo .rw-composer > textarea {
+  min-height: calc(3lh + var(--space-6));
+  max-height: calc(8lh + var(--space-6));
+  margin-block: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.research-workspace .rw-home-solo .rw-composer > textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.research-workspace .rw-home-solo .rw-composer-bottom {
+  display: flex;
+  column-gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+.research-workspace .rw-home-solo .rw-composer-submit { display: flex; margin-inline-start: auto; }
+.research-workspace .rw-home-solo .rw-composer-tools,
+.research-workspace .rw-home-solo .rw-key-hint { margin: 0; }
+.research-workspace .rw-home-solo .rw-key-hint { margin-right: var(--space-2); }
+/* Docked: the wrapper carries the material, so the form itself has no fill or edge of its own. */
+.research-workspace .rw-follow-up .rw-composer { background: transparent; border-color: transparent; }
+.research-workspace .rw-composer-tools .rw-select-wrap { margin-inline-start: calc(-1 * var(--space-1)); }
+@media (prefers-contrast: more) {
+  .research-workspace .rw-follow-up .rw-composer { border-color: var(--hairline-strong); }
+  .research-workspace .rw-follow-up .rw-composer:focus-within { border-color: var(--accent); }
+}
+@media (max-width: 600px) {
+  .rw-market-head { align-items: flex-start; flex-direction: column; gap: var(--space-sm); }
+  .rw-market-head .ui-segmented { align-self: stretch; }
+  .rw-market-head .ui-segmented button { flex: 1; }
+  .rw-home-solo { padding: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-workspace .rw-composer { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .research-workspace .rw-composer { border-color: var(--hairline-strong); }
+  .research-workspace .rw-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+}
+
+/* Shared motion classes win over the old unlayered composer control rules. */
+.rw-home .motion-press,
+.rw-home .motion-press:active:not(:disabled) { transition: revert-layer; }
+.rw-home .motion-press:active:not(:disabled) { transform: revert-layer; }
+
+/* Redesign frame (spec §7): one page edge and one header line for /connections. */
+.research-workspace .rw-page-content { display: flex; flex-direction: column; gap: var(--space-4); max-width: var(--page-max-reading); margin: 0; padding-top: var(--page-pad-top); }
+.research-workspace .rw-page-content > .ui-page-header { margin-bottom: 0; }
+/* From 1280 /connections fills the frame. From 600 the service rows flow into columns of at most --card-max. */
+@media (min-width: 1280px) { .research-workspace .rw-page-content { max-width: none; } }
+@media (min-width: 600px) {
+  .rw-connection-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); column-gap: var(--space-8); }
+  .rw-connection { border-bottom: var(--hairline-width) solid var(--hairline); }
+  .rw-connection + .rw-connection { border-top: 0; }
+}
+.rw-question > .ui-button { flex: none; margin-left: auto; }

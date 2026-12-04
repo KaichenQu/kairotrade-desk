@@ -1,0 +1,108 @@
+/* ── Desk instrument bar (rendered by App.tsx above the desk panes) ── */
+/* The view switch is the compact toggle (.ui-segmented): no track, the pressed item takes the field fill.
+   The trade-notes switch is a ghost toggle: accent text on the selected tint when on. */
+.instrumentbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-gutter);
+  background: var(--surface-canvas);
+  border-bottom: 0;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.instrumentbar .mode-switch {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: calc(var(--space-1) / 2);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.instrumentbar .mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit-min);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.instrumentbar .mode-btn:active {
+  transform: scale(0.97);
+}
+.instrumentbar .mode-btn:focus-visible,
+.desk-notes-toggle:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.instrumentbar .mode-btn.active {
+  color: var(--text);
+  background: var(--surface-field);
+  font-weight: var(--weight-semibold);
+}
+.desk-notes-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font: var(--type-caption) var(--font-sans);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.desk-notes-toggle.active {
+  color: var(--accent);
+  background: var(--surface-selected);
+}
+.desk-notes-toggle:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+.desk-notes-error {
+  color: var(--danger);
+  font: var(--type-caption) var(--font-sans);
+}
+@media (hover: hover) and (pointer: fine) {
+  .instrumentbar .mode-btn:not(.active):hover,
+  .desk-notes-toggle:not(.active):not(:disabled):hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+}
+@media (max-width: 600px) {
+  .instrumentbar .mode-btn {
+    min-width: var(--select-min-height);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .instrumentbar .mode-btn,
+  .desk-notes-toggle {
+    transition: none;
+  }
+  .instrumentbar .mode-btn:active {
+    transform: none;
+  }
+}

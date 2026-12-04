@@ -1,0 +1,139 @@
+/* Trade plan: stat tiles, then the ranges chart leading with the plan text beside it (from 1024), then the details as
+   hairline rows. Everything on the canvas; only the tooltip floats. */
+.tp-page { display: grid; gap: var(--space-6); min-width: 0; font-variant-numeric: tabular-nums; }
+.tp-chart > .ui-section { background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.tp-grid .ui-section, .tp-details > .ui-section { padding: var(--space-4); border-radius: var(--radius-card); }
+.tp-page > .ui-page-header { margin-bottom: 0; }
+.tp-page :is(p, ul, dl, dd) { margin: 0; }
+
+.tp-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-block); }
+@media (min-width: 1024px) { .tp-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); } }
+.tp-chart, .tp-input, .tp-details { min-width: 0; }
+
+.tp-input > .ui-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.tp-input label { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.tp-input :is(textarea, input) { width: 100%; box-sizing: border-box; border: var(--hairline-width) solid var(--border-control); border-radius: var(--radius-control); background: var(--surface-field); color: var(--text); padding: var(--space-3); font: var(--type-body) var(--font-sans); }
+.tp-input :is(textarea, input):focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.tp-input textarea { height: calc(var(--space-16) * 4 + var(--space-6)); resize: vertical; font-family: var(--font-code); font-size: var(--text-sm); }
+.tp-input input { min-height: var(--hit-min); }
+.tp-risk-label { margin-top: var(--space-2); }
+.tp-report { font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.tp-issues { padding-left: var(--space-4); font: var(--type-caption) var(--font-sans); color: var(--text2); }
+
+.tp-legend { display: flex; gap: var(--space-3); list-style: none; padding: 0; font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.tp-legend li { display: flex; align-items: center; gap: var(--space-1); }
+.tp-legend i { width: var(--space-2); height: var(--space-2); display: inline-block; }
+.tp-legend .is-risk { background: var(--dn); }
+.tp-legend .is-reward { background: var(--up); }
+.tp-legend .is-current { background: var(--text); transform: rotate(45deg); }
+.tp-notices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font: var(--type-caption) var(--font-sans); color: var(--text2); margin-bottom: var(--space-2); }
+
+/* ranges chart */
+.tp-chart-body { position: relative; }
+.tp-axis, .tp-rows svg { display: block; }
+.tp-axis text, .tp-state { fill: var(--text2); font: var(--type-micro) var(--font-sans); }
+.tp-axis text { font-family: var(--font-numeric); }
+.tp-axis line, .tp-zero { stroke: var(--text2); stroke-width: 1; }
+.tp-row { outline: none; cursor: default; scroll-margin-top: calc(var(--chrome-height) + var(--space-2)); }
+.tp-row-bg { fill: transparent; transition: fill var(--dur-fast) var(--ease-out); }
+.tp-row:hover .tp-row-bg { fill: var(--surface-hover); }
+.tp-rule { stroke: var(--hairline); stroke-width: 1; }
+.tp-zero { pointer-events: none; }
+.tp-risk { fill: var(--dn); }
+.tp-reward { fill: var(--up); }
+.tp-cap-risk, #tp-hatch line { stroke: var(--dn); stroke-width: 1; }
+.tp-cap-reward { stroke: var(--up); }
+.tp-marker { fill: var(--text); stroke: var(--surface-canvas); stroke-width: 1.5; }
+.tp-marker.is-stale { fill: var(--surface-canvas); stroke: var(--text2); }
+.tp-symbol { fill: var(--text); font: var(--type-caption) var(--font-sans); font-weight: var(--weight-semibold); }
+.tp-r { fill: var(--text); font: var(--type-body) var(--font-numeric); font-weight: var(--weight-semibold); }
+.tp-focus { fill: none; stroke: none; stroke-width: 2; }
+.tp-row:focus-visible .tp-focus { stroke: var(--accent); }
+/* The tooltip is a floating layer: glass from .material-float, with its own solid fallbacks. */
+.tp-tooltip { position: absolute; left: var(--space-2); z-index: var(--z-tooltip); width: min(calc(var(--space-16) * 4 + var(--space-6)), calc(100% - var(--space-4))); padding: var(--space-3); border-radius: var(--radius-popover); font: var(--type-body) var(--font-sans); pointer-events: none; }
+.tp-tooltip dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-3); margin-top: var(--space-1); }
+.tp-tooltip dt { color: var(--text2); }
+.tp-tooltip dd { text-align: right; }
+.tp-tooltip-title { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-weight: var(--weight-semibold); }
+
+/* details: a hairline table while it fits */
+.tp-details > .ui-section { container: tp-details / inline-size; }
+.tp-table-scroll { overflow-x: auto; overscroll-behavior: contain; }
+.tp-table-scroll table { table-layout: fixed; border-collapse: collapse; width: max(100%, calc(var(--space-16) * 11 + var(--space-10) - 2 * var(--hairline-width))); }
+.tp-table-scroll table.has-money { width: max(100%, calc(var(--space-16) * 14 + var(--space-12) + var(--space-2) - 2 * var(--hairline-width))); }
+.tp-col-symbol, .tp-col-notional { width: calc(var(--space-12) * 2 + var(--space-6)); }
+.tp-col-current, .tp-col-entry, .tp-col-stop, .tp-col-target { width: calc(var(--space-12) * 2); }
+.tp-col-current { width: calc(var(--space-12) * 2 - 2 * var(--hairline-width)); }
+.tp-col-r { width: var(--space-16); }
+.tp-col-riskPct, .tp-col-rewardPct, .tp-col-shares { width: calc(var(--space-16) + var(--space-6)); }
+.tp-table-scroll th { padding: 0; border-bottom: var(--hairline-width) solid var(--hairline); text-align: left; color: var(--text3); font-weight: var(--weight-regular); }
+.tp-table-scroll th .ui-button { width: 100%; justify-content: flex-start; color: var(--text3); }
+.tp-table-scroll th[aria-sort] .ui-button { color: var(--text); }
+.tp-table-scroll th.is-num .ui-button { justify-content: flex-end; }
+.tp-table-scroll td { padding: var(--space-3); border-bottom: var(--hairline-width) solid var(--hairline); vertical-align: top; overflow-wrap: anywhere; }
+.tp-table-scroll tbody tr:last-child td { border-bottom: 0; }
+.tp-table-scroll .is-num { text-align: right; }
+.tp-table-scroll td.is-num { font-family: var(--font-numeric); letter-spacing: var(--tracking-numeric); }
+.tp-table-scroll td.is-down { color: var(--dn); }
+.tp-table-scroll td.is-up { color: var(--up); }
+.tp-table-scroll td.is-strong { font-weight: var(--weight-semibold); font-size: var(--text-lg); }
+.tp-sub { display: block; font: var(--type-caption) var(--font-sans); color: var(--text2); }
+.tp-table-scroll td:first-child .tp-sub { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.tp-table-scroll tbody tr { transition: background-color var(--dur-fast) var(--ease-out); }
+.tp-table-scroll tbody tr:hover { background: var(--surface-hover); }
+@media (max-width: 959px) {
+  .tp-table-scroll :is(th, td):first-child { position: sticky; left: 0; z-index: var(--z-raised); background: var(--surface-canvas); }
+}
+
+/* Narrower than the 14 columns: each plan is a labelled row of lines (symbol, R, current; entry, stop, target, risk %,
+   reward %; shares and notional when a risk amount is set), and the sort buttons wrap above. Nothing scrolls sideways. */
+@container tp-details (max-width: 60rem) {
+  .tp-table-scroll table, .tp-table-scroll table.has-money, .tp-table-scroll :is(thead, tbody) { display: block; width: 100%; }
+  .tp-table-scroll colgroup { display: none; }
+  .tp-table-scroll thead tr { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding-bottom: var(--space-2); border-bottom: var(--hairline-width) solid var(--hairline); }
+  .tp-table-scroll th { display: block; border: 0; }
+  .tp-table-scroll th .ui-button { width: auto; }
+  .tp-table-scroll tbody tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: "symbol symbol symbol r current" "entry stop target riskPct rewardPct" "shares notional notional . ."; gap: var(--space-2) var(--space-2); padding: var(--space-3) var(--space-1); border-bottom: var(--hairline-width) solid var(--hairline); }
+  .tp-table-scroll tbody tr:last-child { border-bottom: 0; }
+  .tp-table-scroll :is(th, td):first-child { position: static; background: none; }
+  .tp-table-scroll td { padding: 0; border: 0; }
+  .tp-table-scroll td[data-col]:not([data-col="symbol"])::before { content: attr(data-label); display: block; font: var(--type-caption) var(--font-sans); letter-spacing: normal; color: var(--text3); }
+  .tp-table-scroll td[data-col="symbol"] { grid-area: symbol; }
+  .tp-table-scroll td[data-col="r"] { grid-area: r; }
+  .tp-table-scroll td[data-col="current"] { grid-area: current; }
+  .tp-table-scroll td[data-col="entry"] { grid-area: entry; }
+  .tp-table-scroll td[data-col="stop"] { grid-area: stop; }
+  .tp-table-scroll td[data-col="target"] { grid-area: target; }
+  .tp-table-scroll td[data-col="riskPct"] { grid-area: riskPct; }
+  .tp-table-scroll td[data-col="rewardPct"] { grid-area: rewardPct; }
+  .tp-table-scroll td[data-col="shares"] { grid-area: shares; }
+  .tp-table-scroll td[data-col="notional"] { grid-area: notional; }
+}
+
+@media (max-width: 600px) {
+  .tp-input textarea { height: calc(var(--space-16) * 3); font-size: var(--text-lg); }
+  .tp-input input { font-size: var(--text-lg); }
+  /* A long plan scrolls inside the chart instead of pushing the text box a screen down. */
+  .tp-chart > .ui-section:has(.tp-rows) { display: flex; flex-direction: column; height: calc(var(--space-16) * 4 + var(--space-6)); }
+  .tp-chart .ui-section-header { flex: none; }
+  .tp-chart-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .tp-axis { flex: none; }
+  .tp-rows { min-height: 0; overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-row-bg, .tp-table-scroll tbody tr { transition: none; }
+}
+.tp-summary { padding: var(--space-5); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.tp-input > .ui-section, .tp-details > .ui-section { border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--shadow-xs), var(--edge-highlight); }
+@media (min-width: 1024px) { .tp-grid { grid-template-columns: minmax(0, 2fr) minmax(var(--side-min), 1fr); gap: var(--space-5); } .tp-chart { position: relative; z-index: 1; } .tp-input { margin-top: var(--space-8); } }
+/* Once the details table would pass --column-max (`frame` is the route frame in workspace.css), the plan text becomes a
+   side column beside the tiles, the ranges and the details, and takes the width they leave. 1377 derives from
+   --section-column-max. */
+@container frame (min-width: 1377px) {
+  .tp-page { grid-template-columns: minmax(0, var(--section-column-max)) minmax(var(--side-min), 1fr); column-gap: var(--space-5); align-items: start; }
+  .tp-page > .ui-page-header { grid-column: 1 / -1; }
+  .tp-grid { display: contents; }
+  .tp-summary, .tp-chart, .tp-details { grid-column: 1; }
+  .tp-input { grid-column: 2; grid-row: 2 / span 3; margin-top: 0; }
+}

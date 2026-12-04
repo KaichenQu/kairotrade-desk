@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "name": "C41 Core Strategy v2",
+  "timeframe": "30m",
+  "source": {
+    "url": "https://github.com/damianpitt/capital41-indicators/blob/ce64522f7f747abb00b37503c00e2955a6d687d2/Capital41_Core%20Strategy/Capital41_Core_Strategy_v2.pine",
+    "commit": "ce64522f7f747abb00b37503c00e2955a6d687d2",
+    "path": "Capital41_Core Strategy/Capital41_Core_Strategy_v2.pine",
+    "author": "Capital41",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Capital41"
+  },
+  "params": {
+    "rsiLen": 14,
+    "rsiOB": 65,
+    "rsiOS": 35,
+    "wrLen": 14,
+    "wrOB": -20.0,
+    "wrOS": -80.0,
+    "requireTurn": true,
+    "useAtrRisk": true,
+    "atrLen": 14,
+    "atrStopMult": 2.0,
+    "rrTarget": 1.5,
+    "maLen": 50
+  },
+  "series": [
+    {
+      "name": "ma",
+      "type": "number",
+      "expr": [
+        "ema",
+        "close",
+        "maLen"
+      ]
+    },
+    {
+      "name": "trendLong",
+      "type": "boolean",
+      "expr": [
+        ">",
+        "close",
+        "ma"
+      ]
+    },
+    {
+      "name": "trendShort",
+      "type": "boolean",
+      "expr": [
+        "<",
+        "close",
+        "ma"
+      ]
+    },
+    {
+      "name": "rsiValue",
+      "type": "number",
+      "expr": [
+        "rsi",
+        "close",
+        "rsiLen"
+      ]
+    },
+    {
+      "name": "rsiLongTurn",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          "<",
+          [
+            "prev",
+            "rsiValue",
+            1
+          ],
+          "rsiOS"
+        ],
+        [
+          ">",
+          "rsiValue",
+          [
+            "prev",
+            "rsiValue",
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "rsiShortTurn",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          ">",
+          [
+            "prev",
+            "rsiValue",
+            1
+          ],
+          "rsiOB"
+        ],
+        [
+          "<",
+          "rsiValue",
+          [
+            "prev",
+            "rsiValue",
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "rsiLong",
+      "type": "boolean",
+      "expr": [
+        "if",
+        "requireTurn",
+        "rsiLongTurn",
+        [
+          "<",
+          "rsiValue",
+          "rsiOS"
+        ]
+      ]
+    },
+    {
+      "name": "rsiShort",
+      "type": "boolean",
+      "expr": [
+        "if",
+        "requireTurn",
+        "rsiShortTurn",
+        [
+          ">",
+          "rsiValue",
+          "rsiOB"
+        ]
+      ]
+    },
+    {
+      "name": "hh",
+      "type": "number",
+      "expr": [
+        "highest",
+        "high",
+        "wrLen"
+      ]
+    },
+    {
+      "name": "ll",
+      "type": "number",
+      "expr": [
+        "lowest",
+        "low",
+        "wrLen"
+      ]
+    },
+    {
+      "name": "rng",
+      "type": "number",
+      "expr": [
+        "-",
+        "hh",
+        "ll"
+      ]
+    },
+    {
+      "name": "wr",
+      "type": "number",
+      "expr": [
+        "if",
+        [
+          "==",
+          "rng",
+          0
+        ],
+        -50.0,
+        [
+          "*",
+          [
+            "/",
+            [
+              "-",
+              "hh",
+              "close"
+            ],
+            "rng"
+          ],
+          -100
+        ]
+      ]
+    },
+    {
+      "name": "wrLongTurn",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          "<",
+          [
+            "prev",
+            "wr",
+            1
+          ],
+          "wrOS"
+        ],
+        [
+          ">",
+          "wr",
+          [
+            "prev",
+            "wr",
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "wrShortTurn",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          ">",
+          [
+            "prev",
+            "wr",
+            1
+          ],
+          "wrOB"
+        ],
+        [
+          "<",
+          "wr",
+          [
+            "prev",
+            "wr",
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "wrLong",
+      "type": "boolean",
+      "expr": [
+        "if",
+        "requireTurn",
+        "wrLongTurn",
+        [
+          "<",
+          "wr",
+          "wrOS"
+        ]
+      ]
+    },
+    {
+      "name": "wrShort",
+      "type": "boolean",
+      "expr": [
+        "if",
+        "requireTurn",
+        "wrShortTurn",
+        [
+          ">",
+          "wr",
+          "wrOB"
+        ]
+      ]
+    },
+    {
+      "name": "atrValue",
+      "type": "number",
+      "expr": [
+        "atr",
+        "atrLen"
+      ]
+    },
+    {
+      "name": "longSetup",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          "and",
+          "trendLong",
+          "rsiLong"
+        ],
+        "wrLong"
+      ]
+    },
+    {
+      "name": "shortSetup",
+      "type": "boolean",
+      "expr": [
+        "and",
+        [
+          "and",
+          "trendShort",
+          "rsiShort"
+        ],
+        "wrShort"
+      ]
+    }
+  ],
+  "long": {
+    "entry": [
+      "and",
+      "longSetup",
+      [
+        "not",
+        [
+          "prev",
+          "longSetup",
+          1
+        ]
+      ]
+    ],
+    "exit": [
+      "or",
+      "trendShort",
+      "shortSetup"
+    ]
+  },
+  "short": {
+    "entry": [
+      "and",
+      "shortSetup",
+      [
+        "not",
+        [
+          "prev",
+          "shortSetup",
+          1
+        ]
+      ]
+    ],
+    "exit": [
+      "or",
+      "trendLong",
+      "longSetup"
+    ]
+  },
+  "risk": {
+    "atr": "atrValue",
+    "stop_multiplier": "atrStopMult",
+    "reward_risk": "rrTarget",
+    "enabled": "useAtrRisk",
+    "relock_on_signal": true
+  }
+}

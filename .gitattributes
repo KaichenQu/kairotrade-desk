@@ -1,0 +1,5 @@
+# Disable LFS filters — git-lfs is not used in this repo
+*.pdf -filter -diff -merge
+*.node -filter -diff -merge
+*.zip -filter -diff -merge
+*.tar.gz -filter -diff -merge

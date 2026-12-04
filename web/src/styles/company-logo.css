@@ -1,0 +1,3 @@
+/* The plate is the logo box itself, so every placement keeps its own size; the monogram fallback stays bare. */
+.wl-company-logo:not(.wl-company-monogram) { border-radius: var(--logo-plate-radius); background: var(--logo-plate); }
+:root[data-theme="dark"] .wl-company-logo:not(.wl-company-monogram) img { padding: 2px; }

@@ -1,0 +1,79 @@
+{
+  "definition": {
+    "version": 1,
+    "timeframe": "30m",
+    "params": {
+      "fastLen": 2,
+      "slowLen": 3
+    },
+    "series": [
+      {
+        "name": "fast",
+        "type": "number",
+        "expr": [
+          "ema",
+          "close",
+          "fastLen"
+        ]
+      },
+      {
+        "name": "slow",
+        "type": "number",
+        "expr": [
+          "ema",
+          "close",
+          "slowLen"
+        ]
+      }
+    ],
+    "long": {
+      "entry": [
+        "and",
+        [
+          ">",
+          "fast",
+          "slow"
+        ],
+        [
+          "<=",
+          [
+            "prev",
+            "fast",
+            1
+          ],
+          [
+            "prev",
+            "slow",
+            1
+          ]
+        ]
+      ],
+      "exit": false
+    },
+    "short": {
+      "entry": [
+        "and",
+        [
+          "<",
+          "fast",
+          "slow"
+        ],
+        [
+          ">=",
+          [
+            "prev",
+            "fast",
+            1
+          ],
+          [
+            "prev",
+            "slow",
+            1
+          ]
+        ]
+      ],
+      "exit": false
+    }
+  },
+  "unsupported": []
+}

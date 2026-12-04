@@ -1,0 +1,130 @@
+{
+  "Movers": [
+    {
+      "Symbol": "UP00",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 11000
+    },
+    {
+      "Symbol": "UP01",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10900
+    },
+    {
+      "Symbol": "UP02",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10800
+    },
+    {
+      "Symbol": "UP03",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10700
+    },
+    {
+      "Symbol": "UP04",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10600
+    },
+    {
+      "Symbol": "UP05",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10500
+    },
+    {
+      "Symbol": "UP06",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10400
+    },
+    {
+      "Symbol": "UP07",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10300
+    },
+    {
+      "Symbol": "UP08",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10200
+    },
+    {
+      "Symbol": "UP09",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10100
+    },
+    {
+      "Symbol": "UP10",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 10000
+    },
+    {
+      "Symbol": "DOWN",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 9,
+      "Volume": 10000,
+      "DollarVolume": 90000
+    },
+    {
+      "Symbol": "ILLIQUID",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 1000000.0,
+      "Price": 20,
+      "Volume": 1000000,
+      "DollarVolume": 20000000
+    },
+    {
+      "Symbol": "UP00",
+      "PreviousClose": 10,
+      "PreviousDollarVolume": 30000000.0,
+      "Price": 11,
+      "Volume": 1000,
+      "DollarVolume": 11000
+    }
+  ],
+  "Expected": [
+    "DOWN",
+    "UP00",
+    "UP01",
+    "UP02",
+    "UP03",
+    "UP04",
+    "UP05",
+    "UP06",
+    "UP07",
+    "UP08",
+    "UP09",
+    "UP10"
+  ]
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "slug": "fixture-policy-band",
+    "markets": [
+      {
+        "question": "Will the policy target move down?",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.29\", \"0.71\"]",
+        "active": true
+      },
+      {
+        "question": "Will the policy target stay in its current band?",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.81\", \"0.19\"]",
+        "groupItemTitle": "Current band",
+        "endDate": "2027-02-01T00:00:00Z",
+        "active": true
+      },
+      {
+        "question": "Will the policy target move up?",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.17\", \"0.83\"]",
+        "active": true
+      },
+      {
+        "question": "Closed measurement window",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.99\", \"0.01\"]",
+        "closed": true,
+        "active": true
+      },
+      {
+        "question": "Inactive market",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.99\", \"0.01\"]",
+        "active": false
+      }
+    ]
+  },
+  {
+    "slug": "fixture-unscheduled-decision",
+    "markets": [
+      {
+        "question": "Will a decision occur ahead of the published calendar?",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.32\", \"0.68\"]"
+      },
+      {
+        "question": "Inverted outcome order",
+        "outcomes": "[\"No\",\"Yes\"]",
+        "outcomePrices": "[\"0.99\", \"0.01\"]"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "definition": {
+    "version": 1,
+    "timeframe": "30m",
+    "params": {},
+    "series": [],
+    "long": {
+      "entry": [
+        "execute",
+        "close"
+      ],
+      "exit": false
+    }
+  },
+  "unsupported": []
+}

@@ -1,0 +1,55 @@
+/* Market table rows shared by the research home and the sector leader list. */
+.rw-market-table { min-width: 0; }
+.rw-table-scroll { min-width: 0; }
+.rw-market-table table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rw-market-table th { height: 36px; padding: 0 var(--space-sm); border-bottom: var(--hairline-width) solid var(--hairline); color: var(--text3); font: var(--type-caption) var(--font-sans); text-align: right; white-space: nowrap; }
+.rw-market-table th:first-child { width: 36%; text-align: left; padding-inline-start: 0; }
+.rw-market-table th:nth-child(2) { width: 12%; text-align: center; }
+.rw-market-table th:nth-child(3) { width: 18%; }
+.rw-market-table th:nth-child(n+4) { width: 17%; }
+.rw-market-table th:last-child, .rw-market-table td:last-child { padding-inline-end: 0; }
+.rw-market-table td { height: 60px; padding: 0 var(--space-sm); border-bottom: var(--hairline-width) solid var(--hairline); white-space: nowrap; }
+.rw-market-table td:first-child { padding-inline-start: 0; }
+.rw-market-table tbody tr:last-child td { border-bottom: 0; }
+.rw-market-table tbody tr { transition: background-color var(--dur-fast) var(--ease-out); }
+.rw-market-table tbody tr:hover { background: var(--surface-hover); }
+.rw-market-table tbody tr:active { background: var(--surface-pressed); }
+.rw-market-symbol { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; min-height: 44px; }
+.rw-market-symbol > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rw-market-symbol strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-row-symbol) var(--font-sans); }
+.rw-market-symbol small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--text3); font: var(--type-label) var(--font-sans); }
+.rw-market-art, .rw-market-art .wl-company-logo { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.rw-market-art .wl-company-logo img { max-width: 32px; max-height: 32px; object-fit: contain; }
+.rw-market-badge { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--surface-field); color: var(--text2); font: var(--weight-semibold) var(--text-2xs) / var(--leading-tight) var(--sans); }
+.rw-market-badge[data-issuer="spdr"], .rw-market-badge[data-issuer="invesco"] { background: var(--accent-bg); color: var(--accent); }
+.rw-market-badge[data-issuer="ishares"], .rw-market-badge[data-issuer="futures"] { background: color-mix(in srgb, var(--accent-bg) 45%, var(--surface-field)); }
+.rw-market-spark { text-align: center; color: var(--text2); }
+.rw-market-spark svg { vertical-align: middle; }
+/* The last price is the row's headline figure; the change columns are one step quieter and carry the colour. */
+.rw-market-num { text-align: right; font: var(--type-body) var(--font-numeric); }
+.rw-market-num.rw-market-last { color: var(--text); font: var(--type-row-num) var(--font-numeric); }
+.rw-market-num .ui-skeleton { margin-inline-start: auto; }
+.rw-market-spark .ui-skeleton { margin-inline: auto; }
+.rw-market-symbol:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); border-radius: var(--radius-xs); }
+.rw-market-num.is-up { color: var(--up); }
+.rw-market-num.is-down { color: var(--dn); }
+.rw-market-num:is(.is-flat, .is-missing) { color: var(--text2); }
+.rw-market-state { display: block; margin-top: var(--space-sm); color: var(--text2); font-size: var(--text-xs); }
+.rw-market-value { display: inline-block; }
+.rw-market-rows, .rw-market-value:not(.ui-skeleton-reveal) { animation: rw-home-data-in var(--dur-fade) var(--ease-out); }
+@keyframes rw-home-data-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 600px) {
+  .rw-market-table th:first-child { width: 41%; }
+  .rw-market-table th:nth-child(2) { width: 15%; }
+  .rw-market-table th:nth-child(3) { width: 23%; }
+  .rw-market-table th:nth-child(5) { width: 21%; }
+  .rw-market-table .rw-desktop-cell, .rw-market-table th:nth-child(4) { display: none; }
+  .rw-market-table th, .rw-market-table td { padding-inline: var(--space-1); }
+  .rw-market-symbol small { font-size: var(--text-2xs); }
+  .rw-market-num { font-size: var(--text-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-market-table tbody tr { transition: none; }
+  .rw-market-rows, .rw-market-value { animation: none; }
+}
+.rw-market-last .rw-market-value { font-variant-numeric: tabular-nums; }

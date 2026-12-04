@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" role="img" aria-label="Price action schematic">
+<rect width="480" height="220" rx="12" fill="#f4f7fb"/>
+<path d="M40 30V188H442" fill="none" stroke="#c9cdd3"/>
+<path d="M75 89V156" stroke="#2d755d" stroke-width="2"/>
+<rect x="65" y="100" width="20" height="45" rx="2" fill="#2d755d"/>
+<path d="M137 63V113" stroke="#2d755d" stroke-width="2"/>
+<rect x="127" y="70" width="20" height="32" rx="2" fill="#2d755d"/>
+<path d="M199 37V82" stroke="#2d755d" stroke-width="2"/>
+<rect x="189" y="47" width="20" height="24" rx="2" fill="#2d755d"/>
+<path d="M261 51V144" stroke="#a4514d" stroke-width="2"/>
+<rect x="251" y="95" width="20" height="3" rx="2" fill="#a4514d"/>
+<path d="M323 62V143" stroke="#2d755d" stroke-width="2"/>
+<rect x="313" y="99" width="20" height="5" rx="2" fill="#2d755d"/>
+<path d="M385 63V153" stroke="#a4514d" stroke-width="2"/>
+<rect x="375" y="101" width="20" height="3" rx="2" fill="#a4514d"/>
+</svg>

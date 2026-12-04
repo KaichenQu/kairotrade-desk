@@ -1,0 +1,22 @@
+.git
+.tools
+.bin
+.cache
+web/node_modules
+web/dist
+node_modules
+.venv
+**/__pycache__
+*.pyc
+.env
+.env*
+data/local-model/
+*.bak
+index.html.bak
+.DS_Store
+/.continue
+/.junie
+
+# Development-only compatibility fixtures and visual source artwork.
+tests
+assets

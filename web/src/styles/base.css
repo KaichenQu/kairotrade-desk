@@ -1,0 +1,66 @@
+/* ── Reset & document ── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every rule's font shorthand resets font-variant-numeric; important keeps the system face's figures tabular on every element. */
+*, ::before, ::after { font-variant-numeric: tabular-nums !important; }
+
+#root { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+::selection { background: var(--accent-bg); color: var(--accent-l); }
+
+/* ── Main / pane switcher ── */
+main { flex: 1; overflow: hidden; min-height: 0; display: flex; }
+.pane { flex: 1; min-height: 0; min-width: 0; display: none; }
+.pane.active { display: flex; }
+
+/* Visible focus ring everywhere (accent) */
+:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* Shared card surface — panels sit on the canvas as soft white cards */
+.card {
+  background: var(--panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+#chart { position: absolute; inset: 0; }
+
+/* ── Footer status bar (mono readouts) ── */
+.statusbar {
+  flex-shrink: 0; display: flex; align-items: center; gap: var(--space-5); height: var(--legacy-statusbar-height); padding: 0 var(--space-4);
+  background: var(--panel); border-top: 1px solid var(--border);
+  font-family: var(--mono); font-size: var(--legacy-text-label); color: var(--text2);
+}
+.statusbar .sb-item { display: flex; align-items: center; gap: var(--legacy-inline-gap); }
+.statusbar b { color: var(--text); font-weight: var(--weight-semibold); }
+.statusbar .sb-right { margin-left: auto; }
+.statusbar .sb-dot { width: var(--legacy-status-dot); height: var(--legacy-status-dot); border-radius: 50%; background: var(--text3); }
+.statusbar .sb-dot.on { background: var(--up); box-shadow: 0 0 0 var(--legacy-focus-spread) color-mix(in srgb, var(--up) 18%, transparent); }
+.statusbar .sb-dot.off { background: var(--text3); }
+.statusbar b.up { color: var(--up); }
+.statusbar b.down { color: var(--dn); }
+
+@media (max-width: 600px) {
+  .statusbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: var(--dur-instant) !important; transition-duration: var(--dur-instant) !important; }
+}

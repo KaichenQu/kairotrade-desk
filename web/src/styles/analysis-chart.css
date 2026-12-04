@@ -1,0 +1,170 @@
+.analysis-chart {
+  margin: 0 0 var(--space-5);
+  min-width: 0;
+  overflow: hidden;
+  border: var(--hairline-width) solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+.analysis-chart { border-radius: var(--radius-card); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.analysis-chart .ac-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 14px var(--space-4) 0;
+}
+.analysis-chart .ac-heading strong {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.analysis-chart :is(.ac-ohlc, .ac-source) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.analysis-chart .ac-ohlc-label {
+  color: var(--text3);
+}
+.analysis-chart .ac-heading > span,
+.analysis-chart .ac-meta,
+.analysis-chart .ac-readout {
+  color: var(--text2);
+}
+.analysis-chart .ac-readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: 6px var(--space-4) 0;
+  font: var(--weight-regular) var(--text-2xs) / var(--leading-prose) var(--font-mono);
+}
+.analysis-chart > svg {
+  display: block;
+  width: 100%;
+  height: 256px;
+  touch-action: pan-y;
+  outline-offset: -3px;
+}
+.analysis-chart .ac-grid line {
+  stroke: var(--border);
+  stroke-width: 0.6;
+}
+.analysis-chart .ac-grid text,
+.analysis-chart .ac-time {
+  fill: var(--text2);
+  font: var(--weight-regular) var(--text-2xs) var(--font-mono);
+}
+.analysis-chart .ac-candle {
+  stroke-width: 1;
+}
+.analysis-chart .ac-up {
+  stroke: var(--up);
+  fill: var(--panel);
+}
+.analysis-chart .ac-down {
+  stroke: var(--dn);
+  fill: var(--dn);
+}
+.analysis-chart .ac-flat {
+  stroke: var(--text2);
+  fill: var(--text2);
+}
+.analysis-chart .ac-reference {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+.analysis-chart .ac-crosshair {
+  stroke: var(--text2);
+  stroke-dasharray: 2 3;
+  stroke-width: 0.8;
+}
+.analysis-chart .ac-text-level line {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.analysis-chart .ac-text-level rect {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+.ac-price-map .ac-heading { padding-bottom: 10px; }
+.ac-price-map .ac-price-spine { stroke: var(--border); stroke-width: 1; }
+.ac-price-map .ac-text-level { --zone-color: var(--series-gray); }
+.ac-price-map .ac-zone-resistance { --zone-color: var(--series-brown); }
+.ac-price-map .ac-zone-support { --zone-color: var(--series-teal); }
+.ac-price-map .ac-text-level line { stroke: var(--zone-color); stroke-width: 1.1; }
+.ac-price-map .ac-text-level rect { fill: var(--zone-color); opacity: .14; }
+.ac-price-map .ac-text-level circle { fill: var(--zone-color); }
+.ac-price-map .ac-level-leader { stroke: var(--zone-color); stroke-width: .8; fill: none; opacity: .45; }
+.ac-price-map .ac-zone-price { fill: var(--text); font: var(--weight-semibold) var(--text-sm) var(--sans); font-variant-numeric: tabular-nums; }
+.ac-price-map .ac-zone-name { fill: var(--text2); font: var(--weight-regular) var(--text-2xs) var(--sans); }
+.analysis-chart .ac-meta,
+.analysis-chart .ac-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-2xs);
+}
+.analysis-chart .ac-meta {
+  border-top: var(--hairline-width) solid var(--hairline);
+  justify-content: space-between;
+}
+.analysis-chart .ac-levels {
+  padding-top: 0;
+  overflow-wrap: anywhere;
+}
+.analysis-chart .ac-levels b {
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.analysis-chart .ac-data > summary {
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  font-size: var(--text-2xs);
+  color: var(--text2);
+}
+.analysis-chart .ac-table-wrap {
+  overflow: auto;
+  max-height: 240px;
+}
+.analysis-chart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-2xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.analysis-chart th,
+.analysis-chart td {
+  padding: 6px 10px;
+  border-top: var(--hairline-width) solid var(--hairline);
+  white-space: nowrap;
+  font-weight: var(--weight-regular);
+}
+.analysis-chart th:first-child {
+  text-align: left;
+}
+@media (max-width: 440px) {
+  .analysis-chart .ac-heading {
+    padding: var(--space-3) var(--space-3) 0;
+  }
+  .analysis-chart .ac-readout {
+    padding: 6px var(--space-3) 0;
+    font-size: var(--text-2xs);
+  }
+  .analysis-chart .ac-meta,
+  .analysis-chart .ac-levels {
+    padding-inline: var(--space-3);
+  }
+  .analysis-chart .ac-readout > span:last-child {
+    width: 100%;
+  }
+}

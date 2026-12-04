@@ -1,0 +1,116 @@
+/* ── Plans dialog (Dialog supplies frame, header, scroll and the ≤600px bottom sheet) ── */
+.plans-dialog .ui-dialog-body { display: flex; flex-direction: column; gap: var(--space-5); }
+.plan .ui-card-backplate { box-shadow: var(--shadow-xs), var(--edge-highlight); }
+.plan:has(.ui-badge[data-tone="accent"]) .ui-card-backplate { box-shadow: var(--shadow-sm), var(--edge-highlight); }
+
+/* Subgrid rows keep names, prices, details and buttons aligned across the plan cards. */
+.plans {
+  --plans-bleed: var(--dialog-pad, var(--space-6));
+  display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; column-gap: var(--space-3);
+}
+.plan { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--space-3); min-width: 0; padding: var(--space-4); border-radius: var(--radius-control); }
+.plan:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.plan-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--space-6); }
+.plan h3 { margin: 0; color: var(--text2); font: var(--weight-medium) var(--text-sm)/20px var(--font-sans); }
+.plan-price { display: flex; align-items: baseline; gap: var(--space-1); }
+.plan-amount { color: var(--text); font: var(--weight-semibold) var(--text-display)/44px var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); }
+.plan-unit { color: var(--text3); font: var(--type-body) var(--font-sans); }
+.plan-rows { display: grid; align-content: start; margin: 0; font: var(--type-body) var(--font-sans); }
+.plan-rows > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-h-default); border-top: var(--hairline-width) solid var(--hairline); }
+.plan-rows dt { color: var(--text3); }
+.plan-rows dd { margin: 0; color: var(--text); font-weight: var(--weight-medium); text-align: right; }
+.plan-rows .plan-hi { color: var(--accent); }
+.plan > .ui-button { width: 100%; }
+.plans-price-summary { display: none; }
+
+/* Below 768px the plans become a scroll-snapping row: each takes 82% so the next one peeks; only the row scrolls. */
+@media (max-width: 767px) {
+  .plans-price-summary { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+  .plans-price-summary > div { min-width: 0; padding: var(--space-2); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-xs), var(--edge-highlight); }
+  .plans-price-summary dt { color: var(--text2); font: var(--type-caption) var(--font-sans); }
+  .plans-price-summary dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); margin: 0; }
+  .plans-price-summary strong { color: var(--text); font: var(--type-tile-num) var(--font-sans); overflow-wrap: anywhere; }
+  .plans-price-summary .plan-unit { font: var(--type-caption) var(--font-sans); }
+  .plans {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%;
+    margin-inline: calc(var(--plans-bleed) * -1); padding-inline: var(--plans-bleed); scroll-padding-inline: var(--plans-bleed);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  }
+  .plan { scroll-snap-align: start; }
+  /* The row clips overflow on both axes, so the focus ring sits inside the plan. */
+  .plan:focus-visible { outline-offset: calc(var(--focus-offset) * -1); }
+  .plan-action-none { display: none; }
+}
+
+/* Redeem code: one row in the dialog and in Settings → Model; messages sit under the field. */
+.redeem { display: grid; grid-template-columns: auto minmax(0, 20rem) auto 1fr; align-items: center; column-gap: var(--space-3); }
+.redeem label { color: var(--text2); font: var(--type-body) var(--font-sans); }
+.redeem .ui-input { width: 100%; min-width: 0; min-height: max(var(--control-h-default), var(--hit-min)); }
+.redeem-msg { display: flex; grid-column: 2 / -1; align-items: center; gap: var(--space-2); margin: 0; font: var(--type-body) var(--font-sans); }
+.redeem-msg:not(:empty) { margin-top: var(--space-2); }
+.redeem[data-done] .redeem-msg { grid-column: 1 / -1; margin-top: 0; }
+.redeem-msg svg { flex: none; }
+.redeem-ok { color: var(--accent); font-weight: var(--weight-medium); }
+.redeem-ok:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.redeem-error { color: var(--danger); }
+
+/* Dialog rows after the plans: each opens with one hairline. */
+.plans-dialog .redeem, .plans-wallet, .plans-byok { padding-top: var(--space-5); border-top: var(--hairline-width) solid var(--hairline); }
+.plans-wallet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.plans-wallet strong { color: var(--text); font: var(--type-price) var(--font-sans); font-variant-numeric: tabular-nums; }
+.plans-wallet > span { margin-right: auto; color: var(--text3); font: var(--type-body) var(--font-sans); }
+.plans-notice { color: var(--text2); font: var(--type-body) var(--font-sans); }
+.plans-error { color: var(--danger); font: var(--type-body) var(--font-sans); }
+.plans-link { padding: 0; border: 0; border-radius: var(--radius-xs); background: none; color: var(--accent); font: var(--type-body) var(--font-sans); cursor: pointer; }
+.plans-link:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.plans-link:disabled { opacity: var(--control-disabled-opacity); cursor: not-allowed; }
+/* Touch: a 44px hit area around the one-line link; desktop keeps the text-height line. */
+@media (pointer: coarse) {
+  .plans-link { display: inline-flex; align-items: center; min-height: var(--hit-min); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .plans-link:hover:not(:disabled) { text-decoration: underline; }
+}
+
+/* Card checkout, disclosed from the wallet row: amount choices, conversion rows, then the total beside the one pay button. */
+.plans-checkout { display: flex; flex-direction: column; gap: var(--space-5); }
+.topup-fieldset { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.topup-amount-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--text); font: var(--weight-semibold) var(--text-lg)/24px var(--font-sans); }
+.topup-label { color: var(--text); font: var(--weight-semibold) var(--text-lg)/24px var(--font-sans); }
+.topup-custom { display: flex; flex-direction: column; align-self: stretch; gap: var(--space-2); color: var(--text3); font: var(--type-caption) var(--font-sans); }
+.topup-custom .ui-input { width: 100%; }
+.topup-kits-preview { color: var(--text3); font: var(--type-caption) var(--font-sans); }
+.topup-conversion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.topup-conversion > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) 0; border-top: var(--hairline-width) solid var(--hairline); }
+.topup-conversion > div + div { padding-left: var(--space-4); border-left: var(--hairline-width) solid var(--hairline); }
+.topup-conversion span, .topup-conversion small { color: var(--text3); font: var(--type-caption) var(--font-sans); }
+.topup-conversion output { color: var(--text); font: var(--type-tile-num) var(--font-sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.topup-checkout-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--hairline-width) solid var(--hairline); }
+.topup-checkout-row > span { color: var(--text); font: var(--type-price) var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* Phone: the Dialog is a bottom sheet at the same 600px (ui.css). */
+@media (max-width: 600px) {
+  /* The label takes its own line so the input keeps the row beside the button in either language. */
+  .redeem { grid-template-columns: minmax(0, 1fr) auto; }
+  .redeem label { grid-column: 1 / -1; margin-bottom: var(--space-2); }
+  .redeem-msg { grid-column: 1 / -1; }
+}
+
+/* ── Header badge: plan chip, then Basic's count and welcome chats; the title carries the full text ── */
+.workspace-header .credits-badge { overflow: hidden; }
+/* Under 1000px workspace.css caps the badge at 84px (64px on phones): Basic keeps only its count there. */
+@media (max-width: 999px) {
+  .workspace-header .credits-gift, .workspace-header .credits-plan:not([data-paid]):has(+ .credits-count) { display: none; }
+}
+
+/* ── Out-of-credits dialog: the amounts as rows with the number at the right ── */
+.out-of-credits-modal .ui-dialog-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.ooc-body { color: var(--text2); font: var(--type-body) var(--font-sans); }
+.ooc-num { color: var(--text); font-weight: var(--weight-semibold); }
+.ooc-rows { margin: 0; }
+.ooc-rows { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-sm), var(--edge-highlight); }
+.ooc-rows > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--space-12); }
+.ooc-rows > div + div { border-top: var(--hairline-width) solid var(--hairline); }
+.ooc-rows dt { color: var(--text2); font: var(--type-body) var(--font-sans); }
+.ooc-rows dd { display: flex; flex-direction: column; align-items: flex-end; margin: 0; color: var(--text); font: var(--type-tile-num) var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.ooc-rows dd small { color: var(--text3); font: var(--type-caption) var(--font-sans); }

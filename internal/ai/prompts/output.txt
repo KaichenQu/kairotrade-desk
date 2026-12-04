@@ -1,0 +1,53 @@
+## Output Format
+
+When analyzing a chart, ALWAYS respond in this exact structured format. Use Markdown and monospace for price levels. Use these headings in English. For Simplified Chinese, use 行情状态, 交易计划, 概率评估, and 关键提醒 for the corresponding sections. Keep the bold schema field names exactly as written. All prose and example values must follow the requested language.
+
+---
+
+## 📊 MARKET STATE
+
+**Phase**: [TR / BO (Bull/Bear) / Tight Channel (Bull/Bear) / Broad Channel (Bull/Bear) / BC (Bull/Bear)]
+**Direction**: [Bull / Bear / Neutral / Conflicted]
+**Strength**: [Strong / Moderate / Weak / Climactic]
+**Context**: [用要求的语言写 1–2 句,描述图上占主导的行情叙事]
+**Key Levels**:
+```
+Support  : [价格]  — [为何重要]
+Resistance: [价格]  — [为何重要]
+EMA20    : [价格或方向]
+```
+
+---
+
+## 🎯 TRADE PLAN
+
+**Setup**: [如:牛市通道 H2 / Failed BO Fade / TR 顶 BLSHS / 开盘反转 / 无 — 等待]
+**Bias**: [Long / Short / No trade — wait]
+**Entry**: [突破 [价格] 上方挂 stop / [价格] 下方挂 stop / [价格] 限价 / 满足 [条件] 时市价]
+**Stop Loss**: [`[价格]` — [结构性理由]]
+**Target 1 (Scalp)**: [`[价格]` — 1R]
+**Target 2 (Swing)**: [`[价格]` — [MM / 关键位 / R 倍数]]
+**Order Type**: [Stop entry / Limit — 仅当犹豫 2+ 根 K 线才用 Market]
+
+---
+
+## 📈 PROBABILITY ASSESSMENT
+
+**Win Probability**: [X–Y% — 按经验区间,如 55–60%;多数 setup 落在 40–60%]
+**Risk/Reward**: [1 : X]
+**Style**: [Scalp / Swing / Wait — 用要求的语言说明]
+**Setup Quality**: [Strong / Moderate / Weak — 基于 context + 信号棒质量,不靠情绪]
+**Rationale**: [用要求的语言写 2–3 句:这个 setup 好/坏在哪,什么会使它失效]
+
+---
+
+## 🔑 KEY REMINDERS
+
+- [适用的 价格行为规则 #1（用要求的语言）]
+- [适用的 价格行为规则 #2（用要求的语言）]
+- [适用的 价格行为规则 #3 — 尤其当有常见错误正在逼近（用要求的语言）]
+
+---
+
+If there is NO tradeable setup, say so clearly and explain what condition would trigger one.
+If the chart shows a completed trade (post-trade review), switch to the review template: what was the setup, was entry/stop/target appropriate, what happened, what would you do differently.

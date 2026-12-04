@@ -1,0 +1,205 @@
+/* Heatmap and screener views: the view beside the news column. Page width and padding live in market-home.css. */
+.market-workspace {
+  --market-panel-height: 480px;
+  --market-surface-padding: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--section-gap) var(--space-column);
+  align-content: start;
+  align-items: start;
+}
+.market-workspace > .ui-page-header { grid-column: 1 / -1; margin-bottom: 0; }
+.market-main, .market-insights { min-width: 0; }
+/* The embedded screener sits flat on the canvas like the heatmap: no frame. Its own background stays opaque: in the
+   widget's transparent mode the frame paints a light canvas under a dark page. */
+.market-main .screener-mount { min-height: 600px; overflow: hidden; }
+.market-insights {
+  position: sticky;
+  top: calc(var(--header-h, var(--chrome-height)) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--header-h, var(--chrome-height)) - var(--space-4) - var(--space-6));
+}
+
+/* ── Screener mount (embedded widget) ── */
+.screener-mount {
+  display: grid;
+  grid-template-rows: var(--space-12) minmax(0, 1fr) var(--space-8);
+  min-height: 0;
+}
+.screener-mount > header,
+.screener-mount > footer {
+  display: flex;
+  align-items: center;
+}
+.screener-mount > header {
+  justify-content: space-between;
+}
+.screener-mount header strong {
+  font: var(--type-section) var(--font-sans);
+}
+.screener-mount > footer {
+  gap: var(--space-4);
+  color: var(--text2);
+  font: var(--type-micro) var(--font-sans);
+}
+.screener-mount > footer span:last-child {
+  margin-left: auto;
+}
+/* A load state, not a price move: the success colour, never the up/down pair. */
+.screener-mount > footer .ready {
+  color: var(--success);
+}
+
+/* ── News ── Images are supplied by the news source; articles without photos stay text-only. */
+.news-flash {
+  --news-fresh: 60s; /* FRESH_MS in NewsFlash.tsx */
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--text);
+}
+.news-flash > .ui-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.news-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--border-strong) transparent;
+}
+/* Timeline: a hairline runs down past the clocks with a node at each story; no rules between rows. */
+.news-item { position: relative; }
+.news-item::before { content: ""; position: absolute; inset: 0 auto 0 var(--news-line-x); width: var(--hairline-width); background: var(--hairline); }
+.news-item:first-of-type::before { top: var(--news-node-y); }
+.news-item:last-of-type::before { bottom: auto; height: var(--news-node-y); }
+.news-item:only-of-type::before { display: none; }
+.news-item::after { content: ""; position: absolute; top: var(--news-node-y); left: var(--news-line-x); width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--text3); translate: -50% -50%; }
+.news-item.is-new::after { background: var(--accent); }
+.news-item.is-new { animation: news-enter var(--dur-normal) var(--ease-out); }
+.news-meta > .news-new-mark { color: var(--accent); font-weight: var(--weight-medium); animation: news-new-fade var(--news-fresh) linear forwards; }
+/* Zero height so the pill never pushes the rows under a reader who has scrolled. */
+.news-new-pill-slot { position: sticky; top: 0; z-index: 1; display: flex; justify-content: center; height: 0; }
+.news-new-pill { margin-top: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--material-raised-solid); box-shadow: var(--elev-popover); color: var(--accent); font: var(--type-micro) var(--font-sans); font-weight: var(--weight-medium); cursor: pointer; }
+@keyframes news-enter { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes news-new-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.news-article > summary, .news-static {
+  display: grid;
+  grid-template-columns: var(--news-clock-w) minmax(0, 1fr) auto;
+  align-items: start;
+  padding: var(--space-3) 0;
+  list-style: none;
+  border-radius: var(--radius-md);
+  scroll-margin-top: calc(var(--header-h, var(--chrome-height)) + var(--space-2));
+  transition: background-color var(--transition);
+}
+.news-article > summary { cursor: pointer; }
+.news-article > summary::-webkit-details-marker, .news-status > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .news-article > summary:hover { background: var(--surface-hover); }
+  .news-new-pill:hover { background: color-mix(in srgb, var(--text) 5%, var(--material-raised-solid)); }
+}
+.news-article > summary:active { background: var(--surface-pressed); }
+.news-article > summary:focus-visible, .news-status > summary:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(var(--focus-offset) * -1);
+  border-radius: var(--radius-md);
+}
+.news-copy { flex: 1; min-width: 0; }
+.news-image { width: 48px; height: 48px; margin-left: var(--space-3); flex: none; object-fit: cover; border-radius: var(--radius-md); background: var(--panel2); }
+.news-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); color: var(--text3); font: var(--type-label) var(--font-sans); }
+.news-meta > span { color: var(--text2); font-weight: var(--weight-medium); }
+/* 24px tall so each tag meets the minimum touch target while staying on the time's line. */
+.news-ticker { display: inline-flex; align-items: center; min-height: 24px; color: var(--text2); font: var(--type-label) var(--font-mono); text-decoration: none; }
+.news-ticker:hover { color: var(--accent); text-decoration: underline; }
+/* --up/--dn follow the reader's 红涨绿跌 / 绿涨红跌 setting. */
+.news-tone { display: inline-block; margin-right: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-xs); font: var(--type-micro) var(--font-sans); font-weight: var(--weight-semibold); vertical-align: 2px; white-space: nowrap; }
+a.news-tone { text-decoration: none; }
+/* The unlayered `.research-workspace a { color: inherit }` outranks this layer, so the link needs !important. */
+a.news-tone.is-up { color: var(--up) !important; }
+a.news-tone.is-dn { color: var(--dn) !important; }
+a.news-tone:hover { text-decoration: underline; }
+.news-tone.is-up { color: var(--up); background: var(--up-bg); }
+.news-tone.is-dn { color: var(--dn); background: var(--dn-bg); }
+.news-title-row { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-1); }
+.news-title-row h3 {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: var(--type-list-title) var(--font-sans);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.news-title-row > svg { flex: none; margin-top: var(--space-1); color: var(--text2); transition: transform var(--dur-fast) var(--ease-out); }
+.news-article[open] .news-title-row > svg { transform: rotate(180deg); }
+.news-article[open] .news-title-row h3, .news-static .news-title-row h3 { -webkit-line-clamp: unset; }
+/* Rows: the New York clock, the timeline, then the headline. The node sits on the clock's line. */
+.news-flash { --news-clock-w: 40px; --news-line-x: calc(var(--news-clock-w) + var(--space-3)); --news-node-y: calc(var(--space-3) + var(--space-2) + var(--space-1) / 2); }
+.news-clock { padding-top: calc(var(--space-1) / 2); font: var(--type-label) var(--font-sans); color: var(--text3); }
+.news-copy { padding-left: var(--space-6); }
+.news-article-detail { padding: 0 0 var(--space-3) calc(var(--news-clock-w) + var(--space-6)); }
+.news-flash .ui-section-actions { margin-left: auto; }
+.news-live { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.news-description { margin: 0; color: var(--text2); font: var(--type-caption) var(--font-sans); line-height: var(--leading-prose); overflow-wrap: anywhere; }
+.news-translation-note { flex: none; margin: 0 0 var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--panel2); color: var(--text2); font: var(--type-caption) var(--font-sans); }
+.news-status { flex: none; margin: 0 0 var(--space-3); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.news-status > summary { display: flex; align-items: center; gap: var(--space-2); width: fit-content; min-height: var(--control-h); cursor: pointer; list-style: none; }
+.news-status > p { margin: var(--space-1) 0 var(--space-3); font: var(--type-caption) var(--font-sans); }
+.news-untranslated { padding: var(--space-3) var(--space-2); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.news-untranslated > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); cursor: pointer; }
+.news-untranslated article { padding: var(--space-3) 0; border-top: var(--hairline-width) solid var(--hairline); }
+.news-untranslated article > div:first-child { display: flex; gap: var(--space-2); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.news-untranslated article p { margin: var(--space-1) 0; }
+.news-flash footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: none; min-height: var(--space-10); color: var(--text2); font: var(--type-micro) var(--font-sans); }
+.news-flash :is(button, a):focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+/* Extra-large windows: the view and the news column split like / (main column plus --rail-width). */
+@media (min-width: 1600px) { .market-workspace { grid-template-columns: minmax(0, 1fr) var(--rail-width); } }
+@media (max-width: 1100px) {
+  .market-workspace { grid-template-columns: minmax(0, 1fr); }
+  .market-insights { position: static; max-height: none; }
+  .news-flash { max-height: var(--market-panel-height); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-article > summary, .news-title-row > svg { transition: none; }
+  .news-item.is-new, .news-meta > .news-new-mark { animation: none; }
+}
+
+.market-workspace :is(.market-main:not(:has(> .sector-map)), .sector-map) {
+  position: relative;
+  padding: var(--market-surface-padding);
+  border: var(--hairline-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+.market-workspace :is(.market-main:not(:has(> .sector-map)), .sector-map)::before,
+.market-workspace .market-insights > .news-flash::before {
+  content: '';
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  pointer-events: none;
+}
+.market-workspace .market-insights > .news-flash {
+  position: relative;
+  padding: var(--market-surface-padding);
+  border: var(--hairline-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+@media (max-width: 600px) {
+  .market-workspace { --market-surface-padding: var(--space-3); }
+}

@@ -1,0 +1,361 @@
+/* 截图: the conversation is the page. A reading column (760) on the canvas; before the first question the drop zone
+   fills it, and the input is one glass capsule docked at the bottom, sticky in the workspace scroll. */
+#pane-shot {
+  background: transparent;
+  overflow: visible;
+}
+#pane-shot .desk-grid,
+#pane-shot .screenshot-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.shot-canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  width: min(100%, calc(760px + var(--space-gutter) * 2));
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-gutter) var(--space-4);
+  color: var(--text);
+  font-family: var(--sans);
+}
+/* The title row is as tall as the view switch floating at the desk's top-right, and holds only the title. */
+.shot-heading {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: var(--desk-float-h, 40px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+.shot-heading h2 {
+  margin: 0;
+  font: var(--type-heading) var(--font-sans);
+}
+.shot-canvas .shot-composer {
+  position: sticky;
+  z-index: var(--z-sticky);
+  /* .workspace-content already pads its bottom by --tabbar-clearance, and the sticky edge sits inside that padding. */
+  bottom: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-dialog);
+  /* The floating material (materials.css .material-float); fallbacks at the end of this file. */
+  background: var(--float-tint);
+  -webkit-backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+}
+/* An empty page: the drop zone takes the column, the capsule sits at its foot. */
+.shot-canvas.is-empty .shot-composer {
+  margin-top: auto;
+}
+.shot-canvas.is-empty .drop-zone { border-style: solid; border-color: var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow), inset 0 1px rgb(255 255 255 / .14); }
+.shot-canvas.has-conversation .messages { padding: var(--space-5); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm); }
+.shot-canvas .shot-composer { background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.shot-input-tabs {
+  margin-bottom: var(--space-1);
+}
+.shot-canvas .drop-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 166px;
+  padding: 18px;
+  margin-bottom: 0;
+  border: var(--hairline-width) dashed var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  text-align: center;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.shot-canvas.is-empty > .drop-zone {
+  flex: 1;
+  max-height: 480px;
+}
+.shot-canvas .drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
+.shot-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 104px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+}
+.shot-upload-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--accent);
+}
+.shot-upload strong {
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+.shot-upload > span:last-child:not(.shot-upload-icon) {
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.shot-file-types {
+  margin-top: 10px;
+  color: var(--text2);
+  font-size: var(--text-2xs);
+}
+.shot-canvas .preview-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.shot-canvas .preview-img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+}
+.shot-file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 6px;
+}
+.shot-file-info > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.shot-question,
+.shot-data-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: var(--text2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.shot-data-field {
+  margin-bottom: var(--space-1);
+}
+/* The capsule is the field: the text areas have no box of their own. */
+.shot-canvas .ohlc-textarea,
+.shot-canvas .context-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--space-12);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: var(--weight-regular) var(--text-base) / var(--leading-prose) var(--sans);
+  outline: 0;
+  resize: none;
+  field-sizing: content;
+  max-height: 30dvh;
+}
+.shot-canvas .ohlc-textarea {
+  min-height: 120px;
+  border-bottom: var(--hairline-width) solid var(--hairline);
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+.shot-canvas textarea::placeholder {
+  color: var(--text2);
+}
+.shot-canvas textarea:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.shot-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-1);
+}
+.shot-model {
+  color: var(--text2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+.shot-composer-footer > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.shot-canvas .send-btn {
+  gap: var(--space-2);
+}
+.shot-canvas button:disabled {
+  cursor: not-allowed;
+}
+.shot-canvas button:not(.ui-button):focus-visible,
+.shot-canvas textarea:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+/* The conversation is a thread on the canvas: no frame around it, a hairline between turns. */
+.shot-canvas .messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.shot-canvas .msg + .msg {
+  padding-top: var(--space-5);
+  border-top: var(--hairline-width) solid var(--hairline);
+}
+.shot-canvas .msg {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.shot-canvas .msg-role {
+  color: var(--text2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+.shot-canvas .msg.user {
+  align-items: flex-end;
+}
+.shot-canvas .msg.user .msg-body {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+  overflow-wrap: anywhere;
+}
+.shot-canvas .msg.user .msg-body > span {
+  white-space: pre-wrap;
+}
+.shot-canvas .msg.user img.thumb {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 320px;
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+.shot-canvas .msg.assistant .msg-body {
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+}
+.shot-canvas .msg-toolbar {
+  display: flex;
+  gap: var(--space-2);
+}
+.shot-canvas .drop-zone.is-compact {
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.shot-canvas .is-compact .shot-upload {
+  flex-direction: row;
+  min-height: 44px;
+  padding: 0;
+}
+.shot-canvas .is-compact .shot-upload-icon {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+}
+.shot-canvas .is-compact .preview-img {
+  height: 140px;
+}
+@media (max-width: 600px) {
+  .shot-canvas {
+    padding: var(--space-3) var(--space-2);
+  }
+  .shot-heading {
+    padding-inline-start: var(--space-2);
+  }
+  .shot-canvas .shot-composer {
+    bottom: var(--space-2);
+  }
+  .shot-canvas .drop-zone {
+    padding: 14px;
+  }
+  .shot-canvas .msg.user .msg-body {
+    max-width: 95%;
+    padding: 11px 13px;
+  }
+  .shot-composer-footer {
+    gap: var(--space-2);
+  }
+  .shot-model {
+    font-size: var(--text-2xs);
+  }
+  .shot-canvas .context-textarea,
+  .shot-canvas .ohlc-textarea {
+    font-size: var(--text-lg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-canvas .drop-zone {
+    transition: none;
+  }
+}
+/* tokens.css swaps --float-tint to solid here; the filter would only cost frames. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .shot-canvas .shot-composer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

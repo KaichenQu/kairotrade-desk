@@ -1,0 +1,26 @@
+{
+  "asOf": "2026-10-17T12:00:00.000Z",
+  "fetchedAt": "2026-10-17T12:00:00.000Z",
+  "items": [
+    {
+      "event": {
+        "forecast": "0.3%",
+        "id": "344db744ba10c04263a2c765",
+        "impact": "high",
+        "name": "Core CPI m/m",
+        "nameEn": "Core CPI m/m",
+        "previous": "0.2%",
+        "stale": false,
+        "time": "2026-10-18T12:30:00Z",
+        "unofficial": true
+      },
+      "summary": "2026-10-18 20:30 Beijing time: Core CPI m/m (high impact)."
+    }
+  ],
+  "source": {
+    "id": "calendar"
+  },
+  "stale": false,
+  "status": "ready",
+  "warnings": []
+}

@@ -1,0 +1,23 @@
+{
+  "asOf": "2026-10-13",
+  "fetchedAt": "2026-10-17T12:00:00.000Z",
+  "items": [
+    {
+      "report": {
+        "date": "2026-10-13",
+        "net": 40,
+        "netChange": 15,
+        "nonCommercialLong": 120,
+        "nonCommercialShort": 80,
+        "openInterest": 500
+      },
+      "summary": "2026-10-13: non-commercial net position 40, weekly change +15."
+    }
+  ],
+  "source": {
+    "id": "cot"
+  },
+  "stale": false,
+  "status": "ready",
+  "warnings": null
+}

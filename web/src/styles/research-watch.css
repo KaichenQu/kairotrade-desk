@@ -1,0 +1,61 @@
+/* /watch: one large title on the canvas, page views as underline tabs directly under it, then the panel. */
+.research-watch { min-width: 0; padding: var(--page-pad-top) var(--space-gutter) var(--space-16); }
+.research-watch > .ui-page-header { margin-bottom: 0; }
+/* Hand-rolled tablist (role=tab) drawn like `.ui-segmented[data-variant="tabs"]`; it scrolls sideways instead of wrapping. */
+.research-watch-tabs {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: var(--hairline-width) solid var(--hairline);
+}
+.research-watch-tabs::-webkit-scrollbar { display: none; }
+.research-watch-tabs button {
+  position: relative;
+  flex: none;
+  min-height: var(--hit-min);
+  padding: var(--space-2) 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font: var(--weight-medium) var(--text-base) / 20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-control);
+}
+.research-watch-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  transform: scaleX(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.research-watch-tabs button[aria-selected="true"] { color: var(--text); font-weight: var(--weight-semibold); }
+.research-watch-tabs button[aria-selected="true"]::after { transform: scaleX(1); }
+.research-watch-tabs button:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); border-radius: var(--radius-xs); }
+@media (hover: hover) and (pointer: fine) { .research-watch-tabs button:hover { color: var(--text); } }
+.research-watch-panels { display: grid; min-width: 0; }
+.research-watch { background: var(--bg); }
+.research-watch-panels { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+@media (max-width: 600px) { .research-watch-panels { margin-inline: calc(-1 * var(--space-gutter)); padding: var(--space-3) var(--space-gutter); border-radius: var(--radius-card) var(--radius-card) 0 0; } }
+.research-watch-panels { padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (max-width: 600px) { .research-watch-panels { margin-inline: 0; padding: 0; } }
+.research-watch-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity var(--dur-fade) var(--ease-out), display var(--dur-fade) allow-discrete;
+}
+.research-watch-panel[hidden] { display: none; opacity: 0; }
+@starting-style { .research-watch-panel:not([hidden]) { opacity: 0; } }
+/* The panels sit inside the /watch frame, so their own page frame goes. */
+.research-watch-panel > :is(main.agent-watch, main.disclosure-research) { max-width: none; padding: var(--space-5) 0 0; }
+@media (forced-colors: active) { .research-watch-tabs button::after { background: CanvasText; } }
+@media (prefers-reduced-motion: reduce) {
+  .research-watch-panel, .research-watch-tabs button, .research-watch-tabs button::after { transition: none; }
+}
+@media (max-width: 600px) { .research-watch { padding-bottom: var(--space-12); } }

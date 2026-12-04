@@ -1,0 +1,9 @@
+[
+  {"buy":24,"hold":7,"period":"2026-10-01","sell":0,"strongBuy":13,"strongSell":0,"symbol":"NVDA"},
+  {"buy":17,"hold":13,"period":"2026-09-01","sell":5,"strongBuy":13,"strongSell":0,"symbol":"NVDA"},
+  {"buy":20,"hold":8,"period":"2026-08-01","sell":1,"strongBuy":12,"strongSell":0,"symbol":"NVDA"},
+  {"buy":19,"hold":9,"period":"2026-07-01","sell":1,"strongBuy":12,"strongSell":0,"symbol":"NVDA"},
+  {"buy":18,"hold":9,"period":"2026-06-01","sell":1,"strongBuy":11,"strongSell":0,"symbol":"NVDA"},
+  {"buy":17,"hold":9,"period":"2026-05-01","sell":1,"strongBuy":10,"strongSell":0,"symbol":"NVDA"},
+  {"buy":16,"hold":9,"period":"2026-04-01","sell":1,"strongBuy":9,"strongSell":0,"symbol":"NVDA"}
+]

@@ -1,0 +1,106 @@
+/* Hallmark · macrostructure: Research desk (app) · design-system: docs/design/system.md · tone: utilitarian · anchor hue: neutral
+ * pre-emit critique: P4 H4 E4 S4 R5 V4
+ * Shared material and motion classes. Values: docs/design/system.md; glass and motion rules: docs/design/home.md §7–8.
+ * Tokens come from tokens.css; nothing here sets page layout. */
+
+/* ── Materials: glass only where content can pass beneath (HIG: never in the content layer) ── */
+.material-chrome {
+  background: var(--material-chrome-tint);
+  -webkit-backdrop-filter: blur(var(--material-chrome-blur)) saturate(var(--material-chrome-saturate));
+  backdrop-filter: blur(var(--material-chrome-blur)) saturate(var(--material-chrome-saturate));
+}
+.material-sidebar {
+  background: var(--material-sidebar-tint);
+  -webkit-backdrop-filter: blur(var(--material-sidebar-blur)) saturate(var(--material-chrome-saturate));
+  backdrop-filter: blur(var(--material-sidebar-blur)) saturate(var(--material-chrome-saturate));
+}
+
+/* Everything that floats over the canvas: translucent tint, hairline edge, soft shadow. */
+.material-float {
+  background: var(--float-tint);
+  -webkit-backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .material-chrome { background: var(--material-chrome-solid); }
+  .material-sidebar { background: var(--material-sidebar-solid); }
+}
+
+/* tokens.css already swaps the tints to solid; the filter would only cost frames. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .material-chrome,
+  .material-sidebar,
+  .material-float {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── Hairlines ── */
+.hairline-end { border-inline-end: var(--hairline-width) solid var(--hairline); }
+
+/* The band's bottom hairline appears once the nearest scroller has moved 8px; without an active scroll timeline it stays visible. */
+.scroll-edge { border-bottom: var(--hairline-width) solid var(--hairline); }
+@supports (animation-timeline: scroll()) {
+  .scroll-edge {
+    animation: scroll-edge-reveal linear both;
+    animation-timeline: scroll();
+    animation-range: 0 var(--space-2);
+  }
+}
+@keyframes scroll-edge-reveal {
+  from { border-bottom-color: transparent; }
+  to { border-bottom-color: var(--hairline); }
+}
+
+/* ── Motion: transform/opacity transitions retarget from the current value, so they stay interruptible ── */
+.motion-spring {
+  transition-property: transform, opacity;
+  transition-duration: var(--dur-spring);
+  transition-timing-function: var(--ease-spring);
+}
+/* Press lands in 100ms; release springs back. Hover fill and colour ride along so one class covers the control. */
+.motion-press {
+  transition:
+    transform var(--dur-spring-quick) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.motion-press:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-spring {
+    transition-property: opacity;
+    transition-duration: var(--dur-fade);
+    transition-timing-function: var(--ease-out);
+  }
+  .motion-press {
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .motion-press:active:not(:disabled) {
+    transform: none;
+  }
+  .scroll-edge {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog, .ui-drawer, .route-view {
+    transform: none;
+    transition-property: opacity, display, overlay;
+    transition-duration: var(--dur-fade);
+    animation: none;
+  }
+  @starting-style {
+    .ui-dialog[open], .ui-drawer[open], .route-view { transform: none; }
+  }
+}

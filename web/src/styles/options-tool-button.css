@@ -1,0 +1,3 @@
+.options-tool-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 7px var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--material); color: var(--text); font: var(--weight-medium) var(--text-xs) / var(--leading-snug) var(--sans); cursor: pointer; }
+.options-tool-button:hover { background: var(--accent-bg); color: var(--accent); }
+.options-tool-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

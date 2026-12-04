@@ -1,0 +1,34 @@
+{
+  "fetchedAt": 1792238400000,
+  "items": [
+    {
+      "publishedAt": "2026-10-17T12:00:00.000Z",
+      "title": "Headline A"
+    },
+    {
+      "publishedAt": "2026-10-17T11:00:00.000Z",
+      "title": "Headline B"
+    },
+    {
+      "publishedAt": "2026-10-17T10:00:00.000Z",
+      "title": "Headline C"
+    },
+    {
+      "publishedAt": "2026-10-17T09:00:00.000Z",
+      "title": "Headline D"
+    },
+    {
+      "publishedAt": "2026-10-17T08:00:00.000Z",
+      "title": "Headline E"
+    },
+    {
+      "publishedAt": "2026-10-17T07:00:00.000Z",
+      "title": "Headline F"
+    }
+  ],
+  "source": {
+    "id": "finnhub",
+    "label": "News"
+  },
+  "stale": false
+}

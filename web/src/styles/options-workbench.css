@@ -1,0 +1,169 @@
+/* The shared Dialog draws the shell; the workbench lays out its own full-width sections inside the body. */
+.ow-dialog { color-scheme: light; font-family: var(--sans); }
+.ow-dialog .ui-dialog-body { padding: 0; }
+:root[data-theme='dark'] .ow-dialog { color-scheme: dark; }
+.ow-context { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: var(--space-4) var(--space-6); color: var(--text2); font-size: var(--text-xs); }
+.ow-manual { padding: 3px 7px; border-radius: var(--radius-sm); background: var(--accent-bg); color: var(--accent); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
+.ow-dialog .ui-dialog-body button:not(.ui-button):focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.ow-dialog .ui-dialog-body button:not(.ui-button):active:not(:disabled) { transform: scale(.98); }
+.ow-dialog .ui-dialog-body button:not(.ui-button):disabled { opacity: var(--control-disabled-opacity); cursor: not-allowed; }
+.ow-body { margin: 0; padding: 0 var(--space-6) var(--space-5); }
+.ow-mode { margin: 0 var(--space-6) var(--space-5); }
+.ow-chain-expiry { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: 18px; }
+.ow-chain-expiry label { width: 170px; }
+.ow-chain-spot { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-3); color: var(--text3); font-size: var(--text-2xs); }
+.ow-chain-spot strong { color: var(--text); font-size: var(--text-base); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.ow-chain-tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
+.ow-chain-tools .ow-chain-source { color: var(--accent); }
+.ow-chain-scroll.is-live { border-block: var(--hairline-width) solid var(--hairline); }
+.ow-chain-scroll.is-all { max-height: 310px; overflow-y: auto; overscroll-behavior: contain; }
+.ow-chain .ow-chain-spot-row td { height: auto; padding: 3px 0; border-block: var(--hairline-width) solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); color: var(--accent); font-size: var(--text-2xs); text-align: center; }
+.ow-chain-spot-row td strong { margin-inline-start: var(--space-2); font-weight: var(--weight-semibold); }
+.ow-chain { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.ow-chain th { height: 36px; text-align: center; color: var(--text2); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.ow-chain thead tr:first-child th { font-size: var(--text-lg); color: var(--text); border-bottom: var(--hairline-width) solid var(--hairline); }
+.ow-chain thead tr:first-child th[rowspan] { font-size: var(--text-xs); border-inline: var(--hairline-width) solid var(--hairline); }
+/* Chain and comparison rows are hairline rows at the shared row height; a quote is plain coloured text until hovered or chosen. */
+.ow-chain td { height: var(--row-h); padding: 0 var(--space-1); border-bottom: var(--hairline-width) solid var(--hairline); }
+.ow-chain .ow-bid { --quote-color: var(--dn); color: var(--quote-color); }
+.ow-chain .ow-ask { --quote-color: var(--up); color: var(--quote-color); }
+.ow-chain-quote { display: grid; place-items: center; width: 100%; min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast); }
+.ow-chain-empty { text-align: center; color: var(--text2); }
+.ow-chain-live-strike { text-align: center; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* The live chain packs 8 strikes, the divider and the rest of the dialog into 900px without scrolling, so its rows use the
+   dense row height; touch screens keep 44px targets in full-height rows. */
+.ow-chain-expiry:has(+ .ow-chain-tools) { margin-bottom: var(--space-2); }
+.ow-chain-scroll.is-live .ow-chain-quote { min-height: 32px; }
+.ow-chain-scroll.is-live .ow-chain td { height: var(--row-h-dense); }
+.ow-chain-scroll.is-live .ow-chain th { height: 26px; }
+.ow-chain-scroll.is-live .ow-chain thead tr:first-child th:not([rowspan]) { font-size: var(--text-base); }
+.ow-chain-scroll.is-live .ow-chain .ow-chain-spot-row td { height: auto; padding-block: 1px; }
+@media (pointer: coarse) {
+  .ow-chain-scroll.is-live .ow-chain-quote { min-height: 44px; }
+  .ow-chain-scroll.is-live .ow-chain td { height: var(--row-h); }
+}
+.ow-chain-meta { margin: var(--space-2) 0 0; color: var(--text2); font-size: var(--text-2xs); line-height: var(--leading-body); }
+/* Without a fill at rest the manual chain's + stays visible, quieter than on hover. */
+.ow-chain-quote > svg { opacity: .65; }
+.ow-chain-quote:hover, .ow-chain-quote:focus-visible { background: color-mix(in srgb, var(--quote-color) 15%, var(--panel)); }
+.ow-chain-quote:hover > svg, .ow-chain-quote:focus-visible > svg, .ow-chain-quote[aria-pressed='true'] > svg { opacity: 1; }
+.ow-chain-quote[aria-pressed='true'] { border-color: var(--quote-color); background: color-mix(in srgb, var(--quote-color) 14%, var(--panel)); }
+.ow-chain-strike { position: relative; }
+.ow-dialog .ow-chain-strike input { padding: 0 3px; text-align: center; font-size: var(--text-lg); font-weight: var(--weight-semibold); background: transparent; border: 0; border-radius: var(--radius-sm); appearance: textfield; }
+.ow-chain-strike input::-webkit-inner-spin-button, .ow-chain-strike input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ow-chain-strike input:placeholder-shown { background: var(--panel); }
+.ow-chain-remove { display: grid; place-items: center; position: absolute; top: 0; right: -4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-control); background: var(--panel); color: var(--text3); cursor: pointer; }
+.ow-chain-remove:hover { color: var(--danger); background: var(--danger-bg); }
+.ow-chain-add { margin-top: var(--space-1); color: var(--accent); }
+.ow-gamma { margin-top: var(--space-4); border: 0; border-block: var(--hairline-width) solid var(--hairline); border-radius: 0; background: none; }
+.ow-gamma summary { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0; color: var(--text); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
+/* The caption keeps the right side; the chevron sits after it instead of taking the free space. */
+.ow-gamma summary span + span { margin-left: auto; color: var(--text2); font-size: var(--text-2xs); font-weight: var(--weight-regular); }
+.ow-gamma summary > svg { margin-left: 0; }
+.ow-gamma-content { padding: 0 0 14px; }
+.ow-gamma-unit { margin: 0 0 10px; color: var(--text2); font-size: var(--text-2xs); }
+.ow-gamma-bars { display: flex; flex-direction: column; gap: 5px; }
+.ow-gamma-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: 16px; }
+.ow-gamma-row strong { text-align: center; color: var(--text); font-size: var(--text-2xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.ow-gamma-put-bar, .ow-gamma-call-bar { display: flex; align-items: center; height: 10px; }
+.ow-gamma-put-bar { justify-content: end; }
+.ow-gamma-row i { display: block; height: 8px; min-width: 0; border-radius: var(--radius-xs); }
+.ow-gamma-put-bar i { background: var(--dn); }
+.ow-gamma-call-bar i { background: var(--up); }
+.ow-gamma-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; padding-top: 11px; border-top: var(--hairline-width) solid var(--hairline); }
+.ow-gamma-levels dt { color: var(--text2); font-size: var(--text-2xs); }
+.ow-gamma-levels dd { margin: var(--space-1) 0 0; color: var(--text); font-size: var(--text-2xs); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.ow-gamma-content > small { display: block; color: var(--text2); font-size: var(--text-2xs); line-height: var(--leading-body); }
+.ow-selected-contract { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); color: var(--text); font-size: var(--text-base); font-weight: var(--weight-semibold); }
+.ow-selected-contract > span { padding: var(--space-1) 9px; border-radius: var(--radius-sm); background: var(--panel2); color: var(--text2); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
+.ow-simple-contract { margin-top: var(--space-4); padding-top: var(--space-5); border-top: var(--hairline-width) solid var(--hairline); }
+.ow-simple-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.ow-simple-target { display: flex; align-items: end; gap: var(--space-4); margin-top: var(--space-4); }
+.ow-simple-target label { flex: 1; }
+.ow-simple-target .ow-calculate { min-width: 148px; }
+.ow-optional { margin-top: var(--space-4); color: var(--text2); font-size: var(--text-2xs); }
+.ow-optional summary { width: fit-content; min-height: 36px; padding: var(--space-2) 0; cursor: pointer; }
+.ow-optional .ow-simple-fields { grid-template-columns: 1fr 1fr; }
+.ow-fields { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: var(--space-3); }
+.ow-dialog label { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--text2); font: var(--weight-regular) var(--text-2xs) / var(--leading-snug) var(--sans); }
+.ow-dialog input, .ow-dialog .app-select-trigger { box-sizing: border-box; width: 100%; height: 44px; min-width: 0; padding: 0 10px; border: 1px solid var(--border-control); border-radius: var(--radius-control); color: var(--text); background: var(--panel); font: var(--weight-regular) var(--text-xs) / var(--leading-snug) var(--sans); font-variant-numeric: tabular-nums; color-scheme: inherit; }
+.ow-dialog input:focus-visible, .ow-dialog .app-select-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+.ow-dialog input::placeholder { color: var(--text2); }
+.ow-legs { display: flex; flex-direction: column; gap: 0; margin-top: 18px; }
+/* Legs are hairline-separated rows on the sheet, not wells inside it. */
+.ow-leg { display: grid; grid-template-columns: .85fr .85fr 1fr 1.1fr .6fr 44px; align-items: end; gap: 9px; min-width: 0; margin: 0; padding: var(--space-3) 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 calc(-1 * var(--hairline-width)) 0 var(--hairline); }
+.ow-leg legend { width: auto; padding: 0; color: var(--text2); font-size: var(--text-2xs); }
+.ow-form-actions { display: flex; align-items: end; gap: var(--space-3); margin-top: var(--space-4); }
+.ow-form-actions .ow-fee { width: 100px; margin-left: auto; }
+.ow-calculate { gap: var(--space-2); }
+.ow-results { padding: 18px var(--space-6); border-top: var(--hairline-width) solid var(--hairline); }
+.ow-dialog .ui-dialog-body { background: var(--bg); }
+.ow-dialog .ow-chain-scroll, .ow-dialog .ow-results { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.ow-dialog .ow-chain-scroll { margin-top: var(--space-3); }
+.ow-dialog .ow-results { margin: var(--space-4); }
+.ow-result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ow-result-top > div { display: flex; flex-direction: column; gap: 6px; }
+.ow-result-top span { color: var(--text2); font-size: var(--text-xs); }
+.ow-result-top strong { font-size: var(--text-3xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.ow-dialog .ow-positive { color: var(--up); }
+.ow-dialog .ow-negative { color: var(--dn); }
+.ow-chart { display: block; width: 100%; height: auto; margin: 10px 0 var(--space-3); overflow: visible; }
+.ow-chart text { fill: var(--text2); font: var(--weight-regular) var(--text-2xs) var(--sans); font-variant-numeric: tabular-nums; }
+.ow-grid { stroke: var(--border); stroke-width: .7; }
+.ow-zero { stroke: var(--text2); stroke-opacity: .55; stroke-width: .7; }
+.ow-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ow-line-up { stroke: var(--up); }
+.ow-line-down { stroke: var(--dn); }
+.ow-area-up { fill: var(--up); opacity: .07; }
+.ow-area-down { fill: var(--dn); opacity: .07; }
+.ow-target { stroke: var(--accent); stroke-width: .8; stroke-dasharray: 3 4; opacity: .65; }
+.ow-point-up { fill: var(--up); }
+.ow-point-down { fill: var(--dn); }
+.ow-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.ow-metrics > div { min-width: 0; }
+.ow-metrics dt { margin-bottom: 6px; color: var(--text2); font-size: var(--text-2xs); }
+.ow-metrics dd { margin: 0; overflow-wrap: anywhere; font-size: var(--text-sm); line-height: var(--leading-body); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.ow-comparisons { padding: 0 var(--space-6) var(--space-4); }
+.ow-comparison-head { display: flex; align-items: center; justify-content: space-between; }
+.ow-comparison-head h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.ow-comparison-row { display: grid; grid-template-columns: 1.1fr .8fr 1.1fr; align-items: center; gap: 10px; min-height: var(--row-h); padding: var(--space-2) 0; border-bottom: var(--hairline-width) solid var(--hairline); color: var(--text2); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.ow-comparison-row > span:last-child { text-align: right; }
+.ow-comparison-row small { display: block; margin-top: var(--space-1); font-size: var(--text-2xs); }
+.ow-footer { display: flex; justify-content: space-between; align-items: start; gap: var(--space-4); padding: 14px var(--space-6) var(--space-5); border-top: var(--hairline-width) solid var(--hairline); color: var(--text2); font-size: var(--text-2xs); line-height: var(--leading-body); }
+.ow-footer-units { white-space: nowrap; }
+@media (max-width: 600px) {
+  .ow-context { padding-inline: var(--space-4); }
+  .ow-mode { margin-inline: var(--space-4); }
+  .ow-chain-expiry { gap: var(--space-2); }
+  .ow-chain-expiry label { width: 150px; }
+  .ow-chain-spot { gap: var(--space-1); flex-wrap: wrap; justify-content: end; }
+  .ow-chain-spot strong { font-size: var(--text-xs); }
+  .ow-chain td { padding-inline: 2px; }
+  .ow-chain-scroll.is-all { max-height: 260px; }
+  .ow-dialog .ow-chain-strike input { font-size: var(--text-sm); }
+  .ow-chain-quote { border-radius: var(--radius-sm); }
+  .ow-simple-fields { grid-template-columns: 1fr 1fr; }
+  .ow-simple-target { gap: 10px; }
+  .ow-simple-target .ow-calculate { min-width: 120px; }
+  .ow-body, .ow-results { padding-inline: var(--space-4); }
+  .ow-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .ow-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: relative; padding-right: var(--space-3); }
+  .ow-leg .ow-remove { position: absolute; right: var(--space-3); bottom: var(--space-3); margin: 0; }
+  .ow-leg label:nth-last-of-type(1) { padding-right: 0; }
+  .ow-form-actions { flex-wrap: wrap; gap: var(--space-2); }
+  .ow-form-actions .ow-fee { width: 86px; }
+  .ow-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .ow-gamma-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ow-comparisons { padding-inline: var(--space-4); }
+  .ow-footer { padding-inline: var(--space-4); flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow-dialog .ui-dialog-body button:active:not(:disabled) { transform: none; }
+  .ow-chain-quote { transition: none; }
+}
+
+.ow-gamma-levels dd, .ow-comparison-row small, .ow-footer-units { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.ow-gamma-levels dd { flex-direction: column; font-weight: var(--weight-regular); }
+.ow-gamma-levels b { color: var(--text); font-weight: var(--weight-semibold); }
+.ow-gamma-levels dd > span { color: var(--text2); }
+.ow-chain tbody tr:hover, .ow-comparison-row:hover { background: var(--surface-hover); }

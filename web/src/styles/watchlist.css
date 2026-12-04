@@ -1,0 +1,92 @@
+/* Symbol picker inside the shared Drawer: one toolbar row, then the grouped tile grid that scrolls on its own. */
+.studio-watchlist { --dialog-pad: var(--space-4); }
+.studio-watchlist .ui-dialog-body { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.watchlist.wl-panel {
+  display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0;
+  color: var(--text); font-family: var(--sans); background: var(--panel);
+  container-type: inline-size;
+}
+.wl-panel .wl-head { display: flex; flex: none; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.wl-panel button:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+.wl-panel .wl-search-field { display: flex; flex: 1 1 0; align-items: center; gap: var(--space-2); min-width: 0; min-height: max(var(--control-h), var(--hit-min)); padding: 0 var(--space-2); border-radius: var(--radius-control); color: var(--text2); }
+.wl-panel .wl-search { width: 100%; min-width: 0; height: max(var(--control-h), var(--hit-min)); padding: 0; border: 0; color: var(--text); background: transparent; font: var(--type-body) var(--sans); box-shadow: none; }
+.wl-panel .wl-search::placeholder { color: var(--text2); opacity: 1; }
+.wl-panel .wl-search:focus, .wl-panel .wl-search:focus-visible { outline: none; }
+.wl-panel .wl-add-row { display: flex; flex: none; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
+.wl-panel .wl-add-input { flex: 1; min-width: 0; height: max(var(--control-h), var(--hit-min)); padding: 0 var(--space-3); border-radius: var(--radius-control); color: var(--text); font: var(--type-caption) var(--mono); }
+/* The drawer's text fields (the code form, the list search, the add-symbol input) show focus by depth, not the
+   accent: a recessed well at rest; focused, a raised slab (lip, drop shadow, highlight, 1px rise) whose
+   --border-control edge is 3:1 or more on the panel in both themes (proof in tests/chart-studio.spec.js). */
+.wl-panel { --field-well: var(--surface-field); --field-raised: var(--surface-raised); }
+/* The panel is --panel in dark, so the well sits between it and the ground colour. */
+:root[data-theme="dark"] .wl-panel { --field-well: color-mix(in srgb, var(--bg) 50%, var(--panel)); --field-raised: color-mix(in srgb, var(--text) 6%, var(--panel2)); }
+.wl-panel :is(.studio-symbol-form, .wl-search-field, .wl-add-input) {
+  border: var(--hairline-width) solid transparent;
+  background: var(--field-well);
+  box-shadow: var(--shadow-well);
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.wl-panel :is(.studio-symbol-form, .wl-search-field, .wl-add-input):focus-within {
+  border-color: var(--border-control);
+  background: var(--field-raised);
+  box-shadow: var(--shadow-slab);
+  transform: translateY(-1px);
+  /* Invisible normally; forced-colors mode drops the box-shadows and draws this instead. */
+  outline: 2px solid transparent;
+}
+.wl-panel .wl-groups { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-3) var(--space-3); overscroll-behavior: contain; scrollbar-width: thin; }
+.wl-panel .wl-leaving { position: absolute; pointer-events: none; }
+.wl-panel .wl-group-head { margin: 0; padding: var(--space-3) var(--space-1) var(--space-2); color: var(--text2); font: var(--weight-medium) var(--text-xs)/var(--leading-snug) var(--sans); }
+.wl-panel .wl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-2); }
+/* Flat tiles on the sheet: no edge at rest, the hover tint on pointer, the selected tint on the current symbol. */
+.wl-panel .wl-tile { position: relative; aspect-ratio: 1; min-width: 0; border: 0; border-radius: var(--radius-lg); background: transparent; }
+.wl-panel .wl-tile.active { background: var(--surface-selected); box-shadow: inset 0 0 0 var(--hairline-width) var(--accent-border); }
+.wl-panel .wl-select { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-width: 0; padding: var(--space-1); border: 0; border-radius: inherit; color: inherit; background: transparent; text-align: center; cursor: pointer; }
+.wl-panel .wl-avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-control); }
+.wl-panel .wl-avatar-fallback { background: var(--accent-bg); color: var(--accent); font: var(--weight-semibold) var(--text-2xs) var(--sans); }
+.wl-panel .wl-company-logo { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 0; }
+.wl-panel .wl-company-logo img { display: block; width: 28px; height: 28px; object-fit: contain; border: 0; background: transparent; }
+.wl-panel .wl-company-monogram { color: var(--text2); font: var(--weight-semibold) var(--text-2xs)/var(--leading-tight) var(--sans); }
+.wl-panel .wl-company-monogram svg { display: block; width: var(--space-5); height: var(--space-5); }
+.wl-panel .wl-sym { max-width: 100%; overflow: hidden; color: var(--text); font: var(--weight-medium) var(--text-sm)/var(--leading-snug) var(--sans); text-overflow: ellipsis; white-space: nowrap; background: none; }
+.wl-panel .wl-price { max-width: 100%; overflow: hidden; color: var(--text2); font: var(--weight-regular) var(--text-sm)/var(--leading-snug) var(--font-numeric); text-overflow: ellipsis; white-space: nowrap; }
+.wl-panel .wl-price-tight { font-size: var(--text-2xs); }
+.wl-panel .wl-price.is-up, .wl-panel .wl-change.is-up { color: var(--up); }
+.wl-panel .wl-price.is-down, .wl-panel .wl-change.is-down { color: var(--dn); }
+.wl-panel .wl-change { max-width: 100%; overflow: hidden; color: var(--text2); font: var(--weight-regular) var(--text-2xs)/var(--leading-snug) var(--font-numeric); text-overflow: ellipsis; white-space: nowrap; }
+.wl-panel .wl-star { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-control); color: var(--text2); background: transparent; cursor: pointer; opacity: 0; }
+.wl-panel .wl-star.on { color: var(--accent); opacity: 1; }
+.wl-panel .wl-tile:hover .wl-star, .wl-panel .wl-star:focus-visible { opacity: 1; }
+.wl-panel .wl-star[aria-busy="true"] { opacity: var(--control-disabled-opacity); cursor: progress; }
+.wl-panel button:active:not(:disabled) { background: var(--surface-pressed); }
+/* Stock groups are borderless 48px rows, like the desk's watchlist column: logo, symbol, then the price heavy on the
+   right with the change under it, the favourite star at the row end. Futures stay the square tile grid above. */
+.wl-panel .wl-group:not(.wl-futures) .wl-tiles { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.wl-panel .wl-group:not(.wl-futures) .wl-tile { aspect-ratio: auto; min-height: 48px; border-radius: var(--radius-md); }
+.wl-panel .wl-group:not(.wl-futures) .wl-select {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-rows: auto auto;
+  grid-template-areas: "logo sym price" "logo sym change";
+  align-items: center; column-gap: var(--space-3); row-gap: 0;
+  min-height: 48px; padding: var(--space-1) calc(var(--space-8) + var(--space-2)) var(--space-1) var(--space-2); text-align: left;
+}
+.wl-panel .wl-group:not(.wl-futures) .wl-select > :first-child { grid-area: logo; }
+.wl-panel .wl-group:not(.wl-futures) .wl-sym { grid-area: sym; font-weight: var(--weight-semibold); }
+.wl-panel .wl-group:not(.wl-futures) .wl-price { grid-area: price; justify-self: end; grid-row: 1 / span 1; color: var(--text); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.wl-panel .wl-group:not(.wl-futures) .wl-select:not(:has(.wl-change)) .wl-price { grid-row: 1 / span 2; }
+.wl-panel .wl-group:not(.wl-futures) .wl-change { grid-area: change; justify-self: end; font-variant-numeric: tabular-nums; }
+.wl-panel .wl-group:not(.wl-futures) .wl-star { top: 50%; right: var(--space-1); width: var(--space-8); height: var(--space-8); opacity: 1; color: var(--text3); transform: translateY(-50%); }
+.wl-panel .wl-group:not(.wl-futures) .wl-star.on { color: var(--accent); }
+@media (pointer: coarse) {
+  .wl-panel .wl-star { opacity: 1; }
+  /* The star is a 44px column at the row end and the select stops where it starts, so the two never share a point. */
+  .wl-panel .wl-group:not(.wl-futures) .wl-star { right: 0; width: var(--hit-min); height: var(--hit-min); }
+  .wl-panel .wl-group:not(.wl-futures) .wl-select { width: calc(100% - var(--hit-min)); padding-right: var(--space-2); }
+  /* Pressed, the whole row darkens, the same box its selected state fills. */
+  .wl-panel .wl-group:not(.wl-futures) .wl-select:active:not(:disabled) { background: transparent; }
+  .wl-panel .wl-group:not(.wl-futures) .wl-tile:has(> .wl-select:active:not(:disabled)) { background: var(--surface-pressed); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wl-panel .wl-tile:hover { background: var(--surface-hover); }
+  .wl-panel .wl-tile.active:hover { background: var(--surface-selected); }
+  .wl-panel .wl-star:hover { color: var(--accent); background: var(--accent-bg); }
+}

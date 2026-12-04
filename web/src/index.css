@@ -1,0 +1,23 @@
+/* Cascade contract: tailwind base (preflight) < legacy CSS < tailwind
+   utilities. Legacy files are wrapped in layer(legacy) so restyled
+   components can win with plain utility classes while untouched screens
+   keep their exact current look. */
+@layer theme, base, legacy, components, utilities;
+
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/materials.css' layer(components);
+@import './styles/ui.css' layer(components);
+@import './styles/shadcn-bridge.css';
+@import './styles/shell.css' layer(components);
+@import './styles/desk.css' layer(components);
+@import './styles/markets.css' layer(components);
+@import './styles/journal.css' layer(components);
+@import './styles/workspace.css' layer(components);
+
+@import './styles/base.css' layer(legacy);
+@import './styles/shot.css' layer(components);
+@import './styles/settings.css' layer(components);
+@import './styles/plans.css' layer(components);
+@import './styles/login.css' layer(legacy);
+@import './styles/native.css';

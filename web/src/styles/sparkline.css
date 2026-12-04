@@ -1,0 +1,5 @@
+.market-sparkline { flex: none; shape-rendering: geometricPrecision; }
+.market-sparkline.is-up { color: var(--up); }
+.market-sparkline.is-down { color: var(--dn); }
+.market-sparkline:is(.is-flat, .is-missing) { color: var(--ws-muted); }
+.market-sparkline-baseline { stroke: var(--ws-muted); opacity: .7; }

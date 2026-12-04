@@ -1,0 +1,221 @@
+/* Hallmark · app screen · design-system: docs/design/system.md · login and callback share the form surface */
+.login-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: start center;
+  flex: 1;
+  /* body and #root clip overflow, so a form taller than a short phone screen scrolls here. */
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-5);
+  color: var(--text);
+  font-family: var(--sans);
+  background: var(--bg);
+}
+.auth-modal {
+  width: min(var(--dialog-width-sm), 100%);
+  /* Top-aligned below 1024 px; the bottom margin keeps the last link off the screen edge. */
+  margin-block: var(--space-16) var(--space-10);
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  color: var(--text);
+}
+.auth-brand b {
+  font: var(--type-dialog-title) var(--font-sans);
+}
+.auth-modal .ui-page-header { justify-content: center; margin: var(--space-6) 0 var(--space-8); }
+.auth-modal h1 {
+  margin: 0;
+  font: var(--type-title) var(--font-sans);
+  letter-spacing: var(--tracking-display);
+  text-align: center;
+  text-wrap: balance;
+}
+.auth-modal > p {
+  margin: var(--space-4) 0;
+  font: var(--type-body) var(--font-sans);
+}
+.auth-social {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.auth-social.single {
+  grid-template-columns: 1fr;
+}
+.auth-modal .divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.auth-modal .divider::before,
+.auth-modal .divider::after {
+  content: "";
+  flex: 1;
+  height: var(--hairline-width);
+  background: var(--hairline);
+}
+.auth-modal form > label {
+  display: block;
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--text2);
+  font: var(--type-body) var(--font-sans);
+  font-weight: var(--weight-medium);
+}
+.auth-modal form > label:first-child {
+  margin-top: 0;
+}
+.auth-modal form input {
+  width: 100%;
+  min-height: max(var(--control-h-lg), var(--hit-min));
+  padding: 0 var(--space-3);
+  border: var(--hairline-width) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font: var(--type-body) var(--font-sans);
+  /* 16 px keeps iOS from zooming into the field. */
+  font-size: var(--text-lg);
+}
+.auth-modal input::placeholder {
+  color: var(--text3);
+}
+.auth-modal form input:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+.auth-modal form input[aria-invalid="true"] {
+  border-color: var(--danger-border);
+}
+.auth-modal input:disabled {
+  background: var(--panel2);
+  color: var(--text2);
+}
+.password-field {
+  position: relative;
+}
+.auth-modal .password-field input {
+  padding-inline-end: calc(var(--hit-min) + var(--space-2));
+}
+/* Keep absolute positioning off the buttons so ripple can position its own ink. */
+.password-toggle,
+.auth-lang-slot {
+  position: absolute;
+  display: grid;
+}
+.password-toggle {
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-1);
+  translate: 0 -50%;
+}
+.auth-options {
+  display: flex;
+  justify-content: flex-end;
+  margin: var(--space-2) 0 var(--space-3);
+}
+.auth-submit {
+  width: 100%;
+  margin-top: var(--space-6);
+}
+.auth-options + .auth-submit {
+  margin-top: 0;
+}
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  color: var(--text3);
+  font: var(--type-body) var(--font-sans);
+}
+/* Errors and notices are coloured lines, not boxes. */
+.auth-modal .login-error,
+.auth-modal .login-notice {
+  border-radius: var(--radius-xs);
+  color: var(--danger);
+  font: var(--type-body) var(--font-sans);
+}
+.auth-modal form > .login-error {
+  margin-top: var(--space-2);
+}
+.auth-modal .login-notice {
+  color: var(--success);
+}
+/* Centred with utility classes in the markup: ui.css (layer components) sets display, which this legacy layer cannot override. */
+.login-bypass {
+  margin-top: var(--space-2);
+}
+.auth-return {
+  margin-top: var(--space-6);
+}
+.auth-config-retry {
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+}
+.auth-lang-slot {
+  --auth-lang-safe-end: var(--safe-right, 0px);
+  /* The home-screen app owns the notch strip (native.css). */
+  inset-block-start: calc(var(--space-4) + var(--safe-top, 0px));
+  inset-inline-end: calc(var(--space-4) + var(--auth-lang-safe-end));
+}
+.auth-lang-slot:dir(rtl) {
+  --auth-lang-safe-end: var(--safe-left, 0px);
+}
+.auth-modal .login-error:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.auth-modal .login-error:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (min-width: 1024px) {
+  .auth-modal {
+    margin-block: auto;
+    padding-block: var(--space-10);
+  }
+  .auth-lang-slot {
+    inset-block-start: calc(var(--space-6) + var(--safe-top, 0px));
+    inset-inline-end: calc(var(--space-6) + var(--auth-lang-safe-end));
+  }
+}
+@media (max-width: 600px) {
+  .login-page {
+    padding: 0 var(--space-4);
+  }
+  .auth-social {
+    grid-template-columns: 1fr;
+  }
+}
+.login-product { width: min(100%, var(--dialog-width-sm)); margin-bottom: var(--space-10); }
+.login-product .product-stage { height: 150px; }
+.auth-modal { position: relative; padding: var(--space-8); border-radius: var(--radius-dialog); background: var(--surface-raised); box-shadow: var(--shadow), var(--edge-highlight); }
+.login-page-with-product .auth-modal { isolation: isolate; background: transparent; box-shadow: none; }
+.login-page-with-product .auth-modal .ui-card-backplate { background: var(--surface-raised); box-shadow: var(--shadow), var(--edge-highlight); }
+@media (min-width: 1024px) {
+  .login-page { align-items: center; }
+  .login-page-with-product { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: safe center; align-items: start; gap: var(--space-10); padding: var(--space-10); }
+  .login-product { grid-area: 1 / 1; width: min(100%, 480px); justify-self: end; margin-bottom: 0; }
+  .login-product .product-layers { --mk-gap: var(--space-12); grid-template-rows: 328px auto auto; }
+  .login-product .product-stage { height: 205px; align-self: center; }
+  .login-product .product-layers[data-open] .product-stage { align-self: end; }
+  .login-product .product-layers[data-open] .product-layer { transform-style: preserve-3d; }
+  .login-product .product-layers[data-open] .product-layer span {
+    position: absolute;
+    inset: auto auto var(--space-3) var(--space-3);
+    transform: translateZ(var(--space-3)) rotateZ(42deg) rotateX(-56deg);
+    transform-origin: left center;
+  }
+  .auth-modal { margin-block: var(--space-10); }
+  .login-page-with-product .auth-modal { grid-area: 1 / 2; justify-self: start; margin-block: 0; }
+}
+@media (max-width: 600px) { .auth-modal { padding: var(--space-5); margin-block: var(--space-10); } }

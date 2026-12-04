@@ -1,0 +1,150 @@
+/* An outline control; its list floats on the opaque floating material, so small text keeps its contrast. */
+.app-select-trigger.app-select-trigger[data-app-select] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: max(var(--control-h), var(--select-min-height));
+  height: auto;
+  padding: var(--select-padding-block) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: var(--type-body) var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--transition-control),
+    background-color var(--transition-control),
+    box-shadow var(--transition-control);
+}
+.app-select-trigger.app-select-trigger[data-app-select] > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-select-trigger.app-select-trigger[data-app-select] > svg {
+  flex: none;
+  color: var(--text2);
+  transition: transform var(--transition-control);
+}
+.app-select-trigger.app-select-trigger[data-app-select][data-state="open"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 var(--space-1) var(--accent-bg);
+}
+.app-select-trigger.app-select-trigger[data-app-select][data-state="open"]
+  > svg {
+  transform: rotate(180deg);
+}
+.app-select-trigger.app-select-trigger[data-app-select]:hover:not(:disabled) {
+  border-color: var(--text3);
+}
+.app-select-trigger.app-select-trigger[data-app-select]:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.app-select-trigger.app-select-trigger[data-app-select]:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+.app-select-content {
+  z-index: var(--legacy-z-select);
+  min-width: max(var(--select-min-width), var(--radix-select-trigger-width));
+  max-width: min(var(--select-max-size), calc(100vw - var(--space-6)));
+  max-height: min(var(--select-max-size), var(--radix-select-content-available-height));
+  overflow: hidden;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-popover);
+  background: var(--float-solid);
+  color: var(--text);
+  box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+  font: var(--type-body) var(--font-sans);
+  transform-origin: top left;
+}
+.app-select-content[data-state="open"] {
+  animation: app-select-enter var(--mk-dur-2) var(--mk-ease-out);
+}
+.app-select-content[data-leaving] {
+  pointer-events: none;
+  animation: app-select-leave var(--mk-dur-1) var(--mk-ease-in) both;
+}
+.app-select-content[data-state="open"]:not([data-leaving]) .app-select-option {
+  animation: app-select-item-enter var(--mk-dur-2) var(--mk-ease-out) calc(var(--select-item-i) * var(--select-item-stagger)) backwards;
+}
+.app-select-viewport {
+  max-height: inherit;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.app-select-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(var(--control-h), var(--select-min-height));
+  gap: var(--space-3);
+  padding: var(--select-padding-block) var(--select-option-inset) var(--select-padding-block) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: default;
+  user-select: none;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.app-select-option:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.app-select-option[data-state="checked"] {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.app-select-option[data-highlighted]:not([data-state="checked"]) {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.app-select-option[data-disabled] {
+  opacity: var(--control-muted-opacity);
+  pointer-events: none;
+}
+.app-select-check {
+  display: inline-flex;
+  position: absolute;
+  right: var(--select-check-inset);
+  color: var(--accent);
+}
+.app-select-scroll {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--space-6);
+  color: var(--text2);
+  background: var(--float-solid);
+}
+@keyframes app-select-enter {
+  from { opacity: 0; translate: 0 var(--select-enter-y); scale: var(--select-enter-scale); }
+}
+@keyframes app-select-leave {
+  from { opacity: var(--select-leave-opacity); translate: var(--select-leave-translate); scale: var(--select-leave-scale); }
+  to { opacity: 0; translate: 0 var(--select-enter-y); scale: var(--select-enter-scale); }
+}
+@keyframes app-select-item-enter {
+  from { opacity: 0; translate: 0 var(--select-item-enter-y); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-select-content[data-state="open"],
+  .app-select-content[data-state="open"]:not([data-leaving]) .app-select-option {
+    animation: none;
+  }
+  .app-select-trigger.app-select-trigger[data-app-select],
+  .app-select-trigger.app-select-trigger[data-app-select] > svg {
+    transition: none;
+  }
+}
+
+.app-select-trigger.app-select-trigger[data-app-select]:active:not(:disabled) { background: var(--surface-pressed); }
+
+/* Page menus keep clearing legacy chrome until WP2 migrates the shell layers. */
+.ui-dialog .app-select-content { z-index: var(--z-dropdown); }

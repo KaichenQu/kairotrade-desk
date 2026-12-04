@@ -1,0 +1,56 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix web ci
+      - name: Verify Go
+        run: |
+          sh scripts/go.sh vet ./...
+          sh scripts/go.sh test -race ./...
+          sh scripts/go.sh run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - name: Verify frontend and maintenance code
+        run: |
+          npm run test:unit
+          npm --prefix web exec -- tsc --noEmit -p web
+          KAIRO_NATIVE_BUILD=1 npm run build
+          node scripts/check-bundle-vendors.mjs web/dist
+      - name: Verify accounting migrations
+        run: bash scripts/check-accounting.sh
+      - name: Verify browser flows
+        run: |
+          npx playwright install --with-deps chromium
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            npm run test:e2e:full -- --project=chromium
+          else
+            npm run test:smoke
+          fi

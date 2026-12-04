@@ -1,0 +1,96 @@
+/* ResearchAnswer renders on the desk, the journal and screenshot analysis as well as in research, so its rules load with it. */
+.rw-markdown {
+  white-space: normal;
+}
+.rw-markdown > * + * {
+  margin-top: var(--space-4);
+}
+.rw-markdown ul,
+.rw-markdown ol {
+  padding-left: 22px;
+}
+.rw-markdown ul {
+  list-style: disc;
+}
+.rw-markdown ol {
+  list-style: decimal;
+}
+.rw-markdown li + li {
+  margin-top: 7px;
+}
+.rw-markdown a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--accent);
+}
+.rw-markdown pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+.rw-markdown :not(pre) > code {
+  background: var(--panel2);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-sm);
+}
+.rw-markdown blockquote {
+  padding-left: 14px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text2);
+}
+.rw-answer-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.rw-answer-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.rw-answer-table th,
+.rw-answer-table td {
+  padding: 10px var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  min-width: 100px;
+}
+.rw-answer-table th {
+  color: var(--text3);
+  font: var(--type-caption) var(--font-sans);
+}
+.rw-answer-table tr:last-child td {
+  border-bottom: none;
+}
+.rw-answer-sections {
+  display: grid;
+  gap: var(--space-lg);
+}
+.rw-answer-sections > section {
+  min-width: 0;
+}
+.rw-answer-sections > section + section {
+  padding-top: var(--space-lg);
+  border-top: var(--hairline-width) solid var(--hairline);
+}
+.rw-answer-evidence {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.rw-answer-evidence > summary {
+  cursor: pointer;
+  min-height: 40px;
+  font-size: var(--text-sm);
+  color: var(--text2);
+}
+.rw-analysis-tools {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-5);
+}

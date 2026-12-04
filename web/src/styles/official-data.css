@@ -1,0 +1,280 @@
+.official-filings {
+  min-width: 0;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  font-family: var(--sans);
+}
+.official-filings { border: 1px solid var(--hairline); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.official-macro { padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.of-heading,
+.of-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.om-source {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: flex-end;
+  font-weight: var(--weight-medium);
+  color: var(--text2);
+  text-decoration: none;
+}
+.of-list a:hover {
+  color: var(--accent);
+}
+.of-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.official-research {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  color: var(--accent);
+  font: var(--type-caption) var(--font-sans);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+.official-research:hover {
+  text-decoration: underline;
+}
+.om-status {
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--text2);
+  white-space: nowrap;
+}
+.official-filings {
+  padding: var(--card-pad);
+  margin-bottom: var(--space-4);
+}
+.of-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.of-heading h2 {
+  margin: 0;
+  font: var(--type-section) var(--font-sans);
+  flex-wrap: wrap;
+}
+.of-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.of-list li + li {
+  border-top: var(--hairline-width) solid var(--hairline);
+}
+.of-list a,
+.of-record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  text-decoration: none;
+}
+.of-list svg {
+  flex: none;
+  color: var(--text2);
+}
+.of-name {
+  overflow-wrap: anywhere;
+}
+.of-form {
+  font-size: var(--text-xs);
+  color: var(--text2);
+  white-space: nowrap;
+}
+.of-list time {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text2);
+  font-size: var(--text-xs);
+}
+.of-empty {
+  margin: var(--space-3) 0 2px;
+  color: var(--text2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-prose);
+}
+.official-filings a:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
+}
+@media (max-width: 600px) {
+  .om-source {
+    margin-left: auto;
+  }
+  .official-filings {
+    padding: var(--space-4);
+  }
+  .of-list a,
+.of-record {
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 9px 0;
+  }
+  .of-list svg:first-child {
+    display: none;
+  }
+  .of-name {
+    font-size: var(--text-sm);
+  }
+}
+/* Macro strip: one row of hairline-separated cells on the card (label, value, period), whatever count /api/macro returns; phones scroll it sideways. */
+.official-macro {
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+.om-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-h);
+  margin-bottom: var(--space-3);
+}
+.om-head h2 {
+  margin: 0 auto 0 0;
+  font: var(--type-section) var(--font-sans);
+}
+.om-cells {
+  display: grid;
+  /* Cells share the row equally, but never below their own label or value, so nothing is cut with an ellipsis; the row scrolls instead. */
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--hairline-width) solid var(--hairline);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.om-cells::-webkit-scrollbar {
+  display: none;
+}
+.om-cells > li {
+  display: flex;
+  min-width: 0;
+}
+.om-cells > li + li {
+  border-inline-start: var(--hairline-width) solid var(--hairline);
+}
+.om-cell {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: var(--space-1) var(--space-2);
+  min-width: 112px;
+  padding: var(--space-3);
+  color: var(--text);
+}
+.om-cell h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text3);
+  font: var(--type-label) var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.om-value {
+  grid-column: 1 / -1;
+  font: var(--type-tile-num) var(--font-numeric);
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+.om-value > span {
+  margin-inline-start: 2px;
+  color: var(--text3);
+  font: var(--weight-regular) var(--text-xs) / var(--leading-snug) var(--font-sans);
+  letter-spacing: 0;
+}
+/* Up/down follow the reader's market colors from Settings (tokens.css data-market-colors). */
+.om-value[data-tone="bullish"] {
+  color: var(--up);
+}
+.om-value[data-tone="bearish"] {
+  color: var(--dn);
+}
+.om-cell[data-missing] .om-value {
+  color: var(--text3);
+}
+.om-cell time {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: center;
+  color: var(--text3);
+  font: var(--weight-regular) var(--text-2xs) / var(--leading-snug) var(--font-numeric);
+}
+.official-macro .official-research {
+  display: inline-grid;
+  place-items: center;
+  grid-column: 2;
+  grid-row: 3;
+  align-self: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  /* The whole cell is the hit area (::after), so the glyph drops the 44px minimum the standalone link keeps. */
+  min-height: 0;
+  margin-inline-end: calc(-1 * var(--space-1));
+  border-radius: var(--radius-control);
+  color: var(--text2);
+  text-decoration: none;
+}
+.official-macro .official-research::after {
+  /* The whole cell is the research target; the glyph only marks it. */
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.official-macro .official-research:hover,
+.om-cell:hover .official-research {
+  color: var(--accent);
+}
+.om-cell:has(.official-research):hover {
+  background: var(--surface-hover);
+}
+.official-macro .om-status {
+  color: var(--text3);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.official-macro .om-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  color: var(--text3);
+  font: var(--weight-medium) var(--text-xs) / var(--leading-snug) var(--font-sans);
+  text-decoration: none;
+}
+.official-macro .om-source:hover {
+  color: var(--accent);
+}
+.official-macro a:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+/* The research link's hit area is the whole cell, so the cell shows its focus. */
+.official-macro .official-research:focus-visible { outline: none; }
+.om-cell:has(.official-research:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-offset));
+}

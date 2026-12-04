@@ -1,0 +1,23 @@
+{
+  "definition": {
+    "version": 1,
+    "timeframe": "30m",
+    "params": {},
+    "series": [
+      {
+        "name": "unexpected",
+        "type": "number",
+        "expr": [
+          "ema",
+          "close",
+          14
+        ]
+      }
+    ],
+    "long": {
+      "entry": true,
+      "exit": false
+    }
+  },
+  "unsupported": []
+}

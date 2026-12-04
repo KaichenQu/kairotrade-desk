@@ -1,0 +1,36 @@
+{
+  "name": "kairotrade-desk",
+  "version": "1.0.0",
+  "license": "AGPL-3.0-only",
+  "description": "Chinese-first market research workspace with a Go backend",
+  "scripts": {
+    "cli": "sh scripts/kairo.sh",
+    "build:cli": "sh scripts/build-cli.sh",
+    "install:cli": "sh scripts/install-cli.sh",
+    "package:cli": "sh scripts/package-cli.sh",
+    "start": "sh scripts/start-go.sh",
+    "go": "sh scripts/go.sh",
+    "test:go": "sh scripts/go.sh test -race ./...",
+    "dev": "concurrently -n go,vite -c cyan,magenta \"NODE_ENV=development ALLOW_LOCAL_PREVIEW=true npm start\" \"npm:dev:ui\"",
+    "dev:ui": "cd web && npm run dev",
+    "build": "cd web && npm run build",
+    "test:unit": "node --test tests/unit/source-presentation.test.js tests/unit/css-tokens.test.js tests/unit/intraday-store.test.js tests/unit/sparkline.test.js tests/unit/analysis-chart.test.js tests/unit/api-json.test.js tests/unit/chart-cache.test.js tests/unit/indicators.test.js tests/unit/market-compare.test.js tests/unit/market-structure.test.js tests/unit/money.test.js tests/unit/option-gamma.test.js tests/unit/option-payoff.test.js tests/unit/price-action.test.js tests/unit/structure-words.test.js tests/unit/pwa-worker.test.js tests/unit/public-api-contract.test.js tests/unit/question-symbols.test.js tests/unit/redeem-code.test.js tests/unit/sse.test.js tests/unit/journal-stats.test.js tests/unit/agent-watch.test.js tests/unit/session-levels.test.js tests/unit/drawings.test.js tests/unit/ai-signals.test.js tests/unit/instrument-key.test.js tests/unit/chart-context.test.js tests/unit/futures-contracts.test.js tests/unit/intraday-signals.test.js tests/unit/market-events.test.js tests/unit/disclosure-format.test.js tests/unit/storage-keys.test.js tests/unit/error-copy.test.js tests/unit/i18n.test.js tests/unit/chart-analysis-prompt.test.js tests/unit/research-mentions.test.js tests/unit/research-markdown.test.js tests/unit/trade-plan.test.js tests/unit/sentiment-panel.test.js tests/unit/routes.test.js tests/unit/ui-primitives.test.js tests/unit/form4-polling.test.js tests/unit/symbol-lookup.test.js tests/unit/scan-ladder.test.js tests/unit/strategies.test.js tests/unit/public-model-ids.test.js",
+    "test:e2e": "npx playwright test",
+    "test": "npm run test:go && npm run test:unit",
+    "test:all": "npm test && npm run test:e2e",
+    "notes:sync": "sh scripts/notes.sh sync",
+    "notes:rebuild": "sh scripts/notes.sh rebuild",
+    "test:smoke": "KAIRO_SMOKE=1 playwright test",
+    "test:e2e:full": "KAIRO_E2E_TIER=full playwright test",
+    "test:python": "python3 -m unittest tests/unit/alpaca_check_test.py tests/unit/backup_test.py tests/unit/deployment_test.py tests/unit/holds_test.py tests/unit/migration_test.py tests/unit/publication_test.py",
+    "posttest:unit": "npm run test:python"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "concurrently": "^9.1.0"
+  },
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}

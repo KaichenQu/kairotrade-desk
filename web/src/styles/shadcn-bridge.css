@@ -1,0 +1,44 @@
+/* Maps Quiet Desk tokens (tokens.css) into Tailwind/shadcn theme variables.
+   tokens.css stays the single source of truth; everything here is `inline`
+   var() references so values flip automatically with [data-theme="dark"]. */
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--material-raised-solid);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--panel2);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--panel2);
+  --color-muted-foreground: var(--text2);
+  --color-accent: var(--accent-bg);
+  --color-accent-foreground: var(--accent-l);
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: var(--border-control);
+  --color-ring: var(--accent);
+
+  --color-chart-1: var(--accent);
+  --color-chart-2: var(--text3);
+  --color-chart-3: var(--up);
+  --color-chart-4: var(--dn);
+  --color-chart-5: var(--warn);
+
+  --color-up: var(--up);
+  --color-up-bg: var(--up-bg);
+  --color-dn: var(--dn);
+  --color-dn-bg: var(--dn-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-mentor: var(--accent);
+  --color-mentor-bg: var(--accent-bg);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}

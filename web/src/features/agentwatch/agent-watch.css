@@ -1,0 +1,75 @@
+/* Agent watch: everything sits on the canvas. Consensus leads the main column; the odds become the side column once the
+   column beside them still holds three source cards (until then they follow the consensus below it). */
+/* `clip`, not base.css's `hidden`: a hidden main is a scroll container, which pins the sticky odds column to it. */
+main.agent-watch { --aw-odds-width: 340px; display: block; padding-top: var(--space-6); overflow: clip; }
+.aw-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8) var(--space-10); align-items: start; }
+.aw-section { min-width: 0; }
+.aw-consensus { padding: var(--space-5); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow), inset 0 1px rgb(255 255 255 / .14); }
+.aw-odds-section { padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm), inset 0 1px rgb(255 255 255 / .12); }
+.aw-card { padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-xs), inset 0 1px rgb(255 255 255 / .1); }
+.aw-skeleton { padding: var(--space-5); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-sm); }
+@media (max-width: 600px) { .aw-consensus, .aw-odds-section, .aw-card { padding: var(--space-3); } }
+.aw-section > .ui-section > .ui-section-header h2 { font: var(--type-heading) var(--font-sans); }
+/* Frame 1288 = a page body of 1224: three --card-min sources with their two gaps (844), the 40 gap and --aw-odds-width. */
+@container frame (min-width: 1288px) {
+  /* The main column stops at --column-max and the odds column takes the rest. */
+  .aw-layout { grid-template-columns: minmax(0, var(--column-max)) minmax(var(--aw-odds-width), 1fr); }
+  .aw-consensus { grid-area: 1 / 1; }
+  .aw-sources { grid-area: 2 / 1; }
+  .aw-odds-section { grid-area: 1 / 2 / span 2; position: sticky; top: calc(var(--header-h, var(--chrome-height)) + var(--space-4)); max-height: calc(100dvh - var(--header-h, var(--chrome-height)) - var(--space-8)); overflow-y: auto; overscroll-behavior: contain; }
+}
+.agent-watch a, .aw-drawer a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit-min); min-width: var(--hit-min); color: var(--accent); text-decoration: none; }
+.aw-skeleton { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+.aw-skeleton > .ui-skeleton { --skeleton-h: var(--space-8); }
+.aw-skeleton > .ui-skeleton:nth-child(3n) { --skeleton-w: 60%; }
+
+/* Consensus uses the shared stacked table, with P&L as its lead figure. */
+.aw-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior: contain; }
+.aw-table-wrap:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+
+/* Odds: two across from 681 while they sit below the consensus, stacked once they are the side column. */
+.aw-odds { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-8); }
+@media (min-width: 681px) { .aw-odds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container frame (min-width: 1288px) { .aw-odds { grid-template-columns: minmax(0, 1fr); } }
+.aw-odds-group, .aw-card { min-width: 0; }
+.aw-odds-group > .ui-section, .aw-card > .ui-section { display: flex; flex-direction: column; min-width: 0; }
+.aw-odds-group .ui-section-header, .aw-card .ui-section-header { min-height: var(--control-h); margin-bottom: var(--space-1); }
+.aw-odds-group .ui-section-header h2, .aw-card .ui-section-header h2 { min-width: 0; font: var(--type-section) var(--font-sans); overflow-wrap: anywhere; }
+.aw-event-title { margin-bottom: var(--space-2); color: var(--text2); font: var(--type-caption) var(--font-sans); overflow-wrap: anywhere; }
+.aw-odds-group ul, .aw-card ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.aw-odds-group li, .aw-card li { min-height: var(--space-12); border-bottom: var(--hairline-width) solid var(--hairline); }
+.aw-odds-group li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--space-12), 30%) auto; gap: var(--space-3); align-items: center; }
+.aw-odds-name, .aw-card-agent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aw-bar { height: var(--space-1); overflow: hidden; background: var(--surface-field); border-radius: var(--radius-pill); }
+.aw-bar > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.aw-odds-value, .aw-count { font: var(--type-row-num) var(--font-numeric); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-numeric); text-align: right; white-space: nowrap; }
+.aw-odds-value { min-width: 6ch; }
+.aw-count { color: var(--text); }
+
+.aw-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); color: var(--text3); font: var(--type-caption) var(--font-sans); }
+
+/* Sources: as many --card-min columns as the main column holds (one on phones), at most three while the column is the
+   whole page, which is what it holds beside the odds; so a wider window never shows fewer per row. */
+.aw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(min(100%, var(--card-min)), (100% - 2 * var(--space-8)) / 3), 1fr)); gap: var(--space-8) var(--space-8); }
+@container frame (min-width: 1288px) { .aw-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); } }
+.aw-card.is-disabled :is(h2, li, .aw-count) { color: var(--text2); }
+.aw-card-failure { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.aw-card li { display: flex; align-items: center; gap: var(--space-3); }
+.aw-card-agent { flex: 1; min-width: 0; }
+.aw-card-value { display: inline-flex; gap: var(--space-2); color: var(--text); font: var(--type-row-num) var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aw-quote-button { flex: none; color: var(--text2); }
+@media (pointer: coarse) { .aw-quote-button { width: var(--hit-min); min-height: var(--hit-min); } }
+
+/* Quote drawer: a floating layer, unchanged behaviour. */
+.aw-drawer .ui-dialog-body { display: flex; flex-direction: column; gap: var(--space-4); }
+.aw-drawer .ui-dialog-header h2 { min-width: 0; overflow-wrap: anywhere; }
+.aw-drawer dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.aw-drawer dt { color: var(--text2); }
+.aw-drawer dd { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; overflow-wrap: anywhere; }
+.aw-drawer blockquote { margin: 0; padding: 0 0 0 var(--space-4); border-left: 2px solid var(--hairline-strong); line-height: var(--leading-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.aw-symbol { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); font: var(--type-row-symbol) var(--font-sans); }
+.aw-symbol > .wl-company-logo { flex: none; width: var(--space-6); height: var(--space-6); }
+.aw-symbol > .wl-company-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.aw-pnl { font: var(--weight-semibold) var(--text-17) / 24px var(--font-numeric); }
+@media (min-width: 600px) { .aw-table-wrap .ui-table :is(th, td):first-child { position: static; background: transparent; } }

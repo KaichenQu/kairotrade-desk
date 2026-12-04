@@ -1,0 +1,430 @@
+.ui-visually-hidden {
+  position: absolute; width: var(--visually-hidden-size); height: var(--visually-hidden-size);
+  padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.ui-page-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--section-gap); }
+.ui-page-header h1 { min-width: 0; margin: 0; color: var(--text); font: var(--type-title) var(--font-sans); letter-spacing: var(--tracking-display); text-wrap: balance; }
+/* Views directly under the title; one line that scrolls sideways (Tabs), never the page. */
+.ui-page-tabs { flex-basis: 100%; min-width: 0; margin-top: calc(-1 * var(--space-1)); border-bottom: var(--hairline-width) solid var(--hairline); }
+.ui-tabs { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ui-tabs::-webkit-scrollbar { display: none; }
+.ui-tabs > .ui-segmented { display: flex; width: max-content; }
+.ui-tabs .ui-segmented button { white-space: nowrap; }
+.ui-page-actions, .ui-section-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
+.ui-page-meta { flex-basis: 100%; color: var(--text2); font: var(--type-caption) var(--font-sans); }
+.ui-page-primary { order: 1; display: flex; flex: none; align-items: center; gap: var(--space-2); margin-left: auto; }
+.ui-page-actions + .ui-page-primary { margin-left: 0; }
+:is(.ui-page-tabs, .ui-page-meta) { order: 2; }
+.ui-section { min-width: 0; }
+.ui-section-card { background: var(--panel); border: 0; border-radius: var(--radius-card); padding: var(--card-pad); box-shadow: var(--shadow-xs), var(--edge-highlight); }
+/* A group inside a dialog or card: a well, never a card in a card. */
+.ui-well { background: var(--panel2); border-radius: var(--radius-lg); padding: var(--space-4); }
+.ui-section-plain { border-top: var(--hairline-width) solid var(--hairline); }
+/* A region on the canvas: no fill, no radius; 32 px above its heading, 12 below, a hairline only when divided. */
+.ui-section-region + .ui-section-region { margin-top: var(--section-above); }
+.ui-section-region[data-divided] { padding-top: var(--section-above); border-top: var(--hairline-width) solid var(--hairline); }
+.ui-section-region > .ui-section-header { margin-bottom: var(--section-below); }
+.ui-section-region > .ui-section-header h2, .ui-section-heading h2 { font: var(--type-heading) var(--font-sans); }
+.ui-section-heading { margin: var(--section-above) 0 var(--section-below); }
+.ui-section-header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: var(--control-h); margin-bottom: var(--space-3); }
+.ui-section-header h2 { margin: 0; color: var(--text); font: var(--type-section) var(--font-sans); text-wrap: balance; }
+.ui-dialog {
+  --dialog-width: var(--dialog-width-md);
+  position: fixed; inset: 0; margin: auto;
+  width: min(var(--dialog-width), calc(100% - var(--space-8)));
+  max-width: none; max-height: calc(100dvh - var(--space-8));
+  padding: 0; border: 0; border-radius: var(--radius-dialog);
+  background: var(--surface-overlay); color: var(--text); box-shadow: var(--elev-dialog), var(--edge-highlight);
+  font: var(--type-body) var(--font-sans); overflow: hidden;
+  opacity: 0; transform: translateY(var(--dialog-enter-y)) scale(var(--dialog-enter-scale));
+  transition: opacity var(--dur-dialog-out) var(--mk-ease-in), transform var(--dur-dialog-out) var(--mk-ease-in), display var(--dur-dialog-out) allow-discrete, overlay var(--dur-dialog-out) allow-discrete;
+}
+.ui-dialog[open] { display: flex; flex-direction: column; opacity: 1; transform: none; transition-duration: var(--dur-dialog-in); transition-timing-function: var(--mk-ease-out); }
+:root[data-theme="dark"] .ui-dialog { --text3: var(--text2); --text-muted: var(--text3); }
+/* The plans' transparent pricing grid uses the card surface in both themes. */
+.ui-dialog.plans-dialog { background: var(--surface-card); }
+.ui-dialog[data-size="sm"] { --dialog-width: var(--dialog-width-sm); --dialog-pad: var(--space-5); }
+.ui-dialog[data-size="lg"] { --dialog-width: var(--dialog-width-lg); }
+.ui-dialog[data-size="xl"] { --dialog-width: var(--dialog-width-xl); }
+.ui-dialog::backdrop { background: var(--scrim); opacity: 0; transition: opacity var(--dur-dialog-out) linear, display var(--dur-dialog-out) allow-discrete, overlay var(--dur-dialog-out) allow-discrete; }
+.ui-dialog[open]::backdrop { opacity: 1; transition-duration: var(--dur-dialog-in); }
+/* The browser may still paint the closed dialog and scrim during their top-layer exit. */
+.ui-dialog:not([open]), .ui-dialog:not([open])::backdrop { pointer-events: none; }
+.ui-dialog-header { display: flex; flex: none; align-items: center; gap: var(--space-3); padding: var(--dialog-pad, var(--space-6)); padding-bottom: var(--space-3); }
+.ui-dialog-header h2 { margin: 0; color: var(--text); font: var(--type-dialog-title) var(--font-sans); }
+.ui-dialog-close { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--control-h); height: var(--control-h); margin-left: auto; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text2); cursor: pointer; }
+.ui-dialog-close svg { width: var(--space-5); height: var(--space-5); }
+.ui-dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--dialog-pad, var(--space-6)) var(--dialog-pad, var(--space-6)); }
+.ui-dialog-footer { display: flex; flex: none; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); position: sticky; bottom: 0; padding: var(--space-4) var(--dialog-pad, var(--space-6)); background: var(--surface-overlay); border-top: var(--hairline-width) solid var(--hairline); }
+.ui-dialog-body p { margin: 0; }
+:root:has(.ui-dialog[open]) .workspace-content { overflow: hidden; }
+.ui-drawer { inset: 0 0 0 auto; margin: 0; width: min(var(--drawer-width), 100%); height: 100dvh; max-height: none; border-radius: 0; transform: translateX(var(--drawer-enter-x)); transition-duration: var(--dur-drawer-out); }
+.ui-drawer[open] { transition-duration: var(--dur-drawer-in); }
+.ui-drawer .ui-dialog-body { flex: 1; }
+@starting-style {
+  .ui-dialog[open] { opacity: 0; transform: translateY(var(--dialog-enter-y)) scale(var(--dialog-enter-scale)); }
+  .ui-drawer[open] { transform: translateX(var(--drawer-enter-x)); }
+  .ui-dialog[open]::backdrop { opacity: 0; }
+}
+.ui-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: max(var(--control-h-default), var(--hit-min)); padding: 0 var(--space-4);
+  border: var(--hairline-width) solid transparent; border-radius: var(--radius-control);
+  font: var(--type-body) var(--font-sans); font-weight: var(--weight-medium); white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+}
+/* One primary recipe; secondary (outline) is a hairline edge on no fill; ghost is text only. */
+.ui-button-default { background: var(--primary); color: var(--primary-fg); }
+.ui-button-danger { background: var(--danger); color: var(--panel); }
+.ui-button-outline { background: transparent; border-color: var(--border-strong); color: var(--text); }
+.ui-well .ui-button-outline { background: var(--seg-thumb); }
+.ui-button-ghost { background: transparent; color: var(--text); }
+.ui-button-sm { min-height: max(var(--space-8), var(--hit-min)); padding-inline: var(--space-3); font: var(--type-caption) var(--font-sans); font-weight: var(--weight-medium); }
+.ui-button-icon { width: var(--control-h); min-height: var(--control-h); padding: 0; }
+.ui-button svg { pointer-events: none; flex-shrink: 0; }
+.ui-button:disabled, .ui-dialog-close:disabled { opacity: var(--control-disabled-opacity); cursor: not-allowed; }
+.ui-button:not([data-mk]):active:not(:disabled), .ui-segmented button:active { transform: scale(.97); }
+.ui-button-ghost:active:not(:disabled), .ui-dialog-close:active:not(:disabled), .ui-segmented button:not([aria-pressed="true"], [aria-selected="true"]):active { background: var(--surface-pressed); color: var(--text); }
+.ui-button-outline:active:not(:disabled) { background: var(--surface-pressed); }
+.ui-button:focus-visible, .ui-dialog-close:focus-visible, .ui-segmented button:focus-visible, .ui-state-line button:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.ui-spinner { width: var(--spinner-size); height: var(--spinner-size); border: var(--spinner-stroke) solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: ui-spin var(--dur-spinner) linear infinite; }
+@keyframes ui-spin { to { transform: rotate(1turn); } }
+.redeem-submit { position: relative; --control-disabled-opacity: 1; --mk-success: var(--redeem-feedback-success, var(--success)); }
+.redeem-submit[aria-busy="true"] > .ui-spinner { position: absolute; }
+.redeem-submit:has(> .ui-spinner) > span:last-child { opacity: 0; }
+.redeem[data-done] { grid-template-columns: minmax(0, 1fr) auto; }
+.redeem[data-done] .redeem-submit { grid-area: 1 / 2; }
+.redeem[data-done] .redeem-msg.redeem-ok { grid-area: 1 / 1; }
+.redeem .redeem-error[aria-hidden="true"] { visibility: hidden; }
+/* Placeholder shaped like the content it stands for; never holds a figure. The region around it carries aria-busy. */
+.ui-skeleton { position: relative; display: block; overflow: hidden; width: var(--skeleton-w, 100%); height: var(--skeleton-h, var(--space-4)); border-radius: var(--skeleton-r, var(--radius-xs)); background: var(--surface-hover); }
+.ui-skeleton::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--surface-hover), transparent);
+  translate: 100% 0;
+  animation: ui-skeleton-sweep var(--dur-skeleton-sweep) linear 1;
+}
+@keyframes ui-skeleton-sweep { from { translate: -100% 0; } to { translate: 100% 0; } }
+.ui-skeleton-reveal, .ui-stat-value { animation: ui-skeleton-reveal var(--mk-dur-3) linear; }
+@keyframes ui-skeleton-reveal { from { opacity: 0; } to { opacity: 1; } }
+/* Toggle group (default): no track, the pressed item takes the field fill. Tabs: text with an underline under the pressed one. */
+.ui-segmented { display: inline-flex; align-items: center; gap: calc(var(--space-1) / 2); }
+.ui-segmented button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-h); min-width: var(--hit-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text2); font: var(--type-body) var(--font-sans); cursor: pointer; transition: color var(--transition-control), background-color var(--transition-control), transform var(--dur-micro) var(--ease-out); }
+.ui-segmented[data-size="sm"] button { font: var(--type-caption) var(--font-sans); }
+.ui-segmented button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--surface-field); color: var(--text); font-weight: var(--weight-semibold); }
+.ui-well .ui-segmented button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--seg-thumb); }
+.ui-segmented[data-variant="tabs"] { gap: var(--space-4); }
+.ui-segmented[data-variant="tabs"] button { padding: 0; border-radius: var(--radius-xs); }
+.ui-segmented[data-variant="tabs"] button:is([aria-pressed="true"], [aria-selected="true"]) { background: transparent; }
+/* Route tabs (TabLinks): the same tabs as links; NavLink marks the current route with aria-current. */
+.ui-segmented[data-variant="tabs"] a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-h); min-width: var(--hit-min); border-radius: var(--radius-xs); color: var(--text2); font: var(--type-body) var(--font-sans); text-decoration: none; transition: color var(--transition-control); }
+.ui-segmented[data-variant="tabs"] a[aria-current="page"] { color: var(--text); font-weight: var(--weight-semibold); }
+.ui-segmented[data-variant="tabs"] a:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.ui-segmented[data-variant="tabs"] :is(button, a)::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: var(--radius-pill); background: var(--text); transform: scaleX(0); transition: transform var(--dur-fast) var(--ease-out); }
+.ui-segmented[data-variant="tabs"] :is(button:is([aria-pressed="true"], [aria-selected="true"]), a[aria-current="page"])::after { transform: scaleX(1); }
+.ui-state-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); font: var(--type-body) var(--font-sans); color: var(--text3); }
+/* --text3 drops under 4.5:1 on a --panel2 well (docs/design/system.md §1). */
+.ui-well .ui-state-line { color: var(--text2); }
+.ui-state-error { color: var(--danger); }
+.ui-state-line button { min-height: var(--control-h); border: 0; border-radius: var(--radius-control); padding: 0 var(--space-2); background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+.ui-state-loading { visibility: hidden; animation: ui-loading-reveal var(--dur-fade) var(--ease-out) var(--dur-loading-delay) forwards; }
+.ui-state-loading[data-ready] { visibility: visible; }
+@keyframes ui-loading-reveal { from { opacity: 0; } to { opacity: 1; visibility: visible; } }
+@media (hover: hover) and (pointer: fine) {
+  .ui-button-default:hover:not(:disabled) { background: var(--primary-hover); }
+  .ui-button-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, var(--text)); }
+  .ui-button-outline:hover:not(:disabled) { background: var(--surface-hover); }
+  .ui-well .ui-button-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 5%, var(--seg-thumb)); }
+  .ui-segmented[data-variant="tabs"] button:not([aria-pressed="true"], [aria-selected="true"]):hover { background: transparent; color: var(--text); }
+  .ui-segmented[data-variant="tabs"] a:not([aria-current="page"]):hover { color: var(--text); }
+  .ui-button-ghost:hover:not(:disabled), .ui-dialog-close:hover:not(:disabled), .ui-segmented button:not([aria-pressed="true"], [aria-selected="true"]):hover, .ui-state-line button:hover, .ui-table tbody tr:hover { background: var(--surface-hover); }
+}
+@media (max-width: 767px) {
+  /* Actions take their own row under the title; the primary action keeps the title row's end down to 600. */
+  .ui-page-actions { order: 2; flex-basis: 100%; margin-left: 0; }
+  .ui-page-actions + .ui-page-primary { margin-left: auto; }
+  :is(.ui-page-tabs, .ui-page-meta) { order: 3; }
+}
+@media (max-width: 600px) {
+  .ui-dialog { inset: auto 0 0; width: 100%; max-height: var(--sheet-max-height); margin: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
+  .ui-dialog[data-size="xl"] { inset: 0; height: 100dvh; max-height: none; border-radius: 0; }
+  .ui-drawer { inset: 0; width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
+  /* Bottom-sheet drag handle: Dialog.tsx owns the gesture, these rules own its resting and moving states. */
+  .ui-dialog:not([data-size="xl"]):not(.ui-drawer) .ui-dialog-header { position: relative; touch-action: none; user-select: none; }
+  .ui-dialog:not([data-size="xl"]):not(.ui-drawer) .ui-dialog-header::before { content: ""; position: absolute; top: var(--space-2); left: 50%; width: var(--space-8); height: var(--space-1); border-radius: var(--radius-pill); background: var(--hairline-strong); translate: -50% 0; }
+  .ui-dialog[data-dragging], .ui-dialog[data-dragging]::backdrop { transition: none; }
+  .ui-dialog[data-dragging]::backdrop { opacity: var(--sheet-progress, 1); }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .ui-dialog[open][data-releasing] { transition-property: transform; transition-duration: var(--dur-spring-sheet); transition-timing-function: var(--ease-spring); }
+}
+@supports not (transition-behavior: allow-discrete) {
+  .ui-dialog[open] { animation: ui-dialog-enter var(--dur-dialog-in) var(--ease-out); }
+  .ui-drawer[open] { animation: ui-drawer-enter var(--dur-drawer-in) var(--ease-out); }
+}
+@keyframes ui-dialog-enter { from { opacity: 0; transform: translateY(var(--dialog-enter-y)) scale(var(--dialog-enter-scale)); } to { opacity: 1; transform: none; } }
+@keyframes ui-drawer-enter { from { opacity: 0; transform: translateX(var(--drawer-enter-x)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner, .ui-skeleton-reveal, .ui-stat-value { animation: none; }
+  .ui-skeleton::after { content: none; }
+  .ui-segmented[data-variant="tabs"] :is(button, a)::after { transition: none; }
+  .ui-button:active:not(:disabled), .ui-segmented button:active { transform: none; }
+  .ui-dialog, .ui-dialog[open], .ui-dialog::backdrop, .ui-dialog[open]::backdrop { animation: none; transition: none; }
+  .ui-dialog { transform: none; }
+  .ui-state-loading { animation-duration: var(--dur-fade); }
+  @starting-style { .ui-dialog[open], .ui-drawer[open] { transform: none; } }
+}
+
+/* Shared control classes (design-system §4): call sites adopt them page by page. */
+.ui-input {
+  min-height: var(--control-h); padding: 0 var(--space-3);
+  border: 1px solid var(--border-control); border-radius: var(--radius-control);
+  background: var(--panel); color: var(--text); font: var(--type-body) var(--font-sans);
+}
+.ui-input::placeholder { color: var(--text3); }
+.ui-input:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.ui-input[aria-invalid="true"] { border-color: var(--danger); }
+.ui-input:disabled { opacity: var(--control-disabled-opacity); cursor: not-allowed; }
+@media (pointer: coarse) { .ui-input { font-size: var(--text-lg); } }
+.ui-badge {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2);
+  border-radius: var(--radius-sm); background: var(--panel2); color: var(--text2);
+  font: var(--type-caption) var(--font-sans); white-space: nowrap;
+}
+.ui-badge[data-tone="up"] { color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--panel)); }
+.ui-badge[data-tone="down"] { color: var(--dn); background: color-mix(in srgb, var(--dn) 12%, var(--panel)); }
+.ui-badge[data-tone="warn"] { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
+.ui-badge[data-tone="danger"] { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--panel)); }
+.ui-badge[data-tone="accent"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.ui-table { width: 100%; border-collapse: collapse; font: var(--type-body) var(--font-sans); }
+.ui-table th { height: var(--space-8); padding: 0 var(--space-3); border-bottom: var(--hairline-width) solid var(--hairline); color: var(--text3); font: var(--type-caption) var(--font-sans); text-align: start; white-space: nowrap; }
+.ui-table td { height: var(--row-h); padding: 0 var(--space-3); border-bottom: var(--hairline-width) solid var(--hairline); }
+.ui-table[data-density="dense"] td { height: var(--control-h-default); }
+.ui-table tbody tr:last-child td { border-bottom: 0; }
+.ui-table :is(th, td)[data-numeric] { text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 60rem) {
+  .ui-table :is(th, td):first-child { position: sticky; left: 0; z-index: var(--z-raised); background: var(--panel); }
+}
+/* Stacked rows: below the width the caller names in data-stack ("600" or "768"), each row wraps into lines of labelled
+   cells (td data-label), first cell on its own line; the <table> markup and its header cells stay for assistive tech. */
+@media (max-width: 600px) {
+  .ui-table[data-stack="600"] thead { position: absolute; width: var(--visually-hidden-size); height: var(--visually-hidden-size); overflow: hidden; clip-path: inset(50%); }
+  .ui-table[data-stack="600"] tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-bottom: var(--hairline-width) solid var(--hairline); }
+  .ui-table[data-stack="600"] tbody tr:last-child { border-bottom: 0; }
+  .ui-table[data-stack="600"] td { position: static; height: auto; padding: 0; border: 0; background: none; }
+  .ui-table[data-stack="600"] td:first-child { flex-basis: 100%; font-weight: var(--weight-semibold); }
+  .ui-table[data-stack="600"] td[data-label]::before { content: attr(data-label) " "; color: var(--text3); font: var(--type-caption) var(--font-sans); }
+}
+@media (max-width: 767px) {
+  .ui-table[data-stack="768"] thead { position: absolute; width: var(--visually-hidden-size); height: var(--visually-hidden-size); overflow: hidden; clip-path: inset(50%); }
+  .ui-table[data-stack="768"] tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-bottom: var(--hairline-width) solid var(--hairline); }
+  .ui-table[data-stack="768"] tbody tr:last-child { border-bottom: 0; }
+  .ui-table[data-stack="768"] td { position: static; height: auto; padding: 0; border: 0; background: none; }
+  .ui-table[data-stack="768"] td:first-child { flex-basis: 100%; font-weight: var(--weight-semibold); }
+  .ui-table[data-stack="768"] td[data-label]::before { content: attr(data-label) " "; color: var(--text3); font: var(--type-caption) var(--font-sans); }
+}
+/* A <summary> whose own rule drops the native marker: a trailing chevron that turns when open. */
+.ui-disclosure { list-style: none; cursor: pointer; border-radius: var(--radius-xs); }
+.ui-disclosure::-webkit-details-marker { display: none; }
+.ui-disclosure > svg:last-child { flex: none; margin-left: auto; transition: transform var(--dur-normal); }
+details[open] > .ui-disclosure > svg:last-child { transform: rotate(180deg); }
+.ui-disclosure:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+/* Set by useMoreEnd (lib/moreEnd.ts) while a sideways scroll box has more to its right: the last 48px of the box fade. */
+[data-more-end] { mask-image: linear-gradient(to right, var(--text) calc(100% - var(--space-12)), transparent); }
+.ui-tabs[data-more-end]:has(:focus-visible) { mask-image: none; }
+.ui-tabs > .ui-segmented[data-variant="tabs"] :is(button, a):focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
+
+/* ── Stat tiles: a large tabular figure, a small label, the change, a real sparkline when there is one ── */
+/* Below 1024 the grid has six tracks so a short last row can share its width: no row ever ends with an empty cell. */
+.ui-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; }
+.ui-stats > * { grid-column: span 3; }
+.ui-stat {
+  display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4);
+  /* Hairlines on the left and top; the grid's overflow clips the ones on its outer edge. */
+  box-shadow: calc(-1 * var(--hairline-width)) 0 0 var(--hairline), 0 calc(-1 * var(--hairline-width)) 0 var(--hairline);
+  color: var(--text); text-decoration: none;
+}
+.ui-stat-label { overflow: hidden; color: var(--text2); font: var(--type-label) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+/* A phone's stat tiles are too narrow for the longer labels (样本买卖笔数) on one line, so a label wraps; its row takes the
+   tile's spare height, so the values in one row of tiles stay on one line. */
+@media (max-width: 599px) {
+  .ui-stat-label { white-space: normal; }
+  /* The tiles of one row share their row tracks (label, value, change, spark, status), so a wrapped label moves every
+     value in that row alike. A loading tile keeps its own rows, so its min-height still holds the row until the data
+     lands. An engine without subgrid keeps each tile's own rows. */
+  @supports (grid-template-rows: subgrid) {
+    .ui-stats > .ui-stat { grid-row: span 5; }
+    .ui-stats > .ui-stat:not([aria-busy="true"]) { grid-template-rows: subgrid; }
+  }
+}
+.ui-stat-value { overflow: hidden; font: var(--type-tile-num) var(--font-numeric); letter-spacing: var(--tracking-display); text-overflow: ellipsis; white-space: nowrap; }
+.ui-stat-change { color: var(--text2); font: var(--type-caption) var(--font-numeric); }
+.ui-stat-change[data-direction="up"] { color: var(--up); }
+.ui-stat-change[data-direction="down"] { color: var(--dn); }
+.ui-stat-spark { display: block; min-width: 0; height: var(--space-8); }
+a.ui-stat:focus-visible, .ui-list-body:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+/* No tile passes --card-max at any width: a tile alone in its row stops there, and from 1024 every track does. */
+/* Two across below 600; three tiles stay one row of three; another odd last tile takes the row. */
+@media (max-width: 599.98px) {
+  .ui-stats > :nth-child(odd):last-child { grid-column: 1 / -1; max-width: var(--card-max); }
+  .ui-stats > :first-child:nth-last-child(3), .ui-stats > :first-child:nth-last-child(3) ~ * { grid-column: span 2; }
+}
+/* Three across from 600: a last row of two splits it, and a last row of one becomes two rows of two (four tiles are
+   2 × 2); a single tile takes the row. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .ui-stats > * { grid-column: span 2; }
+  .ui-stats > :only-child { grid-column: 1 / -1; max-width: var(--card-max); }
+  .ui-stats > :nth-child(3n + 1):nth-last-child(2), .ui-stats > :nth-child(3n + 2):last-child,
+  .ui-stats > :nth-child(3n + 1):nth-last-child(4), .ui-stats > :nth-child(3n + 1):nth-last-child(4) ~ * { grid-column: span 3; }
+}
+/* One row from 1024, whatever the count. */
+@media (min-width: 1024px) { .ui-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--card-max)); } .ui-stats > * { grid-column: auto; } }
+
+/* ── Lists: borderless rows, one hairline between them; the figure that matters is the heaviest thing in the row ── */
+.ui-list { margin: 0; padding: 0; list-style: none; }
+.ui-list-row + .ui-list-row { border-top: var(--hairline-width) solid var(--hairline); }
+.ui-list-body {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--row-h); padding: var(--space-2) 0;
+  border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text); font: var(--type-body) var(--font-sans);
+  text-align: start; text-decoration: none;
+}
+button.ui-list-body { cursor: pointer; }
+.ui-list-leading { display: inline-flex; flex: none; }
+.ui-list-text { display: flex; flex: 1; align-items: baseline; gap: var(--space-3); min-width: 0; }
+.ui-list-title { flex: none; max-width: 100%; overflow: hidden; font: var(--type-list-title) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-list-subtitle { min-width: 0; overflow: hidden; color: var(--text2); font: var(--type-label) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-list-figures { display: flex; flex: none; align-items: baseline; gap: var(--space-3); text-align: end; }
+.ui-list-trailing { font: var(--type-row-num) var(--font-numeric); font-weight: var(--weight-semibold); }
+.ui-list-meta { color: var(--text2); font: var(--type-caption) var(--font-numeric); }
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button).ui-list-body:hover { background: var(--surface-hover); }
+}
+@media (max-width: 599px) {
+  .ui-page-header .ui-page-primary { flex-basis: 100%; margin-left: 0; }
+  .ui-list-text, .ui-list-figures { flex-direction: column; gap: 0; }
+  .ui-list-text { align-items: flex-start; }
+  .ui-list-figures { align-items: flex-end; }
+}
+
+/* ── Inspector: a right column from 1180, a bottom sheet with a grabber below; the element scrolls in both ── */
+.ui-inspector { --inspector-peek: calc(var(--hit-min) + var(--row-h) + var(--tabbar-clearance)); overflow-y: auto; overscroll-behavior: contain; }
+.ui-inspector-section + .ui-inspector-section { border-top: var(--hairline-width) solid var(--hairline); }
+.ui-inspector-head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row-h); padding: 0 var(--space-4); font: var(--type-heading) var(--font-sans); }
+.ui-inspector-body { padding: 0 var(--space-4) var(--space-4); }
+.ui-inspector-grabber { display: none; }
+@media (min-width: 1180px) {
+  /* Its grid track sets the width: --inspector-width, or more where the page lets the side column grow. */
+  .ui-inspector { position: sticky; top: var(--header-h); max-height: calc(100dvh - var(--header-h)); }
+}
+@media (max-width: 1179px) {
+  .ui-inspector {
+    position: fixed; inset: auto 0 0; z-index: var(--z-sticky); max-height: 70dvh; padding-bottom: var(--tabbar-clearance);
+    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+    background: var(--float-tint); -webkit-backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate)); backdrop-filter: blur(var(--float-blur)) saturate(var(--float-saturate));
+    box-shadow: 0 0 0 var(--hairline-width) var(--float-edge), var(--float-shadow);
+    transform: translateY(calc(100% - var(--inspector-peek)));
+    transition: transform var(--dur-spring-sheet) var(--ease-spring);
+  }
+  .ui-inspector[data-open] { transform: none; }
+  .ui-inspector-grabber {
+    position: sticky; top: 0; z-index: var(--z-raised); display: block; width: 100%; height: var(--hit-min); padding: 0; border: 0;
+    background: transparent; cursor: grab; touch-action: none;
+  }
+  .ui-inspector-grabber::before { content: ""; position: absolute; top: 50%; left: 50%; width: var(--space-8); height: var(--space-1); border-radius: var(--radius-pill); background: var(--hairline-strong); translate: -50% -50%; }
+  .ui-inspector-grabber:focus-visible { outline: var(--focus-outline); outline-offset: calc(-1 * var(--focus-offset)); }
+}
+@media (max-width: 1179px) and (prefers-reduced-motion: reduce) {
+  .ui-inspector { transition: opacity var(--dur-fade) var(--ease-out); }
+}
+@media (max-width: 1179px) and (prefers-reduced-transparency: reduce), (max-width: 1179px) and (prefers-contrast: more) {
+  .ui-inspector { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── Composer dock (/research): sticks to the bottom of the content column, above the tab bar below 1024 ── */
+.ui-composer-dock {
+  position: sticky; bottom: max(calc(var(--space-4) + env(safe-area-inset-bottom)), var(--tabbar-clearance)); z-index: var(--z-sticky);
+  width: 100%; max-width: var(--dock-max); margin: var(--space-4) auto 0; padding: var(--space-2); border-radius: var(--radius-dialog);
+}
+
+/* ── Secondary page frame: one page edge for the routes without their own shell frame; it also isolates PageHeader
+   from the legacy global header rule. Loaded before the page stylesheets in this layer, so their rules still win ties. ── */
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) .ui-page-header { align-items: flex-start; }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) { display: block; flex: none; width: 100%; min-width: 0; margin: 0; padding: var(--page-pad-top) var(--space-gutter) var(--space-10); color: var(--text); font: var(--type-body) var(--font-sans); }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) :is(.ui-page-header, .ui-section-header, .ui-dialog-header) { height: auto; border: 0; background: transparent; }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) :is(.ui-page-header, .ui-section-header) { padding: 0; }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) .ui-page-actions { min-width: 0; max-width: 100%; }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) :is(.ui-button, .ui-segmented button, input, textarea, a, summary, [tabindex]):focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+:is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) :is(button, a, summary, [tabindex]) { scroll-margin-top: calc(var(--chrome-height) + var(--space-2)); }
+@media (max-width: 600px) { :is(.tp-page, .disclosure-research, .agent-watch, .journal-page, .pa-methods, .scan-page, .strategy-page) { padding: var(--page-pad-top) var(--space-gutter) var(--space-8); } }
+:is(.tp-page, .journal-page) { background: var(--bg); }
+:is(.tp-page, .journal-page) > .ui-page-header { margin-bottom: var(--space-4); }
+/* List and table pages without an inspector (/strategies, Scan) cap their content column at the reading width below
+   1280, left-aligned under the page header; from 1280 they fill the frame with their own wide structure (strategies.css). */
+.ui-page-list { max-width: calc(var(--page-max-reading) + 2 * var(--space-gutter)); }
+@media (min-width: 1280px) { .ui-page-list { max-width: none; } }
+
+.ui-accordion-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--mk-dur-2) var(--mk-ease-io); }
+.ui-accordion-panel > div { min-height: 0; overflow: hidden; }
+.ui-accordion[data-open] > .ui-accordion-panel { grid-template-rows: 1fr; transition-duration: var(--mk-dur-3); }
+
+.ui-motion-number { display: inline-flex; font-variant-numeric: tabular-nums; line-height: var(--leading-tight); }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-motion-number > [data-number-change] { animation: ui-number-change var(--mk-dur-4) var(--mk-ease-out); }
+}
+@keyframes ui-number-change { from { translate: 0 .14em; } to { translate: 0 0; } }
+
+.ui-card-decoration {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ui-card-backplate {
+  --mk-on: 0;
+  --mk-x: 50%;
+  --mk-y: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.ui-segmented { position: relative; isolation: isolate; }
+.ui-segmented[data-variant="toggle"] { background: var(--surface-field); border-radius: var(--radius-pill); }
+.ui-segmented[data-pill-ready]::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: var(--ui-pill-track); background: var(--seg-thumb); clip-path: inset(0 var(--ui-pill-end) 0 var(--ui-pill-x) round var(--radius-pill)); transition: clip-path var(--mk-dur-3) var(--mk-ease-io); pointer-events: none; }
+.ui-segmented > button { z-index: 1; }
+.ui-segmented[data-pill-ready] > button:is([aria-pressed="true"], [aria-selected="true"]) { background: transparent; }
+.ui-segmented[data-variant="tabs"]::before { background: var(--accent-bg); }
+.ui-segmented[data-variant="tabs"][data-pill-ready] :is(button, a)::after { display: none; }
+
+/* Touch screens. Links set in rows of their own (tickers, 源码, strategy names, signal symbols) get the --hit-min room
+   themselves rather than a hit area drawn past their box, which would reach into the row above or below or the control
+   beside them. The desk symbol and the watchlist star size themselves (chart-studio.css, watchlist.css). */
+@media (pointer: coarse) {
+  :is(.news-ticker, .c-tk a, .strategy-source a, .strategy-name > a, .strategy-signals td[data-col="symbol"] a) { display: inline-flex; align-items: center; min-width: var(--hit-min); min-height: var(--hit-min); }
+}
+
+/* Half-folded (Chrome and Edge 132+/138+ only): a dialog, sheet or drawer stays inside one segment instead of across the
+   fold. html raises these over the width rules (sheets, full-screen sizes, the settings and command layouts). */
+@media (device-posture: folded) and (vertical-viewport-segments: 2) {
+  /* Tabletop: the top segment, as on a laptop screen. */
+  html :is(.ui-dialog, .ui-drawer)[open] {
+    top: env(viewport-segment-top 0 0);
+    bottom: calc(env(viewport-segment-bottom 0 1) - env(viewport-segment-bottom 0 0));
+    max-height: calc(env(viewport-segment-height 0 0) - var(--space-4));
+    margin-block: auto;
+  }
+  html :is(.ui-drawer, .ui-dialog[data-size="xl"], .ui-dialog.settings-dialog)[open] { height: auto; max-height: none; margin-block: 0; }
+  html .ui-dialog.workspace-command[open] { margin-block: var(--space-2) auto; }
+}
+@media (horizontal-viewport-segments: 2) {
+  /* Book: a dialog in the first segment, a drawer (it enters from the right) in the second. */
+  html .ui-dialog:not(.ui-drawer)[open] {
+    left: env(viewport-segment-left 0 0);
+    right: calc(env(viewport-segment-right 1 0) - env(viewport-segment-right 0 0));
+    width: min(var(--dialog-width), calc(env(viewport-segment-width 0 0) - var(--space-8)));
+  }
+  html .ui-dialog.settings-dialog[open] { width: calc(env(viewport-segment-width 0 0) - var(--space-8)); }
+  html .ui-drawer[open] { left: env(viewport-segment-left 1 0); right: 0; width: auto; }
+}
