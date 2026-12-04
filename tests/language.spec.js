@@ -218,6 +218,8 @@ test.describe('i18n review regressions', () => {
     });
     await openWorkspace(page, '/desk?symbol=SPY');
     await expect(page.getByText('Volume is steady', { exact: true })).toBeVisible();
+    await expect(page.getByText('Steady trading', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await expect(page.getByText('Volume held steady today.', { exact: true })).toBeVisible();
     await switchToChinese(page);
     await expect(page.getByText('交易量平稳', { exact: true })).toBeVisible();

@@ -92,7 +92,7 @@ func (s *Service) loadKnowledge() {
 		return strings.Join(parts, "")
 	}
 	refs := []string{"references/S0-daily-bias.md", "references/S1-reading.md", "references/S2-direction.md", "references/S3-market-state.md", "references/S3b-key-levels.md", "references/S4-strategy-match.md", "references/S5-evaluation.md", "references/S6-common.md", "references/S6-bo.md", "references/S6-channel.md", "references/S6-tr.md", "references/S6-reversal.md", "references/S7-management.md"}
-	canonical := load([]string{"canonical/C0-foundations.md", "canonical/C1-market-cycle-and-state.md", "canonical/C2-triggers-and-reversal-taxonomy.md", "canonical/C3-style-equation-and-order-planning.md", "canonical/C4-management-and-exit-operations.md", "canonical/C5-step5-dynamic-timing.md"})
+	canonical := load([]string{"canonical/C0-foundations.md", "canonical/C1-market-cycle-and-state.md", "canonical/C2-triggers-and-reversal-taxonomy.md", "canonical/C3-style-equation-and-order-planning.md", "canonical/C4-management-and-exit-operations.md"})
 	knowledge := load(refs)
 	s.signalKnowledge = load(refs[:3])
 	digest, e := read("digest/PA-probabilities.md")
@@ -100,7 +100,7 @@ func (s *Service) loadKnowledge() {
 		s.knowledgeErr = e
 	}
 	asset := func(name string) string { b, _ := promptFiles.ReadFile("prompts/" + name + ".txt"); return string(b) }
-	base := strings.Join([]string{asset("role"), "# Canonical Rulebook (C0–C5) — HIGHEST AUTHORITY\n\nThese are the authoritative price-action principles. When the S0–S7 framework below conflicts with anything here, this canonical layer wins.", canonical, "# Probability Reference — use to anchor the Win Probability call", strings.TrimSpace(string(digest)), "# Price Action Framework (S0–S7)", knowledge}, "\n\n")
+	base := strings.Join([]string{asset("role"), "# Canonical Rulebook (C0–C4) — HIGHEST AUTHORITY\n\nThese are the authoritative price-action principles. When the S0–S7 framework below conflicts with anything here, this canonical layer wins.", canonical, "# Probability Reference — use to anchor the Win Probability call", strings.TrimSpace(string(digest)), "# Price Action Framework (S0–S7)", knowledge}, "\n\n")
 	s.system = base + "\n\n" + asset("output")
 	s.chatSystem = base + "\n\n" + asset("chat")
 	s.review = asset("review")

@@ -8,6 +8,7 @@ import {
 } from "../lib/analysisChart";
 import { lastBarClosed } from "../lib/priceAction";
 import { researchMarkdownWithoutSources } from "../lib/researchMarkdown";
+import { neutralLabel } from "../lib/vendorNeutral";
 import "../styles/analysis-chart.css";
 
 export default function AnalysisChart({
@@ -20,7 +21,8 @@ export default function AnalysisChart({
   const lang = getLang();
   const data = useMemo(() => parseAnalysisChart(chart), [chart]);
   const levels = useMemo(
-    () => (data ? [] : extractTextPriceLevels(researchMarkdownWithoutSources(text), lang)),
+    // A level's name is a label, so a provider name anywhere in it goes, as on every other label.
+    () => (data ? [] : extractTextPriceLevels(researchMarkdownWithoutSources(text), lang).map(level => ({ ...level, label: neutralLabel(level.label, "—") }))),
     [data, text, lang],
   );
   const levelLabel = (level: NonNullable<typeof data>["levels"][number]) =>

@@ -4,7 +4,7 @@
 
 | Layer | Local source | Use |
 |---|---|---|
-| Canonical C0–C5 | `knowledge/patrol-l1/canonical/` | Foundations, market cycle, triggers, planning, management and timing |
+| Canonical C0–C4 | `knowledge/patrol-l1/canonical/` | Foundations, market cycle, triggers, planning and management |
 | Probability digest | `knowledge/patrol-l1/digest/PA-probabilities.md` | Reference anchors inside the supplied framework |
 | Rule references | `knowledge/patrol-l1/references/` | Reading structure, context, setups and management |
 | Private trade notes | Authenticated user's indexed Supabase notes and canonical R2 files | Optional per-symbol journal context |

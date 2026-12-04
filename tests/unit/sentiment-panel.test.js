@@ -151,6 +151,19 @@ test('a post with a gist shows the gist and keeps its full text behind 展开', 
 });
 
 
+test('a gist shows in English and every outside text loses links and credit lines', () => {
+  lang = 'en';
+  try {
+    const list = [{ ...posts[0], text: 'Crude draws again https://example.com/x', zh: '原油库存再度下降', gist: 'Draws bullish via Reuters', tone: 'bullish' }];
+    const html = render({ ...digest, items: [{ ...digest.items[0], summary: 'Stocks fall (Source: Reuters)', posts: list }] }, 'CL1!');
+    assert.match(html, /<p class="sentiment-gist"[^>]*>.*Draws bullish<\/p>/);
+    assert.match(html, /Crude draws again <\/p>/);
+    assert.match(html, /Stocks fall<\/p>/);
+    assert.doesNotMatch(html, /https?:|Reuters/);
+  } finally { lang = 'zh'; }
+});
+
+
 test('listed exchange aliases match the base ticker while other exchanges stay distinct', () => {
   const stock = { items: [{ symbol: 'NVDA', bias: 'neutral', themes: [], posts: [] }] };
   assert.equal(panel.sentimentFor(stock, 'NASDAQ:NVDA'), stock.items[0]);

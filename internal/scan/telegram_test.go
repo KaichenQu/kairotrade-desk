@@ -12,6 +12,35 @@ import (
 	"kairotrade/internal/core"
 )
 
+func TestTelegramHeaderColumnsEndWhereRowsDo(t *testing.T) {
+	ends := func(line string) (out []int) {
+		col, in := 0, false
+		for _, r := range line {
+			if r == ' ' {
+				if in {
+					out = append(out, col)
+				}
+				in = false
+				col++
+				continue
+			}
+			in = true
+			col++
+			if r >= 0x2e80 {
+				col++
+			}
+		}
+		return append(out, col)
+	}
+	for _, lang := range []core.Language{core.Chinese, core.English} {
+		lines := strings.Split(strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(FormatTelegram(sampleRun(t), lang), strings.SplitN(FormatTelegram(sampleRun(t), lang), "\n", 2)[0]+"\n<pre>"), "</pre>")), "\n")
+		// The ticker column is left-aligned, so only the numeric columns must end together.
+		if h, d := ends(lines[0]), ends(lines[1]); fmt.Sprint(h[1:]) != fmt.Sprint(d[1:]) {
+			t.Fatalf("%v header %v rows %v", lang, h, d)
+		}
+	}
+}
+
 func TestTelegramFormatterAndDelivery(t *testing.T) {
 	s, f, _ := fixtureService(t)
 	run := sampleRun(t)

@@ -305,7 +305,7 @@ func TestResearchQuoteDailyAsOfMustMatchLastBarSession(t *testing.T) {
 	ctx := core.WithUser(context.Background(), core.User{ID: "u"})
 	now := time.Now().Truncate(time.Second)
 	for key, value := range map[string]any{
-		"ohlcv:v1:US:NVDA:1d":               M{"t": []int64{now.Add(-48 * time.Hour).Unix()}, "o": []float64{100}, "h": []float64{111}, "l": []float64{99}, "c": []float64{110}, "v": []float64{10}, "asOf": now.Add(-5*time.Minute).Format(time.RFC3339), "updatedAt": now.Format(time.RFC3339)},
+		"ohlcv:v1:US:NVDA:1d":               M{"t": []int64{now.Add(-48 * time.Hour).Unix()}, "o": []float64{100}, "h": []float64{111}, "l": []float64{99}, "c": []float64{110}, "v": []float64{10}, "asOf": now.Add(-5 * time.Minute).Format(time.RFC3339), "updatedAt": now.Format(time.RFC3339)},
 		"public:scheduled:v1:spark:NVDA:1d": M{"NVDA": M{"timestamp": []any{now.Add(-10 * time.Minute).Unix()}, "close": []any{105}}, "fetchedAt": now.Format(time.RFC3339)},
 		"ohlcv:v1:stopped":                  true,
 	} {

@@ -18,7 +18,7 @@ func FormatTelegram(run Run, lang core.Language, appOrigin ...string) string {
 		phase = lang.Text("定稿", "Final")
 	}
 	var table strings.Builder
-	fmt.Fprintln(&table, lang.Text("代码       入场      止损    目标1    R%", "Ticker     Entry     Stop  Target1    R%"))
+	fmt.Fprintln(&table, lang.Text("代码        入场     止损    目标1    R%", "Ticker     Entry     Stop  Target1    R%"))
 	for _, r := range run.Rows {
 		c := r.Candidate
 		fmt.Fprintf(&table, "%-7s %8.*f %8.*f %8.*f %5.2f\n", c.Ticker, c.Decimals, c.Entry, c.Decimals, c.Stop, c.Decimals, c.Target1, c.RPct)

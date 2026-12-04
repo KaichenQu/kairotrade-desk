@@ -3,7 +3,7 @@ import { fetchSentiment, type SentimentDigest, type SentimentPost, type Sentimen
 import { useAccountAccess } from "../../../lib/accountAccess";
 import { futuresContract } from "../../../lib/futuresContracts";
 import { fmtClock, ptParts } from "../../../lib/helpers";
-import { neutralLabel } from "../../../lib/vendorNeutral";
+import { neutralLabel, withoutAttribution } from "../../../lib/vendorNeutral";
 import { getLang, ui } from "../../../i18n";
 
 const BIAS = {
@@ -92,8 +92,9 @@ function PostRow({ post }: { post: SentimentPost }) {
   const [expanded, setExpanded] = useState(false);
   const zh = getLang() === "zh";
   const translated = zh && !!post.zh;
-  const gist = zh ? post.gist : undefined;
-  const body = translated ? post.zh! : post.text;
+  const gist = post.gist && withoutAttribution(post.gist).trim();
+  const text = withoutAttribution(post.text);
+  const body = translated ? withoutAttribution(post.zh!) : text;
   // A gist stands in for the body, which then opens whole under 展开; without one the body clamps as before.
   const long = !!gist || clampAt(body, translated);
   const age = postAge(post.at);
@@ -106,7 +107,7 @@ function PostRow({ post }: { post: SentimentPost }) {
       </div>
       {gist && <p className="sentiment-gist" data-tone={post.tone}><ToneLabel tone={post.tone} />{gist}</p>}
       <p id={`${id}-body`} className="sentiment-body" hidden={gist ? !expanded : undefined} data-clamped={!gist && long && !expanded ? "" : undefined}>{body}</p>
-      {original && <p id={`${id}-original`} className="sentiment-original">{post.text}</p>}
+      {original && <p id={`${id}-original`} className="sentiment-original">{text}</p>}
       {(translated || long) && (
         <div className="sentiment-actions">
           {long && (
@@ -145,9 +146,9 @@ export function SentimentView({ digest, symbol }: { digest: SentimentDigest | nu
           <span className="sentiment-bias" data-bias={item.bias}>{BIAS[item.bias]()}</span>
           {item.points?.length ? (
             <ul className="sentiment-points">
-              {item.points.map((point, index) => <li key={index} data-tone={point.tone}><ToneLabel tone={point.tone} />{point.text}</li>)}
+              {item.points.map((point, index) => <li key={index} data-tone={point.tone}><ToneLabel tone={point.tone} />{withoutAttribution(point.text)}</li>)}
             </ul>
-          ) : item.summary && <p className="sentiment-summary">{item.summary}</p>}
+          ) : item.summary && <p className="sentiment-summary">{withoutAttribution(item.summary)}</p>}
         </div>
         {item.themes.length > 0 && (
           <ul className="sentiment-themes">
