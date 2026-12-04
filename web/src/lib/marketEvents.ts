@@ -6,10 +6,9 @@ export interface CalendarEvent {
   id: string;
   name: string;
   nameEn: string;
-  source: string; // "ForexFactory" today; official BLS/BEA/FOMC rows may follow
   time: number; // epoch ms
   impact: "high" | "medium";
-  unofficial: boolean; // from the row's own source, since the backend may mix official and unofficial rows
+  unofficial: boolean; // the backend flags each row, since one calendar mixes official and unofficial rows
 }
 
 export interface CalendarResponse {
@@ -42,26 +41,20 @@ const record = (value: unknown) => (value && typeof value === "object" ? value :
 
 export function normalizeCalendar(raw: unknown): CalendarResponse {
   const data = record(raw);
-  const feed = record(data.source);
-  // A mixed feed (source.includesUnofficial) names its official sources; every other row source is unofficial.
-  const official = record(feed.officialSources);
-  const unofficial = (source: string) =>
-    feed.includesUnofficial === true ? !Object.prototype.hasOwnProperty.call(official, source) : feed.unofficial === true && (!str(feed.name) || str(feed.name) === source);
   const warnings = (Array.isArray(data.warnings) ? data.warnings : []).filter((warning): warning is string => typeof warning === "string" && warning !== "");
   const events: CalendarEvent[] = [];
   for (const item of Array.isArray(data.events) ? data.events : []) {
     const row = record(item);
     const time = Date.parse(str(row.time));
     const name = str(row.name);
-    if (!str(row.id) || !name || !Number.isFinite(time) || !str(row.source)) continue;
+    if (!str(row.id) || !name || !Number.isFinite(time)) continue;
     events.push({
       id: str(row.id),
       name,
       nameEn: str(row.nameEn) || name,
-      source: str(row.source),
       time,
       impact: row.impact === "high" ? "high" : "medium",
-      unofficial: row.unofficial === true || unofficial(str(row.source)),
+      unofficial: row.unofficial === true,
     });
   }
   events.sort((a, b) => a.time - b.time);

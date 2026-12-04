@@ -1,5 +1,5 @@
 import { Drawer } from "../../components/ui/Drawer";
-import { neutralLabel } from "../../lib/vendorNeutral";
+import { neutralLabel, withoutAttribution } from "../../lib/vendorNeutral";
 import { ui } from "../../i18n";
 import { formatDate, type AgentRecord } from "../../lib/agentWatch";
 
@@ -16,7 +16,7 @@ export function QuoteDrawer({ record, onClose }: { record: AgentRecord; onClose:
           <dt>{ui("日期", "Date")}</dt>
           <dd>{formatDate(record.since || record.observedAt)}</dd>
         </dl>
-        <blockquote>{neutralLabel(record.text || "", "—")}</blockquote>
+        <blockquote>{withoutAttribution(record.text || "").trim() || "—"}</blockquote>
     </Drawer>
   );
 }

@@ -73,6 +73,9 @@ func TestQuoteAliasesAndHeatmapCoalesce(t *testing.T) {
 	if code != 200 || n(obj(heatmap["coverage"])["available"]) != 11 || calls.Load() != 11 {
 		t.Fatal(code, heatmap, calls.Load())
 	}
+	if b, _ := json.Marshal(heatmap); marketProviderName.Match(b) || strings.Contains(string(b), "http") {
+		t.Fatal("provider name or link in heatmap response", string(b))
+	}
 }
 func TestHeatmapMissingNeverMeansZeroAndMarketIsolation(t *testing.T) {
 	s, mux := testService(t, func(*http.Request) (*http.Response, error) { t.Fatal("GET fetched upstream"); return nil, nil })

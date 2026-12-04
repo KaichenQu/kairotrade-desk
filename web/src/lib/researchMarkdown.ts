@@ -1,5 +1,5 @@
 import { marked, type Tokens } from "marked";
-import { withoutProviderNames } from "./vendorNeutral";
+import { withoutAttribution } from "./vendorNeutral";
 
 // CommonMark rejects a closing ** that follows punctuation and precedes a letter, so "**确认条件：**文字" shows its asterisks; move the punctuation outside.
 // shortcut: a bold label holding a code span or a line break (**确认 `SPY` 条件：**, **确认\n条件：**) keeps its asterisks, and an escaped \** is read as an opener; handle them if model output starts showing either.
@@ -52,7 +52,7 @@ export function researchTokens(text: string) {
 }
 
 export function displayResearchText(text: string): string {
-  return withoutProviderNames(text.replace(/(?:https?:\/\/|www\.)[^\s<>"'`]+/gi, ""));
+  return withoutAttribution(text);
 }
 
 export function researchMarkdownWithoutSources(text: string): string {

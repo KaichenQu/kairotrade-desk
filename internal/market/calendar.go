@@ -189,6 +189,9 @@ func (s *Service) calendarData(ctx context.Context, days int) (M, int) {
 	for _, raw := range events {
 		event := obj(raw)
 		event["name"] = lang.Text(str(event["name"]), str(event["nameEn"]))
+		// Only the weekly feed is unofficial; the row says so itself, and the provider's name stays out of the response.
+		event["unofficial"] = event["source"] == "ForexFactory"
+		delete(event, "source")
 	}
 	body["events"] = events
 	warnings := []any{}
@@ -214,7 +217,7 @@ func (s *Service) calendarData(ctx context.Context, days int) (M, int) {
 			if event["stale"] == true {
 				body["stale"] = true
 			}
-			officialPresent = officialPresent || event["source"] != "ForexFactory"
+			officialPresent = officialPresent || event["unofficial"] != true
 		}
 		if officialPresent && (body["updatedAt"] == nil || str(body["updatedAt"]) < officialCalendar.FetchedAt) {
 			body["updatedAt"] = officialCalendar.FetchedAt

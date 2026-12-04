@@ -60,7 +60,7 @@ for (const theme of ['light', 'dark']) {
     await mockPreviewAccount(page);
     await page.route('**/api/calendar?*', route => route.fulfill({ json: {
       stale: true,
-      events: [{ id: 'fixture-cpi', name: 'CPI', source: 'fixture', time: new Date(Date.now() + 7200000).toISOString() }],
+      events: [{ id: 'fixture-cpi', name: 'CPI', unofficial: false, time: new Date(Date.now() + 7200000).toISOString() }],
     } }));
     await page.goto('/desk?symbol=NASDAQ%3AAAPL');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

@@ -48,7 +48,7 @@ func TestCalendarSharedWeeklyFetchAndReadTimeFiltering(t *testing.T) {
 		t.Fatal(status, v, calls)
 	}
 	event := obj(events[1])
-	if event["time"] != "2026-10-18T12:30:00Z" || event["name"] != "核心CPI" || event["forecast"] != "0.3%" || event["source"] != "ForexFactory" {
+	if event["time"] != "2026-10-18T12:30:00Z" || event["name"] != "核心CPI" || event["forecast"] != "0.3%" || event["unofficial"] != true || event["source"] != nil {
 		t.Fatal(event)
 	}
 	_, v = callOfficial(t, b.Calendar, "/api/calendar?lang=zh&days=1")

@@ -52,7 +52,7 @@ func (s *Service) sectorRow(def sectorDefinition, q M, stale bool, lang core.Lan
 	for _, leader := range sectorLeaders[def.id] {
 		leaders = append(leaders, M{"symbol": leader[0], "name": leader[1]})
 	}
-	row := M{"id": def.id, "label": def.label.Text(lang), "labelEn": def.label.Text(core.English), "ticker": def.ticker, "leaders": leaders, "price": nil, "previousClose": nil, "changePct": nil, "asOf": nil, "fetchedAt": nil, "currency": "USD", "status": "unavailable", "delayed": true, "provenance": M{"id": "yahoo", "label": "Yahoo Finance", "url": "https://finance.yahoo.com/quote/" + def.ticker + "/"}}
+	row := M{"id": def.id, "label": def.label.Text(lang), "labelEn": def.label.Text(core.English), "ticker": def.ticker, "leaders": leaders, "price": nil, "previousClose": nil, "changePct": nil, "asOf": nil, "fetchedAt": nil, "currency": "USD", "status": "unavailable", "delayed": true}
 	if valid {
 		status := "ready"
 		if stale {

@@ -26,7 +26,8 @@ function load(file) {
 }
 const { normalizeCalendar, normalizeCot, nextEvent, countdownParts, cotRoot, fetchCalendar, fetchCot } = load('marketEvents.ts');
 
-const ev = (id, time, extra = {}) => ({ id, name: '消费者物价指数', nameEn: 'CPI', source: 'ForexFactory', time, impact: 'high', url: 'https://www.forexfactory.com/calendar', forecast: '0.3%', previous: '0.2%', ...extra });
+// The /api/calendar row shape: no source name and no link; each row carries its own unofficial flag.
+const ev = (id, time, extra = {}) => ({ id, name: '消费者物价指数', nameEn: 'CPI', time, impact: 'high', unofficial: true, forecast: '0.3%', previous: '0.2%', stale: false, ...extra });
 
 describe('market events helpers', () => {
   it('picks the earliest event strictly after now', () => {
@@ -50,15 +51,13 @@ describe('market events helpers', () => {
     for (const s of ['NVDA', 'CL1!', 'YM1!', '', null, undefined]) assert.equal(cotRoot(s), null, String(s));
   });
 
-  it('marks rows of the feed the backend flags as unofficial, and only those', () => {
-    const feed = { id: 'calendar', name: 'ForexFactory', label: 'ForexFactory（非官方）', unofficial: true };
-    const out = normalizeCalendar({ source: feed, events: [ev('ff', '2026-10-24T12:30:00Z'), ev('bls', '2026-10-25T12:30:00Z', { source: 'BLS' })] });
-    assert.deepEqual(out.events.map(e => [e.id, e.unofficial]), [['ff', true], ['bls', false]]);
-    assert.equal(normalizeCalendar({ source: { name: 'ForexFactory', unofficial: false }, events: [ev('ff', '2026-10-24T12:30:00Z')] }).events[0].unofficial, false);
+  it('takes the unofficial flag from each row, whatever the feed says', () => {
+    const out = normalizeCalendar({ source: { id: 'calendar', unofficial: true, keyless: true }, events: [ev('ff', '2026-10-24T12:30:00Z'), ev('cpi', '2026-10-25T12:30:00Z', { unofficial: false }), ev('bare', '2026-10-26T12:30:00Z', { unofficial: undefined })] });
+    assert.deepEqual(out.events.map(e => [e.id, e.unofficial]), [['ff', true], ['cpi', false], ['bare', false]]);
   });
 
   it('drops malformed calendar rows and keeps the stale flag', () => {
-    const out = normalizeCalendar({ stale: true, updatedAt: 'x', events: [ev('ok', '2026-10-24T12:30:00Z', { nameEn: '' }), ev('', '2026-10-24T12:30:00Z'), ev('bad-time', 'nope'), ev('bad-src', '2026-10-24T12:30:00Z', { source: '' }), null, 3] });
+    const out = normalizeCalendar({ stale: true, updatedAt: 'x', events: [ev('ok', '2026-10-24T12:30:00Z', { nameEn: '' }), ev('', '2026-10-24T12:30:00Z'), ev('bad-time', 'nope'), null, 3] });
     assert.deepEqual(out.events.map(e => e.id), ['ok']);
     assert.equal(out.events[0].nameEn, '消费者物价指数');
     assert.equal(out.events[0].time, Date.parse('2026-10-24T12:30:00Z'));
@@ -66,25 +65,27 @@ describe('market events helpers', () => {
     assert.deepEqual(normalizeCalendar(null).events, []);
   });
 
-  it('keeps ForexFactory and official rows, ignores extra fields, reads status stale and empty partial bodies', () => {
-    const out = normalizeCalendar({ status: 'stale', updatedAt: '2026-10-23T00:00:00Z', events: [ev('ff', '2026-10-24T12:30:00Z'), ev('bls', '2026-10-25T12:30:00Z', { source: 'BLS', impact: 'medium' })] });
-    assert.deepEqual(out.events.map(e => [e.id, e.source, e.impact]), [['ff', 'ForexFactory', 'high'], ['bls', 'BLS', 'medium']]);
+  it('keeps unofficial and official rows, ignores extra fields, reads status stale and empty partial bodies', () => {
+    const out = normalizeCalendar({ status: 'stale', updatedAt: '2026-10-23T00:00:00Z', events: [ev('ff', '2026-10-24T12:30:00Z'), ev('cpi', '2026-10-25T12:30:00Z', { unofficial: false, impact: 'medium' })] });
+    assert.deepEqual(out.events.map(e => [e.id, e.impact, e.unofficial]), [['ff', 'high', true], ['cpi', 'medium', false]]);
     assert.equal(out.events[0].forecast, undefined);
-    assert.deepEqual(out.events.map(e => e.unofficial), [false, false]);
+    assert.equal('source' in out.events[0], false);
     assert.equal(out.stale, true);
     const weekend = normalizeCalendar({ status: 'partial', stale: false, events: [], updatedAt: null });
     assert.deepEqual(weekend, { events: [], updatedAt: '', stale: false, partial: true, warnings: [] });
   });
 
-  it('marks each row of a mixed partial feed from its own source and keeps the warnings', () => {
+  it('marks each row of a mixed partial calendar from its own flag and keeps the warnings', () => {
+    // The response /api/calendar sends when official rows are present: the feed names no sources.
     const out = normalizeCalendar({
-      status: 'ready', stale: false, updatedAt: '2026-10-24T06:40:08Z',
-      warnings: ['ForexFactory nextweek 日程未取得。', '', 3],
-      source: { id: 'calendar', name: 'US economic calendar', officialSources: { BLS: ['https://www.bls.gov/schedule/news_release/cpi.htm'], FOMC: [] }, includesUnofficial: true },
-      events: [ev('ff', '2026-10-24T12:30:00Z'), ev('bls', '2026-10-25T12:30:00Z', { source: 'BLS' }), ev('fomc', '2026-10-28T18:00:00Z', { source: 'FOMC' })],
+      status: 'ready', stale: false, updatedAt: '2026-10-24T06:40:08Z', fetchedAt: '2026-10-24T06:40:08Z',
+      warnings: ['Some events next week are unavailable.', '', 3],
+      officialSchedule: { fetchedAt: '2026-10-01T00:00:00Z' },
+      source: { id: 'calendar', name: 'US economic calendar', label: 'Economic calendar', includesUnofficial: true },
+      events: [ev('ff', '2026-10-24T12:30:00Z'), ev('cpi', '2026-10-25T12:30:00Z', { unofficial: false }), ev('fomc', '2026-10-28T18:00:00Z', { name: '联储声明', nameEn: 'FOMC Statement', unofficial: false })],
     });
-    assert.deepEqual(out.events.map(e => [e.id, e.unofficial]), [['ff', true], ['bls', false], ['fomc', false]]);
-    assert.deepEqual(out.warnings, ['ForexFactory nextweek 日程未取得。']);
+    assert.deepEqual(out.events.map(e => [e.id, e.unofficial]), [['ff', true], ['cpi', false], ['fomc', false]]);
+    assert.deepEqual(out.warnings, ['Some events next week are unavailable.']);
     assert.equal(out.partial, true);
     assert.equal(out.stale, false);
     const complete = normalizeCalendar({ status: 'ready', events: [ev('ff', '2026-10-24T12:30:00Z')] });

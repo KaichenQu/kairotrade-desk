@@ -37,6 +37,21 @@ func TestCalendarWarningShortOnlyOnThePage(t *testing.T) {
 			t.Fatal(tc.lang, warnings)
 		}
 		checkCalendarProviderCopy(t, body)
+		// Each row states for itself whether it is unofficial: the official schedule is not, the weekly feed is.
+		official, unofficial := 0, 0
+		for _, raw := range arr(body["events"]) {
+			switch obj(raw)["unofficial"] {
+			case false:
+				official++
+			case true:
+				unofficial++
+			default:
+				t.Fatal("event without its own unofficial flag", raw)
+			}
+		}
+		if official == 0 || unofficial == 0 {
+			t.Fatal("want official and unofficial rows", official, unofficial, body["events"])
+		}
 		evidence, err := s.ResearchEvidence(core.WithLanguage(context.Background(), tc.lang), "calendar", "")
 		if err != nil {
 			t.Fatal(err)
@@ -56,6 +71,9 @@ func TestCalendarWarningShortOnlyOnThePage(t *testing.T) {
 
 func checkCalendarProviderCopy(t *testing.T, body M) {
 	t.Helper()
+	if b, _ := json.Marshal(body); marketProviderName.Match(b) || strings.Contains(string(b), "http") {
+		t.Fatal("provider name or link in calendar response", string(b))
+	}
 	if label := str(obj(body["source"])["label"]); marketProviderName.MatchString(label) {
 		t.Fatal("calendar source label", label)
 	}

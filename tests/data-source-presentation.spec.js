@@ -3,7 +3,7 @@ const { mockAccount } = require("./helpers/account");
 const BASE = process.env.TEST_BASE_URL || "http://127.0.0.1:5174";
 const brands =
   /Finnhub|Yahoo(?: Finance)?|Quiver|\bSEC\b|\bBLS\b|Alpaca|Reuters|CNBC|TradingView|ForexFactory/i;
-// Settings 数据来源 is stricter than VENDOR: it also hides agency and agent-source names.
+// Settings 数据来源 is stricter than neutralLabel: it also hides agent-source names and lowercase acronyms.
 const sourceBrands = new RegExp(
   `${brands.source}|Kalshi|Polymarket|StockTwits|AI-Trader|EDGAR|\\b(?:CFTC|FRED)\\b`,
   "i",
@@ -45,16 +45,15 @@ async function fixture(page, signedIn = false) {
           status: "ready",
           stale: false,
           updatedAt: asOf,
-          source: { id: "calendar", name: "ForexFactory", unofficial: true },
+          source: { id: "calendar", unofficial: true, keyless: true },
           events: [
             {
               id: "cpi",
               name: "CPI",
               nameEn: "CPI",
-              source: "ForexFactory",
               impact: "high",
+              unofficial: true,
               time: new Date(Date.now() + 2 * 3600000).toISOString(),
-              url: "https://www.forexfactory.com/calendar",
             },
           ],
         },
@@ -119,7 +118,6 @@ async function fixture(page, signedIn = false) {
               changePct: 1,
               asOf,
               status: "ready",
-              provenance: { id: "yahoo", label: "Yahoo Finance" },
             },
           ],
         },

@@ -53,10 +53,15 @@ const allowed = {
     "/(买入|卖出|做多|做空|入场|止损|止盈|目标)|(stop\\s+loss|take\\s+profit|buy|sell|long|short|entry|stop|sl|tp|target|r)(?![a-z0-9.!-]*[a-z0-9])|([a-z][a-z0-9.!-]*)|([+−-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?)/gi",
     "/[、。]/g",
   ],
-  // Trim punctuation after a stripped provider name.
+  // Match provider names, Chinese credit lines and full-width punctuation around them.
   "src/lib/vendorNeutral.ts": [
     "/^[\\s:：·–-]+/",
-    "/\\b(?:Finnhub|Yahoo(?: Finance)?|Quiver(?: Quantitative|Quant)?|SEC(?: EDGAR)?|EDGAR|BLS|CFTC|FINRA|FRED|Alpaca|SnapTrade|Reuters|CNBC|TradingView|Forex ?Factory|Kalshi|Polymarket|StockTwits|Reddit|AI-Trader|ai4trade)\\b|雅虎财经|路透社?|美国证券交易委员会|美国劳工统计局|商品期货交易委员会/gi",
+    "/\\b(?:Finnhub|Yahoo(?: Finance)?|Quiver(?: Quantitative|Quant)?|Alpaca|SnapTrade|Reuters|CNBC|TradingView|Forex ?Factory|Kalshi|Polymarket|StockTwits|Reddit|AI-Trader|ai4trade)\\b|雅虎财经|路透社?/gi",
+    "/\\b(?:SEC(?: EDGAR)?|EDGAR|BLS|CFTC|FINRA|FRED)\\b|美国证券交易委员会|美国劳工统计局|商品期货交易委员会/g",
+    "/\\s*[（(]\\s*(?:Sources?|来源|数据来源|消息来源)\\s*[:：][^)）]*[)）]|(?:^|(?<=[。.!?！？]))\\s*(?:Sources?|来源|数据来源|消息来源)\\s*[:：][^\\n]*$/gm",
+    ")(?=\\s*(?:$|[.,;:!?。，；：！？)）]))",
+    ")\\s*[:：]\\s*|\\s*[（(]\\s*(?:",
+    ")\\s*[)）]|",
   ],
 };
 

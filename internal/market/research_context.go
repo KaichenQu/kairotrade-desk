@@ -57,8 +57,6 @@ func (s *Service) ResearchEvidence(ctx context.Context, kind, symbol string) (M,
 			if event["impact"] != "high" {
 				continue
 			}
-			event["unofficial"] = event["source"] == "ForexFactory"
-			delete(event, "source")
 			at, _ := time.Parse(time.RFC3339, str(event["time"]))
 			items = append(items, M{"summary": fmt.Sprintf(lang.Text("北京时间 %s，%s（高影响）。", "%s Beijing time: %s (high impact)."), at.In(time.FixedZone("CST", 8*60*60)).Format("2006-01-02 15:04"), str(event["name"])), "event": event})
 		}

@@ -78,3 +78,28 @@ test('saved answers omit old attribution sections and copying preserves in-app l
   assert.equal(researchTokens(saved).filter(t => t.type === 'heading').map(t => t.text).join(','), 'Price,Notes');
   assert.equal(researchMarkdownWithoutSources(saved), '## Price\n\nHistorical bars\n\n## Notes\n\n[Price action](/methods/price-action)');
 });
+
+test('body text keeps names in the story and loses only links and credit lines', () => {
+  const { withoutAttribution, neutralLabel } = loadTs(path.join(lib, 'vendorNeutral.ts'));
+  const { displayResearchText } = loadTs(path.join(lib, 'researchMarkdown.ts'), { './vendorNeutral': loadTs(path.join(lib, 'vendorNeutral.ts')) });
+  for (const text of ['SEC charges Tesla CEO with fraud', 'SEC: new disclosure rule takes effect', 'The Commission (SEC) sued the firm', '美国证券交易委员会：某公司涉嫌欺诈', 'Rates fell - sec by sec', 'Reload every 30 sec', 'Fred Smith steps down', '美国证券交易委员会起诉某公司', 'Traders discuss the rally on Reddit forums']) {
+    assert.equal(withoutAttribution(text), text);
+    assert.equal(displayResearchText(text), text);
+  }
+  assert.equal(withoutAttribution('Fed holds rates — Reuters'), 'Fed holds rates');
+  assert.equal(withoutAttribution('Fed holds rates - CNBC'), 'Fed holds rates');
+  assert.equal(withoutAttribution('Reuters: Stocks rise'), 'Stocks rise');
+  assert.equal(withoutAttribution('路透社：美股上涨'), '美股上涨');
+  assert.equal(withoutAttribution('Payrolls beat estimates (Source: BLS)'), 'Payrolls beat estimates');
+  assert.equal(withoutAttribution('Payrolls beat estimates. Source: company filing'), 'Payrolls beat estimates.');
+  assert.equal(withoutAttribution('Short interest data via FINRA.'), 'Short interest data.');
+  assert.equal(withoutAttribution('WASHINGTON (Reuters) Fed holds'), 'WASHINGTON Fed holds');
+  assert.equal(withoutAttribution('美联储维持利率不变（来源：路透社）'), '美联储维持利率不变');
+  assert.equal(withoutAttribution('美联储维持利率不变。来源：路透社'), '美联储维持利率不变。');
+  assert.equal(withoutAttribution('美联储维持利率不变——路透社'), '美联储维持利率不变');
+  assert.equal(withoutAttribution('Read https://example.com/a now'), 'Read  now');
+  // Source labels still lose every provider name; acronyms only in capitals.
+  assert.equal(neutralLabel('Reddit · r/stocks', '—'), 'r/stocks');
+  assert.equal(neutralLabel('SEC EDGAR', '—'), '—');
+  assert.equal(neutralLabel('Fred', '—'), 'Fred');
+});

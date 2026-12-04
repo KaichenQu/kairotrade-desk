@@ -31,3 +31,13 @@ func TestScanCommentLanguageAfterStoreReload(t *testing.T) {
 		}
 	}
 }
+
+func TestScanSaveSurvivesCacheOutageForEnglishComments(t *testing.T) {
+	s, f, _ := fixtureService(t)
+	run := sampleRun(t)
+	run.Rows[0].Free.TextEn = "Buyers remain active."
+	_ = f.app.Cache.Close()
+	if err := s.store.Save(t.Context(), run); err != nil || f.saved["candidates"] == nil {
+		t.Fatal(err, f.saved)
+	}
+}

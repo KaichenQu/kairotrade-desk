@@ -3051,8 +3051,8 @@ test.describe('K 线研究工作台', () => {
   // Calendar and COT are public endpoints; these tests pin the page clock at NOW and mock the real response shape.
   const NOW = Date.parse('2026-10-12T14:00:00Z');
   const calendarEvent = (minutesAhead, extra = {}) => ({
-    id: `cpi-${minutesAhead}`, name: 'CPI', nameEn: 'CPI', source: 'ForexFactory', impact: 'high',
-    time: new Date(NOW + minutesAhead * 60000).toISOString(), url: 'https://www.forexfactory.com/calendar', forecast: '0.3%', previous: '0.2%', ...extra,
+    id: `cpi-${minutesAhead}`, name: 'CPI', nameEn: 'CPI', impact: 'high', unofficial: true,
+    time: new Date(NOW + minutesAhead * 60000).toISOString(), forecast: '0.3%', previous: '0.2%', stale: false, ...extra,
   });
   const cotReports = Array.from({ length: 8 }, (_, index) => ({
     date: new Date(Date.parse('2026-10-06T00:00:00Z') - index * 7 * 86400000).toISOString().slice(0, 10),
@@ -3065,7 +3065,7 @@ test.describe('K 线研究工作台', () => {
     await page.clock.install({ time: NOW });
     await page.clock.setFixedTime(NOW);
     await page.route(/\/api\/calendar(?:\?|$)/, route => calendar
-      ? route.fulfill({ json: { status: calendar.status || (calendar.stale ? 'stale' : 'ready'), stale: Boolean(calendar.stale), events: calendar.events, updatedAt: '2026-10-12T13:00:00Z', source: { id: 'calendar', name: 'ForexFactory', unofficial: true } } })
+      ? route.fulfill({ json: { status: calendar.status || (calendar.stale ? 'stale' : 'ready'), stale: Boolean(calendar.stale), events: calendar.events, updatedAt: '2026-10-12T13:00:00Z', source: calendar.source || { id: 'calendar', unofficial: true, keyless: true } } })
       : route.fulfill({ status: 503, json: { status: 'unavailable', code: 'SNAPSHOT_PENDING', error: '官方数据正在准备，请稍后再试。', events: [], updatedAt: null, retryAfterSeconds: 60 } }));
     await page.route(/\/api\/cot(?:\?|$)/, route => {
       cotRequests.push(new URL(route.request().url()).searchParams);
@@ -3082,6 +3082,12 @@ test.describe('K 线研究工作台', () => {
     await expect(chip).toHaveText('下一事件 CPI 2小时14分 非官方');
     await expect(chip).not.toHaveAttribute('href', /./);
     await expect(page.locator('.desk-event-band')).toHaveCount(0);
+  });
+
+  test('官方日程的下一事件不标非官方', async ({ page }) => {
+    const source = { id: 'calendar', name: 'US economic calendar', label: 'Economic calendar', includesUnofficial: true };
+    await openSignedDesk(page, { calendar: { source, events: [calendarEvent(2 * 60 + 14, { id: 'fomc', name: '联储声明', nameEn: 'FOMC Statement', unofficial: false }), calendarEvent(5 * 60)] } });
+    await expect(page.locator('.studio-heading-actions .desk-event-chip')).toHaveText('下一事件 联储声明 2小时14分');
   });
 
   test('事件在 30 分钟内时，桌面顶部出现红色横幅', async ({ page }) => {

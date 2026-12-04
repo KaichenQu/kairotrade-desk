@@ -4,7 +4,7 @@ const { mockPreviewAccount } = require('./helpers/preview-account');
 
 const indices = { SPY: 512.34, QQQ: 432.19, DIA: 382.67, IWM: 218.47 };
 const nextPrice = 1002.91;
-const sector = { id: 'technology', ticker: 'XLK', label: '科技', labelEn: 'Technology', leaders: [], price: 230, previousClose: 228, changePct: 0.88, status: 'ready', provenance: { id: 'fixture', label: 'Fixture' } };
+const sector = { id: 'technology', ticker: 'XLK', label: '科技', labelEn: 'Technology', leaders: [], price: 230, previousClose: 228, changePct: 0.88, status: 'ready' };
 
 async function setup(page, theme, signedIn = false) {
   if (signedIn) await mockAccount(page);

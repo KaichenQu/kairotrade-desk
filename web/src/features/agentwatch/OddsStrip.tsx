@@ -1,6 +1,6 @@
 import { Section } from "../../components/ui/Section";
 import { StateLine } from "../../components/ui/StateLine";
-import { neutralLabel } from "../../lib/vendorNeutral";
+import { neutralLabel, withoutAttribution } from "../../lib/vendorNeutral";
 import { ui } from "../../i18n";
 import { formatTime, type OddsGroup } from "../../lib/agentWatch";
 
@@ -13,7 +13,7 @@ export function OddsStrip({ groups }: { groups: OddsGroup[] }) {
         <div className="aw-odds">
           {groups.map((group) => {
             return (
-              <article key={group.source} className="aw-odds-group" data-source={group.source}><Section variant="region" title={group.label}>{group.title && <span className="aw-event-title">{neutralLabel(group.title, "")}</span>}
+              <article key={group.source} className="aw-odds-group" data-source={group.source}><Section variant="region" title={group.label}>{group.title && <span className="aw-event-title">{withoutAttribution(group.title).trim()}</span>}
                 <ul>
                   {group.rows.map((row) => {
                     const percent = Math.round((row.score ?? 0) * 1000) / 10;

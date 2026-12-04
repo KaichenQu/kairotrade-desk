@@ -167,7 +167,7 @@ test.describe("账户私有浏览器存储", () => {
     page,
   }) => {
     await mock(page);
-    const sector = (changePct) => ({ id: "technology", label: "科技", labelEn: "Technology", ticker: "XLK", price: 100, previousClose: 100, changePct, asOf: "2026-10-16T20:00:00Z", currency: "USD", status: "ready", delayed: true, provenance: { id: "yahoo", label: "Yahoo Finance" } });
+    const sector = (changePct) => ({ id: "technology", label: "科技", labelEn: "Technology", ticker: "XLK", price: 100, previousClose: 100, changePct, asOf: "2026-10-16T20:00:00Z", currency: "USD", status: "ready", delayed: true });
     const heatmap = (changePct) => ({ market: "us", currency: "USD", timezone: "America/New_York", session: "regular", universe: "us-sector-etfs", metric: "regular_market_change_pct", status: "ready", checkedAt: "2026-10-17T22:20:34Z", fetchedAt: "2026-10-17T22:20:34Z", cached: false, stale: false, coverage: { available: 1, total: 11 }, sectors: [sector(changePct)] });
     const news = (title) => ({ articles: [{ id: title, title, description: `${title}摘要`, url: "https://example.com/news", sources: ["Reuters"], published_at: new Date().toISOString(), translation_status: "translated" }], translationStatus: "translated" });
     const held = [];

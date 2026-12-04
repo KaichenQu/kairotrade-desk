@@ -147,8 +147,9 @@ func (s *Store) Save(ctx context.Context, run Run) error {
 	}
 	if len(english) != 0 && s.app.Cache != nil {
 		// Publish before replacing the run. Until the generation is in SQL, readers cannot see the English copy.
+		// A cache outage only loses that copy (English readers see "—"); the run, its levels and the push still go through.
 		if err := s.app.Cache.SetShared(ctx, scanCommentKey(run), english, 90*24*time.Hour); err != nil {
-			return err
+			core.Logger(s.app).Warn("scan_english_comments_unsaved", "class", "cache")
 		}
 	}
 	if err := s.request(ctx, "POST", "rpc/replace_scan_run", map[string]any{"payload": map[string]any{"run": record, "candidates": rows}}, nil); err != nil {

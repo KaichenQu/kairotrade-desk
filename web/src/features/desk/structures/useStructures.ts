@@ -22,6 +22,14 @@ export function useStructures({ patterns, instrument, interval, bars, shortOn }:
   const [wake, setWake] = useState(0);
   // The newest closed bar and the time of the last request that went out.
   const asked = useRef<{ closedAt: number | null; at: number }>({ closedAt: null, at: 0 });
+  // An ask waiting for its render: asked.current moves only when the request effect runs, and a recheck timer or
+  // retry tick firing before that would read the old time and ask a second time (two requests on return to the tab).
+  const queued = useRef(false);
+  const request = () => {
+    if (queued.current) return;
+    queued.current = true;
+    setAsk(count => count + 1);
+  };
   const loaded = patterns && bars.length > 0;
   const closedAt = newestClosed(bars, interval);
   const retry = structureRetrySeconds(interval) * 1000;
@@ -32,6 +40,7 @@ export function useStructures({ patterns, instrument, interval, bars, shortOn }:
   }, []);
   // Declared before the timers below, so they see this request's time when it goes out in the same commit.
   useEffect(() => {
+    queued.current = false;
     if (!loaded || !visibleNow()) return;
     asked.current = { closedAt, at: Date.now() };
     const controller = new AbortController();
@@ -51,7 +60,7 @@ export function useStructures({ patterns, instrument, interval, bars, shortOn }:
   const due = loaded && (!current?.report || asOf === null || behind || recheckAt !== null && Date.now() >= recheckAt * 1000);
   useEffect(() => {
     if (!visible || !behind || asked.current.closedAt === closedAt) return;
-    setAsk(count => count + 1);
+    request();
   }, [visible, behind, closedAt]);
   // Before recheckAt no newer closed bar can exist, so the answer cannot change; at it, ask once unless a request
   // already went out after it.
@@ -59,7 +68,7 @@ export function useStructures({ patterns, instrument, interval, bars, shortOn }:
     if (!visible || !loaded || recheckAt === null || asked.current.at >= recheckAt * 1000) return;
     const timer = window.setTimeout(() => {
       if (asked.current.at >= recheckAt * 1000) return;
-      if (Date.now() >= recheckAt * 1000) setAsk(count => count + 1);
+      if (Date.now() >= recheckAt * 1000) request();
       else setWake(count => count + 1);
     }, Math.min(LONGEST_WAIT, Math.max(0, recheckAt * 1000 - Date.now())));
     return () => window.clearTimeout(timer);
@@ -67,8 +76,8 @@ export function useStructures({ patterns, instrument, interval, bars, shortOn }:
   useEffect(() => {
     if (!visible || !due) return;
     // A tab that was hidden past a retry asks at once.
-    if (Date.now() - asked.current.at >= retry) setAsk(count => count + 1);
-    const timer = window.setInterval(() => setAsk(count => count + 1), retry);
+    if (Date.now() - asked.current.at >= retry) request();
+    const timer = window.setInterval(request, retry);
     return () => window.clearInterval(timer);
   }, [visible, due, key]);
   // One object per answer and 空头 setting: the layer redraws when the report changes, and a crosshair move re-renders this.

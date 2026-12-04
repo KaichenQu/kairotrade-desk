@@ -15,7 +15,6 @@ export interface MarketSector {
   currency: string | null;
   status: "ready" | "stale" | "unavailable";
   delayed: boolean;
-  provenance: { id: string; label: string; url?: string };
 }
 
 export interface MarketHeatmap {

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { LIVE_BACKOFF, fetchNews, SnapshotPendingError } from "../lib/api";
 import { apiURL } from "../lib/apiOrigin";
 import { getLang, ui, type Lang } from "../i18n";
-import { neutralLabel } from "../lib/vendorNeutral";
+import { neutralLabel, withoutAttribution } from "../lib/vendorNeutral";
 import { KEYS, readRaw, writeJSON } from "../lib/storage";
 import { useVisibleInterval } from "../lib/useVisibleInterval";
 import { ChevronDown, Info } from "lucide-react";
@@ -513,8 +513,8 @@ function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; l
           <StateLine kind={newsError === "load_failed" ? "error" : loadingFeed ? "loading" : "empty"} action={(newsError === "load_failed" || newsError === "unavailable") && !newsLoading ? { label: ui("重试", "Retry"), onClick: () => void loadNews() } : undefined}>{emptyText}</StateLine>
         )}
         {translatedNews.map((article, index) => {
-          const title = neutralLabel(article.title, "—");
-          const description = neutralLabel(article.description ?? "", "");
+          const title = withoutAttribution(article.title).trim() || "—";
+          const description = withoutAttribution(article.description ?? "").trim();
           const hasDescription = Boolean(description && description !== title);
           const age = formatTime(article.published_at);
           const headline = (
@@ -566,7 +566,7 @@ function NewsFeed({ t, lang, languageChanged }: NewsFlashProps & { lang: Lang; l
                     <SymbolLinks symbols={symbolsOf(article)} />
                   </div>
                   <p className="news-original-title">
-                    {neutralLabel(zh ? article.original_title?.trim() || article.title : "", "—")}
+                    {withoutAttribution(zh ? article.original_title?.trim() || article.title : "").trim() || "—"}
                   </p>
                 </article>
               ))}
