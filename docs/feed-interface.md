@@ -11,7 +11,7 @@ The Go client does not send a feed credential.
 | `/history` | `symbol`, `exchange`, `interval`, `n_bars` as a positive integer | HTTP 200 JSON with a `bars` array. The reference shape also echoes `symbol`, `exchange`, and `interval`. |
 | `/live` | `symbol`, `exchange`, `interval` | HTTP 200 with `Content-Type: text/event-stream`. Send each bar as a UTF-8 JSON object, prefixed with `event: bar` and `data:` on separate lines, ending with a blank line. Flush events as they arrive. |
 | `/token` | None | HTTP 200 JSON with `authenticated` and `valid` booleans and a `source` string. Include optional `expires_at` (ISO 8601) and `expires_in_seconds` (integer) when known. Return status fields only. |
-| `/health` | None | A timely HTTP 200 JSON response with `{"status":"ok"}` when healthy. |
+| `/health` | None | A timely HTTP 200 JSON response with `{"status":"ok"}` when healthy. An optional `"state":"degraded"` beside it makes `/readyz` report the feed as degraded and counts toward its feed alert. Include `startedAt`, the process start as a UTC ISO 8601 time, so the API can count restarts. |
 
 Recognized intervals are `1m`, `3m`, `5m`, `15m`, `30m`, `45m`, `1h`, `2h`, `3h`,
 `4h`, `1d`, `1w`, and `1M`. Keep the case distinction between minutes and months.

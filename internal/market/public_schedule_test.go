@@ -41,8 +41,8 @@ func TestPublicSyncTwiceDailyAcrossInstancesAndColdReads(t *testing.T) {
 		}
 		return jsonResponse(M{"bars": []any{M{"time": "2026-10-17T00:00:00.000Z", "open": 100, "high": 102, "low": 99, "close": 101, "volume": 1000}}}), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
-	otherCache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
+	otherCache := pipeCache(redis)
 	defer cache.Close()
 	defer otherCache.Close()
 	app := &core.App{Root: t.TempDir(), Env: map[string]string{}, Cache: cache, Client: &http.Client{Transport: transport}}
@@ -50,6 +50,13 @@ func TestPublicSyncTwiceDailyAcrossInstancesAndColdReads(t *testing.T) {
 	s, other := New(app), New(otherApp)
 	now := time.Date(2026, 10, 17, 0, 0, 0, 0, time.UTC)
 	s.now, other.now = func() time.Time { return now }, func() time.Time { return now }
+	// The feed spacing waits on the test clock, not real time.
+	s.ohlcvSleep = func(ctx context.Context, d time.Duration) error {
+		now = now.Add(d)
+		redis.FastForward(d)
+		return ctx.Err()
+	}
+	other.ohlcvSleep = s.ohlcvSleep
 	mux := http.NewServeMux()
 	s.Register(mux)
 	if _, cold := signedInRequest(t, mux, "/api/quotes?symbols=AAPL"); len(obj(cold["quotes"])) != 0 || calls.Load() != 0 {
@@ -148,7 +155,7 @@ func TestScheduledTickersSkipRegistrationAtAnyRange(t *testing.T) {
 
 func TestPublicSyncRetriesFailureAfterTenMinutes(t *testing.T) {
 	redis := miniredis.RunT(t)
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s := New(&core.App{Cache: cache})
 	s.now = func() time.Time { return time.Date(2026, 10, 17, 1, 0, 0, 0, time.UTC) }
@@ -471,7 +478,7 @@ func TestIntradaySparkStopsRemainingBatchesOnRateLimitOrCircuit(t *testing.T) {
 		for _, failAt := range []int{1, 2} {
 			t.Run(fmt.Sprintf("circuit=%t/batch=%d", circuit, failAt), func(t *testing.T) {
 				redis := miniredis.RunT(t)
-				cache := core.NewCache("redis://" + redis.Addr())
+				cache := pipeCache(redis)
 				defer cache.Close()
 				calls := 0
 				blocked := true
@@ -537,7 +544,7 @@ func TestIntradaySparkMissingTimezoneUsesSlowCadence(t *testing.T) {
 
 func TestIntradaySparkOffHoursStopLastsWholeSlot(t *testing.T) {
 	redis := miniredis.RunT(t)
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	calls := 0
 	limited := true
@@ -608,7 +615,7 @@ func registryFixture(t *testing.T) (*Service, http.Handler, *time.Time) {
 		t.Error("a cache read contacted upstream", r.URL)
 		return jsonResponse(M{}), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	t.Cleanup(func() { cache.Close() })
 	s := New(&core.App{Root: t.TempDir(), Env: map[string]string{}, Cache: cache, Client: &http.Client{Transport: transport}})
 	now := time.Date(2026, 11, 25, 8, 25, 0, 0, time.UTC)

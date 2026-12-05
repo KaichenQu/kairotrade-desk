@@ -107,7 +107,7 @@ func probeReadiness(app *App, r *http.Request) (int, map[string]any) {
 		}
 	}
 	var feed map[string]any
-	if _, err := FetchJSON(ctx, copy, "GET", strings.TrimRight(app.Get("TV_SERVICE_URL", "http://127.0.0.1:8001"), "/")+"/health", nil, nil, &feed); err == nil && feed["status"] == "ok" {
+	if _, err := FetchJSON(ctx, copy, "GET", strings.TrimRight(app.Get("TV_SERVICE_URL", "http://127.0.0.1:8001"), "/")+"/health", nil, nil, &feed); err == nil && feed["status"] == "ok" && feed["state"] != "degraded" {
 		checks["tradingview"] = "ok"
 	}
 	status, code := "ready", 200
@@ -116,10 +116,14 @@ func probeReadiness(app *App, r *http.Request) (int, map[string]any) {
 			status, code = "unavailable", 503
 		}
 	}
-	if code == 200 && (checks["tradingview"] == "degraded" || checks["schema"] == "degraded") {
+	alerts := app.ActiveAlerts()
+	if code == 200 && (checks["tradingview"] == "degraded" || checks["schema"] == "degraded" || len(alerts) > 0) {
 		status = "degraded"
 	}
 	body := map[string]any{"status": status, "dependencies": checks, "requiredSchemaVersion": RequiredSchemaVersion}
+	if len(alerts) > 0 {
+		body["alerts"] = alerts
+	}
 	if checks["schema"] == "degraded" {
 		body["schemaDetail"] = "schema_version RPC not installed"
 	}

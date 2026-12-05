@@ -102,7 +102,7 @@ func (rig *sessionRig) advance(d time.Duration) {
 
 // restart swaps in a second service over the same Redis, as a redeploy would.
 func (rig *sessionRig) restart() {
-	cache := core.NewCache("redis://" + rig.redis.Addr())
+	cache := pipeCache(rig.redis)
 	rig.t.Cleanup(func() { cache.Close() })
 	other := New(&core.App{Cache: cache, Env: rig.s.app.Env, Client: rig.s.app.Client})
 	other.now, other.ohlcvSleep = rig.s.now, rig.s.ohlcvSleep

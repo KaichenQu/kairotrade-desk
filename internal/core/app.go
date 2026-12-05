@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -15,6 +16,8 @@ type App struct {
 	inflight             sync.WaitGroup
 	upstreamOnce         sync.Once
 	upstream             *Upstream
+	alertMu              sync.Mutex
+	alerts               map[string]bool
 	Logger               *slog.Logger
 	KnowledgeReady       func() bool
 	Root                 string
@@ -37,6 +40,31 @@ func (a *App) Get(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// SetAlert records whether a background check finds trouble past its threshold; /readyz lists the active ones.
+// The state is in-process.
+func (a *App) SetAlert(name string, active bool) {
+	a.alertMu.Lock()
+	defer a.alertMu.Unlock()
+	if a.alerts == nil {
+		a.alerts = map[string]bool{}
+	}
+	a.alerts[name] = active
+}
+
+// ActiveAlerts returns the names of the active alerts, sorted.
+func (a *App) ActiveAlerts() []string {
+	a.alertMu.Lock()
+	defer a.alertMu.Unlock()
+	names := []string{}
+	for name, active := range a.alerts {
+		if active {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+	return names
 }
 
 // IsOwner reports whether user is the site owner: OWNER_USER_ID when set, else a case-insensitive OWNER_EMAIL match.

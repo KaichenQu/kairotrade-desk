@@ -18,8 +18,9 @@ var errFeedUnavailable = errors.New("market feed unavailable")
 var errFeedEmpty = errors.New("market feed returned no bars for a known symbol")
 var errOHLCVBudget = errors.New("OHLCV pass budget exhausted")
 
-// The sidecar retries a locked or empty fetch three times behind a 5 s lock wait (about 15.6 s
-// worst case); a shorter client timeout abandons a request that still holds the TradingView lock.
+// The sidecar ends a history call within 19.5 s when at most one socket step stalls per attempt
+// (attempts take the lock within 15 s, a stalled step ends by 17 s, the slowest measured fetch took
+// 2.5 s); a shorter client timeout abandons a request that still holds the TradingView lock.
 const feedCallTimeout = 20 * time.Second
 const feedCallBudget = feedCallTimeout + 2*time.Second
 const feedNegativeTTL = time.Hour
@@ -36,6 +37,17 @@ const feedTripsKey = ohlcvPrefix + "feed:empty:trips"
 
 // feedRollbackKey hands a tripped streak's negative series and charged failures to the series pass.
 const feedRollbackKey = ohlcvPrefix + "feed:empty:rollback"
+
+// feedOutageKey marks a pause until an answer with bars ends it; feedRecoveredKey then has the series pass wake
+// the series the outage backed off. The TTL matches the longest retry, the tiles' 24 hours.
+const feedOutageKey = ohlcvPrefix + "feed:outage"
+const feedRecoveredKey = ohlcvPrefix + "feed:recovered"
+const feedOutageTTL = 24 * time.Hour
+
+func (s *Service) pauseFeed(ctx context.Context, pause time.Duration) {
+	_ = s.store().SetShared(ctx, feedPausedKey, true, pause)
+	_ = s.store().SetShared(ctx, feedOutageKey, true, feedOutageTTL)
+}
 
 // seriesRefreshKey carries the series id of a call from refreshSeries.
 type seriesRefreshKey struct{}
@@ -144,7 +156,7 @@ func (s *Service) feedBlocked(ctx context.Context, in barInput) error {
 }
 
 // All history callers share this lane, including probes, scheduled series and registry kicks.
-func (s *Service) loadFeedBars(ctx context.Context, in barInput) (M, error) {
+func (s *Service) loadFeedBars(ctx context.Context, in barInput) (out M, err error) {
 	if err := s.feedBlocked(ctx, in); err != nil {
 		return nil, err
 	}
@@ -173,6 +185,12 @@ func (s *Service) loadFeedBars(ctx context.Context, in barInput) (M, error) {
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
+	// Only feed-level failures count toward the feed alert: one symbol without data says nothing about the feed.
+	defer func() {
+		if errors.Is(err, errFeedUnavailable) || errors.Is(err, core.ErrSourceCooldown) {
+			s.feedFailAt.Store(s.now().UnixNano())
+		}
+	}()
 	unavailable := status >= 500 || (status == 0 && callErr != nil) || errors.Is(callCtx.Err(), context.DeadlineExceeded)
 	failures := 0
 	if unavailable {
@@ -183,7 +201,7 @@ func (s *Service) loadFeedBars(ctx context.Context, in barInput) (M, error) {
 		return nil, err
 	}
 	if failures >= 3 {
-		_ = s.store().SetShared(ctx, feedPausedKey, true, 5*time.Minute)
+		s.pauseFeed(ctx, 5*time.Minute)
 		core.Logger(s.app).Warn("ohlcv_feed_paused")
 	}
 	if unavailable {
@@ -191,7 +209,7 @@ func (s *Service) loadFeedBars(ctx context.Context, in barInput) (M, error) {
 	}
 	// The sidecar does not send 429 today (a refusal arrives as an empty 200, see feedEmpty); kept for a future one.
 	if status == http.StatusTooManyRequests {
-		_ = s.store().SetShared(ctx, feedPausedKey, true, 5*time.Minute)
+		s.pauseFeed(ctx, 5*time.Minute)
 		core.Logger(s.app).Warn("ohlcv_feed_paused", "status", status)
 		return nil, core.ErrSourceCooldown
 	}
@@ -213,6 +231,10 @@ func (s *Service) loadFeedBars(ctx context.Context, in barInput) (M, error) {
 		_ = s.store().Delete(ctx, feedEmptyKey)
 	}
 	_ = s.store().SetShared(ctx, feedSeenKey(in), true, ohlcvTTL)
+	if outage, _ := s.store().Get(ctx, feedOutageKey, nil); outage {
+		_ = s.store().Delete(ctx, feedOutageKey)
+		_ = s.store().SetShared(ctx, feedRecoveredKey, true, feedOutageTTL)
+	}
 	return verified.bars(in.count), nil
 }
 
@@ -243,7 +265,7 @@ func (s *Service) feedEmpty(ctx context.Context, in barInput) error {
 		trips := 0
 		_, _ = s.store().Get(ctx, feedTripsKey, &trips)
 		pause := min(time.Hour, 5*time.Minute<<min(trips, 4))
-		_ = s.store().SetShared(ctx, feedPausedKey, true, pause)
+		s.pauseFeed(ctx, pause)
 		// The refusal, not the symbols, emptied these roots: lift their hour-long lockout and failures.
 		for _, id := range streak.Negative {
 			_ = s.store().Delete(ctx, ohlcvPrefix+"feed:negative:"+id)

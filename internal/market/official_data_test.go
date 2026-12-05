@@ -20,7 +20,7 @@ import (
 
 func officialFixture(t *testing.T, redis *miniredis.Miniredis, transport roundTripper) *Service {
 	t.Helper()
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	t.Cleanup(func() { cache.Close() })
 	s := New(&core.App{Env: map[string]string{"SEC_USER_AGENT": "KairoTrade/1.0 (+https://app.example.com)"}, Cache: cache, Client: &http.Client{Transport: transport}})
 	s.now = func() time.Time { return time.Date(2026, 10, 17, 12, 0, 0, 0, time.UTC) }

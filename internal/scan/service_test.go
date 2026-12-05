@@ -96,10 +96,8 @@ func TestAPIPlanSelectionAndPublicNames(t *testing.T) {
 			if tc.plan == "basic" && strings.Contains(w.Body.String(), "paid catalyst") {
 				t.Fatal("paid leak to Basic")
 			}
-			for _, output := range []string{w.Body.String(), FormatTelegram(r, core.English)} {
-				if privateModelName.MatchString(output) {
-					t.Fatal("private model in public output", output)
-				}
+			if privateModelName.MatchString(w.Body.String()) {
+				t.Fatal("private model in public output", w.Body.String())
 			}
 		})
 	}
@@ -109,7 +107,7 @@ func TestAPIPlanSelectionAndPublicNames(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 	// This test pins every forbidden spelling, independent of the production filter.
-	output := apiResponse(t, s, "/api/scan", "alice").Body.String() + FormatTelegram(run, core.English)
+	output := apiResponse(t, s, "/api/scan", "alice").Body.String()
 	for _, name := range []string{"deepseek", "grok", "xai", "claude", "anthropic", "openai", "gpt", "haiku", "sonnet", "opus"} {
 		if strings.Contains(strings.ToLower(output), name) {
 			t.Fatal(name)
@@ -212,12 +210,6 @@ func TestSourceFailurePublishesNothing(t *testing.T) {
 			comments := &fakeCommenter{reply: goodReply()}
 			s.free = comments
 			s.paid = comments
-			telegramCalls := 0
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { telegramCalls++; w.WriteHeader(200) }))
-			defer server.Close()
-			s.telegramURL = server.URL
-			f.app.Env["TELEGRAM_BOT_TOKEN"] = "fixture"
-			f.app.Env["TELEGRAM_CHAT_ID"] = "fixture"
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 			defer cancel()
 			want := ErrUnavailable
@@ -229,8 +221,8 @@ func TestSourceFailurePublishesNothing(t *testing.T) {
 			}
 			day, _ := ParseDate("2026-11-11")
 			run, err := s.Execute(ctx, day, "final")
-			if !errors.Is(err, want) || len(run.Rows) != 0 || f.saved != nil || f.exists || comments.calls != 0 || source.newsCalls != 0 || telegramCalls != 0 {
-				t.Fatal(run, err, f.saved, comments.calls, source.newsCalls, telegramCalls)
+			if !errors.Is(err, want) || len(run.Rows) != 0 || f.saved != nil || f.exists || comments.calls != 0 || source.newsCalls != 0 {
+				t.Fatal(run, err, f.saved, comments.calls, source.newsCalls)
 			}
 		})
 	}

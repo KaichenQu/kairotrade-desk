@@ -314,6 +314,7 @@ func (s *Service) syncSeriesOHLCV(ctx context.Context, only ...string) {
 	defer func() { _ = s.store().SetShared(context.WithoutCancel(ctx), seriesIndexKey, index, ohlcvTTL) }()
 	// A trip in another lane or an earlier pass is applied here, even while the pause holds.
 	s.applyEmptyRollback(ctx, index)
+	s.applyFeedRecovery(ctx, index)
 	if len(only) == 0 {
 		s.syncOHLCVWatchlist(ctx, index)
 	}
@@ -471,6 +472,24 @@ func (s *Service) applyEmptyRollback(ctx context.Context, index ohlcvIndex) {
 			if entry.Empties < tileDeadEmpties {
 				entry.RetryAt = ""
 			}
+			index[id] = entry
+		}
+	}
+}
+
+// applyFeedRecovery makes every scheduled series that an outage backed off due again once the feed has answered
+// with bars after a pause, tiles on their daily retry included. A never-seen root (Negative) keeps its hour, and as in
+// applyEmptyRollback a tile at tileDeadEmpties keeps its day: waking dead tiles would refill the empty streak, trip
+// again and wake them again on every recovery.
+func (s *Service) applyFeedRecovery(ctx context.Context, index ohlcvIndex) {
+	ctx = context.WithoutCancel(ctx)
+	if ok, _ := s.store().Get(ctx, feedRecoveredKey, nil); !ok {
+		return
+	}
+	_ = s.store().Delete(ctx, feedRecoveredKey)
+	for _, id := range seriesIDsFrom(index) {
+		if entry, ok := index[id]; ok && !entry.Negative && entry.Empties < tileDeadEmpties {
+			entry.RetryAt = ""
 			index[id] = entry
 		}
 	}

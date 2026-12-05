@@ -147,7 +147,7 @@ func (s *Store) Save(ctx context.Context, run Run) error {
 	}
 	if len(english) != 0 && s.app.Cache != nil {
 		// Publish before replacing the run. Until the generation is in SQL, readers cannot see the English copy.
-		// A cache outage only loses that copy (English readers see "—"); the run, its levels and the push still go through.
+		// A cache outage only loses that copy (English readers see "—"); the run and its levels still save.
 		if err := s.app.Cache.SetShared(ctx, scanCommentKey(run), english, 90*24*time.Hour); err != nil {
 			core.Logger(s.app).Warn("scan_english_comments_unsaved", "class", "cache")
 		}

@@ -53,7 +53,7 @@ func main() {
 	configureStrategyImport(app, strategies)
 	server := &http.Server{Addr: net.JoinHostPort(app.Get("HOST", "127.0.0.1"), app.Get("PORT", "3000")), Handler: applicationHandler(app, publicMarket, scanner, strategies), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20, BaseContext: func(net.Listener) context.Context { return requests }}
 	var workers sync.WaitGroup
-	workers.Add(7)
+	workers.Add(8)
 	go func() {
 		defer workers.Done()
 		core.RunWorker(ctx, app, "disclosures", publicMarket.RunDisclosureRefresh)
@@ -61,6 +61,7 @@ func main() {
 	go func() { defer workers.Done(); core.RunWorker(ctx, app, "public_market", publicMarket.RunPublicSync) }()
 	go func() { defer workers.Done(); core.RunWorker(ctx, app, "ohlcv_series", publicMarket.RunOHLCVSync) }()
 	go func() { defer workers.Done(); core.RunWorker(ctx, app, "watch_picks", publicMarket.RunWatchPicks) }()
+	go func() { defer workers.Done(); core.RunWorker(ctx, app, "feed_monitor", publicMarket.RunFeedMonitor) }()
 	go func() {
 		defer workers.Done()
 		core.RunWorker(ctx, app, "cache_stats", func(ctx context.Context) { core.RunCacheStats(ctx, app) })

@@ -84,7 +84,7 @@ func scheduledFixture(t *testing.T, redis *miniredis.Miniredis) (*Service, func(
 		t.Errorf("unexpected upstream %s", r.URL)
 		return nil, errors.New("unexpected upstream")
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	t.Cleanup(func() { cache.Close() })
 	s := New(&core.App{Root: t.TempDir(), Env: map[string]string{"SEC_USER_AGENT": "KairoTrade/1.0 (+https://app.example.com)", "FINNHUB_API_KEY": "fixture", "OHLCV_FEED_INTERVAL": "1ns"}, Cache: cache, Client: &http.Client{Transport: transport}})
 	s.now = func() time.Time { return time.Date(2026, 10, 17, 12, 0, 0, 0, time.UTC) }

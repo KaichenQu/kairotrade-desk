@@ -21,7 +21,7 @@ func TestQuoteRateLimitStopsPassAndKeepsStale(t *testing.T) {
 		calls++
 		return htmlResponse("private upstream body", 429), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	ctx := context.Background()

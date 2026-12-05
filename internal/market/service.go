@@ -42,6 +42,8 @@ type Service struct {
 	listingSlots       chan struct{}
 	listingFails       atomic.Int32
 	listingPausedUntil atomic.Int64
+	// feedFailAt is the unix nanosecond time of the last feed-level history failure, for the feed alert.
+	feedFailAt atomic.Int64
 }
 
 func New(a *core.App) *Service {

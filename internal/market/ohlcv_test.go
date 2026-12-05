@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"net/http"
 	"os"
 	"regexp"
@@ -32,10 +33,22 @@ func dailyChart(times ...int64) M {
 	return M{"chart": M{"result": []any{M{"meta": M{"instrumentType": "EQUITY", "regularMarketPrice": 102, "regularMarketTime": times[len(times)-1] + 6*3600}, "timestamp": timestamps, "indicators": M{"quote": []any{q}}}}}}
 }
 
+// pipeCache connects to redis over in-memory pipes: loopback TCP and the client's per-call socket check were about
+// half of this package's race-test time. A test that closes redis keeps core.NewCache.
+func pipeCache(redis *miniredis.Miniredis) *core.Cache {
+	cache := core.NewCache("redis://" + redis.Addr())
+	cache.Redis().Options().Dialer = func(context.Context, string, string) (net.Conn, error) {
+		client, server := net.Pipe()
+		redis.Server().ServeConn(server)
+		return client, nil
+	}
+	return cache
+}
+
 func dailyFixture(t *testing.T, transport roundTripper) (*Service, *miniredis.Miniredis, *time.Time) {
 	t.Helper()
 	redis := miniredis.RunT(t)
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	t.Cleanup(func() { cache.Close() })
 	s := New(&core.App{Cache: cache, Env: map[string]string{}, Client: &http.Client{Transport: transport}})
 	now := time.Date(2026, 10, 23, 20, 30, 0, 0, marketLocation)
@@ -125,7 +138,7 @@ func TestOHLCVBackfillSpacingBudgetAndRestart(t *testing.T) {
 			if cursor != wantCalls || redis.Exists(physicalCacheKey("lock:"+ohlcvPrefix+"backfill:lock")) {
 				t.Fatal("cursor or unreleased lock", cursor)
 			}
-			otherCache := core.NewCache("redis://" + redis.Addr())
+			otherCache := pipeCache(redis)
 			defer otherCache.Close()
 			other := New(&core.App{Cache: otherCache, Env: s.app.Env, Client: s.app.Client})
 			other.now, other.ohlcvSleep = s.now, s.ohlcvSleep
@@ -250,7 +263,7 @@ func TestOHLCVDailySlotMissingAndResume(t *testing.T) {
 	if status["dailyAt"] == nil || status["backfilledAt"] == nil {
 		t.Fatal(status)
 	}
-	otherCache := core.NewCache("redis://" + redis.Addr())
+	otherCache := pipeCache(redis)
 	defer otherCache.Close()
 	other := New(&core.App{Cache: otherCache, Env: s.app.Env, Client: s.app.Client})
 	other.now, other.ohlcvSleep = s.now, s.ohlcvSleep
@@ -461,7 +474,7 @@ func TestOHLCVDailyBudgetStopAndRestart(t *testing.T) {
 	redis.FastForward(15 * time.Minute)
 	*now = now.Add(15 * time.Minute)
 	limited = false
-	otherCache := core.NewCache("redis://" + redis.Addr())
+	otherCache := pipeCache(redis)
 	defer otherCache.Close()
 	other := New(&core.App{Cache: otherCache, Env: s.app.Env, Client: s.app.Client})
 	other.now, other.ohlcvSleep = s.now, s.ohlcvSleep

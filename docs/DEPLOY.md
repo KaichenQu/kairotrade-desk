@@ -23,7 +23,6 @@ For a single deployment, the Go server serves `web/dist` and the API from the sa
 | Research | `DEEPSEEK_API_KEY` for the default model and `REDIS_URL` for shared state. |
 | Intraday market data | `TV_SERVICE_URL` points to a service that implements the [feed interface](feed-interface.md). |
 | Notes | Configure the `R2_*` variables. File import additionally requires `VAULT_DIR` outside the checkout and `OWNER_USER_ID` or `OWNER_EMAIL`. |
-| Telegram scan alerts | Configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Set `TELEGRAM_LANG` to `en` (default) or `zh`. |
 | Host and port | Bind the API to `HOST=127.0.0.1` behind a TLS proxy on the same host. The default `PORT` is 3000. |
 
 Use [.env.example](../.env.example) as a key reference. Keep the server environment on the host and the
@@ -37,6 +36,18 @@ Use [.env.example](../.env.example) as a key reference. Keep the server environm
 database client in Docker. On an existing installation, use the first unapplied version.
 
 When a market feed is unavailable, eligible daily history can still use the daily fallback. Intraday prices and live streams stay unavailable until data arrives.
+
+### Alerts
+
+`/readyz` lists trouble that has lasted past its threshold in `alerts`, a sorted array of names left out when none is active. An active alert turns a `ready` answer into `degraded` and keeps HTTP 200; it never fails readiness. The state lives in the API process, so a restart clears it until the condition is seen again.
+
+| Alert | Active while | Clears |
+|---|---|---|
+| `feed` | Checked every minute when `TV_SERVICE_URL` is set. The feed has been unhealthy for 15 minutes in a row: its `/health` does not answer with HTTP 200 within 5 seconds or reports `state` `degraded`, or a history call found the feed unavailable or paused within the last 5 minutes (one symbol without data does not count), or the feed lanes are paused or were within the last 5 minutes. | On the first healthy check |
+| `feedRestarts` | 3 or more feed restarts in the last 6 hours. A restart is a successful `/health` answer whose `startedAt` differs from the one before; the first answer is the baseline. The restart times are kept in Redis for 6 hours, so an API restart keeps the count. A feed whose `/health` carries no `startedAt` never raises it. | When fewer than 3 remain in the window |
+| `redisMemory` | Checked hourly: `used_memory` at or above 80% of `maxmemory`. A `maxmemory` of 0 (no cap) never alerts. | On the first reading below 80% |
+
+The API sends no message itself: whatever polls `/readyz` decides who hears about an active alert.
 
 The GitHub workflow verifies pull requests and pushes to `main` on GitHub-hosted runners.
 

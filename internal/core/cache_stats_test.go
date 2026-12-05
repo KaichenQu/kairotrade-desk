@@ -27,7 +27,7 @@ func (h *cacheInfoHook) ProcessHook(next redis.ProcessHook) redis.ProcessHook {
 		section := cmd.Args()[1].(string)
 		h.sections = append(h.sections, section)
 		if section == "memory" {
-			cmd.(*redis.StringCmd).SetVal("# Memory\r\nused_memory:1024\r\nsecret_field:never-log\r\n")
+			cmd.(*redis.StringCmd).SetVal("# Memory\r\nused_memory:1024\r\nmaxmemory:4096\r\nsecret_field:never-log\r\n")
 		} else {
 			cmd.(*redis.StringCmd).SetVal("# Stats\r\nevicted_keys:2\r\nexpired_keys:3\r\n")
 		}
@@ -63,7 +63,10 @@ func TestCacheWriteBytesAndRedisInfoLog(t *testing.T) {
 	c.client.AddHook(hook)
 	var output bytes.Buffer
 	app := &App{Cache: c, Logger: slog.New(slog.NewJSONHandler(&output, nil))}
-	logCacheStats(ctx, app)
+	used, limit, ok := logCacheStats(ctx, app)
+	if used != 1024 || limit != 4096 || !ok {
+		t.Fatal(used, limit, ok)
+	}
 	var event map[string]any
 	if err := json.Unmarshal(output.Bytes(), &event); err != nil {
 		t.Fatal(err)

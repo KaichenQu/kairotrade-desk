@@ -416,6 +416,7 @@ func TestFeedEmptyStreak(t *testing.T) {
 // the hour-long negative path and never pause the feed, even for roots that returned bars on 1M first (feed:seen),
 // so the futures keep being fetched.
 func TestFeedEmptyIgnoresRegisteredRoots(t *testing.T) {
+	t.Parallel() // its own store and clock; the heavy tile tests overlap
 	for _, seen := range []bool{false, true} {
 		t.Run(fmt.Sprint("seen_on_1M=", seen), func(t *testing.T) {
 			var now *time.Time
@@ -622,6 +623,7 @@ func TestFeedEmptyTripRollsBackTileCharges(t *testing.T) {
 // the 24 h backoff; after the fill the test lifts them to one answer short of the limit instead of simulating the
 // day it takes (TestTileSeriesFullRefusalKeepsTilesRetrying runs a day).
 func TestTileSeriesDeadTilesBackOffBehindHealthy(t *testing.T) {
+	t.Parallel() // its own store and clock; the heavy tile tests overlap
 	dead, healthy := []string{}, []string{}
 	for i, root := range tileSeriesRoots[:30] {
 		for _, tf := range tileTimeframes {
@@ -690,6 +692,7 @@ func TestTileSeriesDeadTilesBackOffBehindHealthy(t *testing.T) {
 // of passes and trips. Each trip charges at most seven tiles and charged tiles sort behind, so the refusal spreads
 // across the 534 tiles and none comes near the empty limit.
 func TestTileSeriesFullRefusalKeepsTilesRetrying(t *testing.T) {
+	t.Parallel() // its own store and clock; the heavy tile tests overlap
 	s, redis, now := refusalFixture(t, notFuture)
 	ctx := context.Background()
 	start := *now
@@ -993,8 +996,10 @@ func TestTileSeriesRetentionAccumulates(t *testing.T) {
 
 // First fill of all 534 tile series at the default 1 s spacing, 12 tile calls a pass at most, with the futures served first throughout.
 func TestTileSeriesFillBudgetAndStorage(t *testing.T) {
+	t.Parallel() // its own store and clock; the heavy tile tests overlap
 	for _, latency := range []time.Duration{time.Second, 3 * time.Second} {
 		t.Run(latency.String(), func(t *testing.T) {
+			t.Parallel() // each latency has its own store and clock
 			var now *time.Time
 			var s *Service
 			calls := []string{}

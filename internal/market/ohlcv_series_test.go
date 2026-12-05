@@ -117,7 +117,7 @@ func TestSeriesWarmupBudgetRestartAndRefresh(t *testing.T) {
 					t.Fatal(counts, calls)
 				}
 			}
-			otherCache := core.NewCache("redis://" + redis.Addr())
+			otherCache := pipeCache(redis)
 			defer otherCache.Close()
 			other := New(&core.App{Cache: otherCache, Env: s.app.Env, Client: s.app.Client})
 			other.now, other.ohlcvSleep = s.now, s.ohlcvSleep

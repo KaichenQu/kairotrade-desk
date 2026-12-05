@@ -108,11 +108,7 @@ func Decode(data []byte) (Definition, error) {
 	if err := json.Unmarshal(data, &top); err != nil || top == nil {
 		return d, fmt.Errorf("expected JSON object")
 	}
-	checkFields := func(raw json.RawMessage, path string, allowed string) {
-		var obj map[string]json.RawMessage
-		if json.Unmarshal(raw, &obj) != nil {
-			return
-		}
+	checkObject := func(obj map[string]json.RawMessage, path string, allowed string) {
 		allowedFields := map[string]bool{}
 		for _, field := range strings.Fields(allowed) {
 			allowedFields[field] = true
@@ -128,7 +124,14 @@ func Decode(data []byte) (Definition, error) {
 			}
 		}
 	}
-	checkFields(data, "$", "version name timeframe source params series long short risk")
+	checkFields := func(raw json.RawMessage, path string, allowed string) {
+		var obj map[string]json.RawMessage
+		if json.Unmarshal(raw, &obj) == nil {
+			checkObject(obj, path, allowed)
+		}
+	}
+	// top already holds data parsed as an object; parsing data again cost a full pass.
+	checkObject(top, "$", "version name timeframe source params series long short risk")
 	checkFields(top["source"], "source", "url commit path author license copyright")
 	for _, key := range []string{"long", "short"} {
 		checkFields(top[key], key, "entry exit")

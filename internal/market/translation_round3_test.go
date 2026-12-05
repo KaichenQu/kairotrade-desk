@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"kairotrade/internal/core"
 )
 
 func TestTranslationAmbiguousSingletonStopsRun(t *testing.T) {
@@ -30,7 +29,7 @@ func TestTranslationAmbiguousSingletonStopsRun(t *testing.T) {
 				}
 				return jsonResponse(M{"choices": []any{M{"message": M{"content": content}}}}), nil
 			})
-			cache := core.NewCache("redis://" + redis.Addr())
+			cache := pipeCache(redis)
 			defer cache.Close()
 			s.app.Cache = cache
 			s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -89,7 +88,7 @@ func TestTranslationLaterGroupReservesCacheTime(t *testing.T) {
 		}
 		return translationReply(translationPayload(r), false), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test"

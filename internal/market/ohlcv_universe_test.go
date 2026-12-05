@@ -139,6 +139,7 @@ func TestOHLCVOwnerWatchlistRetentionRefreshAndCaps(t *testing.T) {
 }
 
 func TestOHLCVSlowFeedResumesLongerTimeframes(t *testing.T) {
+	t.Parallel() // its own store and clock; the heavy tile tests overlap
 	var s *Service
 	counts := map[string]int{}
 	s, _, now := dailyFixture(t, func(r *http.Request) (*http.Response, error) {

@@ -5,8 +5,6 @@ import (
 	"context"
 	"kairotrade/internal/llm"
 	"log/slog"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -108,24 +106,6 @@ func TestPendingCommentIsRevalidated(t *testing.T) {
 	row := f.saved["candidates"].([]any)[0].(map[string]any)
 	if row["free_comment_zh"] != nil || len(row["paid_risk_flags"].([]any)) != 0 {
 		t.Fatal(row)
-	}
-}
-func TestSchedulerEqualGenerationPendingSendsNoTelegram(t *testing.T) {
-	s, f, _ := fixtureService(t)
-	run := sampleRun(t)
-	f.run = runRecord(run)
-	f.exists = true
-	_ = f.app.Cache.SetShared(context.Background(), pendingRunKey(run.TradeDate, run.Phase), snapshotRun(run, nil), ScanMarkerTTL)
-	sends := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sends++; w.Write([]byte(`{"ok":true}`)) }))
-	defer server.Close()
-	s.telegramURL = server.URL
-	f.app.Env["TELEGRAM_BOT_TOKEN"] = "fixture"
-	f.app.Env["TELEGRAM_CHAT_ID"] = "fixture"
-	day, _ := ParseDate(run.TradeDate)
-	_, err := s.execute(context.Background(), day, run.Phase)
-	if err != nil || sends != 0 {
-		t.Fatal(err, sends)
 	}
 }
 func TestValidReplyAtDeadlineIsRetained(t *testing.T) {

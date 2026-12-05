@@ -28,10 +28,10 @@ func (s *cliSource) Headlines(context.Context, string, time.Time) ([]string, err
 	s.news++
 	return nil, errors.New("dry run must not request comments")
 }
-func TestDryRunFetchesWithoutWritesOrPush(t *testing.T) {
+func TestDryRunFetchesWithoutWrites(t *testing.T) {
 	source := &cliSource{}
 	app := &core.App{Env: map[string]string{}}
-	// No database or Telegram client exists: dry-run can only fetch from the provided source.
+	// No database exists: dry-run can only fetch from the provided source.
 	var out bytes.Buffer
 	err := runWithSource(context.Background(), []string{"run", "--dry-run", "--date", "2026-11-11", "--phase", "final"}, app, &out, source)
 	if err != nil || source.calls != 1 || source.news != 0 || !strings.Contains(out.String(), "TTEK") || !strings.Contains(out.String(), "40.37") || !strings.Contains(out.String(), "44.13") {

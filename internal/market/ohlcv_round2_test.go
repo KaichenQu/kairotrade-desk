@@ -156,8 +156,8 @@ func TestOHLCVFeedTimeoutOutlastsSidecarRetries(t *testing.T) {
 	if len(remaining) == 0 {
 		t.Fatal("a slow start left no budget for a sidecar call")
 	}
-	// The sidecar's own worst case is three 5 s lock waits plus 0.3 s pauses (about 15.6 s).
-	if remaining[0] < 18*time.Second {
+	// The sidecar ends a history call within 19.5 s.
+	if remaining[0] < 19500*time.Millisecond {
 		t.Fatal("client gives up before the sidecar finishes its retries", remaining[0])
 	}
 }

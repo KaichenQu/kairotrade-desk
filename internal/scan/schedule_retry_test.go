@@ -8,8 +8,6 @@ import (
 	"kairotrade/internal/core"
 	"kairotrade/internal/market"
 	"log/slog"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -54,7 +52,7 @@ func TestFailedSlotsKeepThreeSpacedAttemptsAcrossRestart(t *testing.T) {
 	}
 }
 func TestScanFailureClassesAndCalendarWarning(t *testing.T) {
-	for _, class := range []string{"compute", "deadline", "save", "telegram"} {
+	for _, class := range []string{"compute", "deadline", "save"} {
 		t.Run(class, func(t *testing.T) {
 			s, f, source := fixtureService(t)
 			var logs bytes.Buffer
@@ -66,21 +64,9 @@ func TestScanFailureClassesAndCalendarWarning(t *testing.T) {
 				source.err = context.DeadlineExceeded
 			case "save":
 				f.failSave = true
-			case "telegram":
-				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(500) }))
-				defer server.Close()
-				s.telegramURL = server.URL
-				f.app.Env["TELEGRAM_BOT_TOKEN"] = "fixture"
-				f.app.Env["TELEGRAM_CHAT_ID"] = "fixture"
 			}
 			s.refresh(context.Background())
-			event := "scan_run_failed"
-			cause := strings.Contains(logs.String(), "class="+class)
-			if class == "telegram" {
-				event = "scan_telegram_failed"
-				cause = !strings.Contains(logs.String(), "scan_run_failed")
-			}
-			if !strings.Contains(logs.String(), event) || !cause || strings.Contains(logs.String(), "private provider response") {
+			if !strings.Contains(logs.String(), "scan_run_failed") || !strings.Contains(logs.String(), "class="+class) || strings.Contains(logs.String(), "private provider response") {
 				t.Fatal(logs.String())
 			}
 		})

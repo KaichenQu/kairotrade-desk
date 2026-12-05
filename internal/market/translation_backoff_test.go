@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"kairotrade/internal/core"
 )
 
 func awaitSettledTranslation(t *testing.T, translator *newsTranslator, input []any) M {
@@ -33,6 +32,7 @@ func awaitSettledTranslation(t *testing.T, translator *newsTranslator, input []a
 func TestTranslationRejectionsBackOffWithoutBlockingNewArticles(t *testing.T) {
 	for _, reason := range []string{"NOT_CHINESE", "UNSAFE_CONTENT", "ID_MISMATCH", "RESPONSE_FORMAT"} {
 		t.Run(reason, func(t *testing.T) {
+			t.Parallel() // each reason has its own store and clock; the waits are real time
 			redis := miniredis.RunT(t)
 			now := time.Date(2026, 10, 30, 14, 0, 0, 0, time.UTC)
 			stuckCalls, newCalls := 0, 0
@@ -65,7 +65,7 @@ func TestTranslationRejectionsBackOffWithoutBlockingNewArticles(t *testing.T) {
 				content, _ := json.Marshal(M{"articles": values})
 				return jsonResponse(M{"choices": []any{M{"message": M{"content": string(content)}, "finish_reason": "stop"}}}), nil
 			})
-			cache := core.NewCache("redis://" + redis.Addr())
+			cache := pipeCache(redis)
 			defer cache.Close()
 			s.app.Cache = cache
 			s.app.Env["DEEPSEEK_API_KEY"] = "test-key"
@@ -133,7 +133,7 @@ func TestTranslationProviderFormatRecoversNextSlot(t *testing.T) {
 		}
 		return modelTranslation(r, false)
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test-key"

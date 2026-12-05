@@ -315,8 +315,8 @@ func TestOverlappingTranslationBatchesReuseSiblingCompletedByAnotherProcess(t *t
 		}
 		return modelTranslation(request, false)
 	})
-	firstCache := core.NewCache("redis://" + redis.Addr())
-	secondCache := core.NewCache("redis://" + redis.Addr())
+	firstCache := pipeCache(redis)
+	secondCache := pipeCache(redis)
 	defer firstCache.Close()
 	defer secondCache.Close()
 	one.app.Cache = firstCache

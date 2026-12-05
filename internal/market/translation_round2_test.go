@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"kairotrade/internal/core"
 )
 
 func translationPayload(r *http.Request) []any {
@@ -57,7 +56,7 @@ func TestTranslationProviderTimeoutPreservesLadder(t *testing.T) {
 		}
 		return translationReply(translationPayload(r), true), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -102,7 +101,7 @@ func TestTranslationProviderFormatFaultDoesNotBookArticles(t *testing.T) {
 				}
 				return jsonResponse(M{"choices": []any{M{"message": M{"content": `{"wrong":[]}`}}}}), nil
 			})
-			cache := core.NewCache("redis://" + redis.Addr())
+			cache := pipeCache(redis)
 			defer cache.Close()
 			s.app.Cache = cache
 			s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -160,7 +159,7 @@ func TestTranslationPoisonBatchIsolatesWithoutBlockingFreshArticles(t *testing.T
 				}
 				return translationReply(input, false), nil
 			})
-			cache := core.NewCache("redis://" + redis.Addr())
+			cache := pipeCache(redis)
 			defer cache.Close()
 			s.app.Cache = cache
 			s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -240,7 +239,7 @@ func TestTranslationIsolationResumesAfterBudgetBeforeFreshNews(t *testing.T) {
 		}
 		return translationReply(input, false), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -293,7 +292,7 @@ func TestTranslationIsolationStopsOnCacheDisconnect(t *testing.T) {
 		redis.SetError("ERR cache unavailable")
 		return translationReply(translationPayload(r), false), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test"
@@ -321,7 +320,7 @@ func TestTranslationPoisonRemainsIsolatedAfterBackoff(t *testing.T) {
 		}
 		return translationReply(input, false), nil
 	})
-	cache := core.NewCache("redis://" + redis.Addr())
+	cache := pipeCache(redis)
 	defer cache.Close()
 	s.app.Cache = cache
 	s.app.Env["DEEPSEEK_API_KEY"] = "test"

@@ -80,7 +80,7 @@ type watchPickFixture struct {
 func newWatchPickFixture(t *testing.T) *watchPickFixture {
 	t.Helper()
 	f := &watchPickFixture{t: t, redis: miniredis.RunT(t), rows: map[string]json.RawMessage{}, calls: map[string]int{}, status: map[string]int{}, metrics: map[string]M{}, ratings: map[string]M{}, types: map[string]string{}}
-	cache := core.NewCache("redis://" + f.redis.Addr())
+	cache := pipeCache(f.redis)
 	t.Cleanup(func() { cache.Close() })
 	f.s = New(&core.App{Env: map[string]string{"FINNHUB_API_KEY": "fixture-key", "SUPABASE_URL": "https://supabase.test", "SUPABASE_SERVICE_ROLE_KEY": "service-key"}, Cache: cache, Client: &http.Client{Transport: roundTripper(f.roundTrip)}})
 	f.s.now = func() time.Time { return watchPickNow }

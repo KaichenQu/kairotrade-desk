@@ -3,9 +3,6 @@ package scan
 import (
 	"context"
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"kairotrade/internal/core"
@@ -95,31 +92,17 @@ func (c *tickerCommenter) CompleteJSONBounded(ctx context.Context, system string
 	}
 	return reply, llm.Usage{Valid: true, PromptTokens: 100, CompletionTokens: 20}, nil
 }
-func TestRejectedCommentKeepsMarketRowsAndTelegram(t *testing.T) {
+func TestRejectedCommentKeepsMarketRows(t *testing.T) {
 	s, f, source := fixtureService(t)
 	source.result.Candidates = append(source.result.Candidates, source.result.Candidates[0])
 	source.result.Candidates[1].Ticker = "XAIR"
 	source.result.Candidates[1].Name = "Sonnet BioTherapeutics"
 	client := &tickerCommenter{}
 	s.free = client
-	called := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		called++
-		var body map[string]any
-		json.NewDecoder(r.Body).Decode(&body)
-		if !strings.Contains(body["text"].(string), "XAIR") {
-			t.Error(body)
-		}
-		w.Write([]byte(`{"ok":true}`))
-	}))
-	defer server.Close()
-	s.telegramURL = server.URL
-	f.app.Env["TELEGRAM_BOT_TOKEN"] = "fixture"
-	f.app.Env["TELEGRAM_CHAT_ID"] = "fixture"
 	day, _ := ParseDate("2026-11-11")
 	run, err := s.Execute(context.Background(), day, "final")
-	if err != nil || len(run.Rows) != 2 || run.Rows[0].Free != nil || run.Rows[1].Free == nil || client.calls != 2 || run.Free.Status != "partial" || called != 1 {
-		t.Fatal(run, err, client.calls, called)
+	if err != nil || len(run.Rows) != 2 || run.Rows[0].Free != nil || run.Rows[1].Free == nil || client.calls != 2 || run.Free.Status != "partial" {
+		t.Fatal(run, err, client.calls)
 	}
 	f.run = runRecord(run)
 	w := apiResponse(t, s, "/api/scan?lang=zh", "alice")
@@ -174,16 +157,10 @@ func TestCatalystVendorNullsOnlyCatalystWithoutRetry(t *testing.T) {
 	reply["catalyst"] = "Expanded OpenAI agreement"
 	client := &fakeCommenter{reply: reply}
 	s.free = client
-	calls := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++; w.Write([]byte(`{"ok":true}`)) }))
-	defer server.Close()
-	s.telegramURL = server.URL
-	f.app.Env["TELEGRAM_BOT_TOKEN"] = "fixture"
-	f.app.Env["TELEGRAM_CHAT_ID"] = "fixture"
 	day, _ := ParseDate("2026-11-11")
 	run, err := s.Execute(context.Background(), day, "final")
-	if err != nil || client.calls != 1 || f.reserveCalls != 1 || calls != 1 || run.Free.Status != "complete" || run.Rows[0].Free == nil || run.Rows[0].Free.Catalyst != "" || run.Rows[0].Free.Text == "" || len(run.Rows[0].Free.RiskFlags) != 1 {
-		t.Fatal(run, err, client.calls, calls)
+	if err != nil || client.calls != 1 || f.reserveCalls != 1 || run.Free.Status != "complete" || run.Rows[0].Free == nil || run.Rows[0].Free.Catalyst != "" || run.Rows[0].Free.Text == "" || len(run.Rows[0].Free.RiskFlags) != 1 {
+		t.Fatal(run, err, client.calls)
 	}
 	stored := f.saved["candidates"].([]any)[0].(map[string]any)
 	if stored["free_catalyst"] != nil || stored["free_comment_zh"] == nil || stored["free_quality"] == nil {

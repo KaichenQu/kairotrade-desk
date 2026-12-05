@@ -23,11 +23,9 @@ type Service struct {
 	paid                Commenter
 	now                 func() time.Time
 	sleep               func(context.Context, time.Duration) error
-	telegramURL         string
 	unavailableOnce     sync.Once
 	planUnavailableOnce sync.Once
 	commentTimeout      time.Duration
-	telegramOnce        sync.Once
 	calendarOnce        sync.Once
 	priceWarnings       [2]sync.Once
 	hotUnavailableOnce  sync.Once
@@ -35,7 +33,7 @@ type Service struct {
 }
 
 func New(app *core.App, source Source, paid Commenter) *Service {
-	s := &Service{app: app, source: source, store: NewStore(app), paid: paid, now: time.Now, sleep: waitContext, telegramURL: "https://api.telegram.org", commentTimeout: CommentTimeout}
+	s := &Service{app: app, source: source, store: NewStore(app), paid: paid, now: time.Now, sleep: waitContext, commentTimeout: CommentTimeout}
 	s.freeCommentPrices()
 	if app.Get("DEEPSEEK_API_KEY", "") != "" {
 		s.free = llm.New(app).WithoutThinking()
@@ -200,9 +198,6 @@ func (s *Service) execute(ctx context.Context, day time.Time, phase string) (res
 		}
 		if applied {
 			pending.AppliedPending = true
-			if e = s.sendTelegram(ctx, pending); e != nil {
-				core.Logger(s.app).Warn("scan_telegram_failed", "date", day.Format("2006-01-02"), "phase", phase)
-			}
 			return pending, nil
 		}
 		manual, _ := ctx.Value(manualScanKey{}).(bool)
@@ -291,9 +286,6 @@ func (s *Service) execute(ctx context.Context, day time.Time, phase string) (res
 		if err != nil {
 			return run, scanFailure("save", err)
 		}
-	}
-	if err = s.sendTelegram(ctx, run); err != nil {
-		core.Logger(s.app).Warn("scan_telegram_failed", "date", day.Format("2006-01-02"), "phase", phase)
 	}
 	return run, nil
 }

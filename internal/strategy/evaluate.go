@@ -93,62 +93,207 @@ func missing(t string) value {
 	return num(math.NaN())
 }
 
-type node struct {
-	op, name string
-	literal  value
-	args     []*node
-	length   int
-	avg      average
-	win      window
-	rsi      relativeStrength
+// source is a name resolved once at compile time: a parameter, a price or an
+// earlier series, with the value it has before the first bar.
+type source struct {
+	param  *value
+	price  string
+	series int
+	before value
 }
 
-func compile(d Definition, x Expr) *node {
+func (e *evaluator) resolve(name string) source {
+	s := source{before: missing(e.types[name]), price: name}
+	if p, ok := e.d.Params[name]; ok {
+		v := fromLiteral(p)
+		s.param = &v
+	} else if !prices[name] {
+		s.price, s.series = "", e.index[name]
+	}
+	return s
+}
+
+// compiled evaluates one expression at bar e.i. Each closure holds its own
+// indicator state. Closures keep the per-node work to straight-line code: the
+// tree-walking switch they replace dominated long evaluations, most of all
+// under the race detector with atomic coverage counters.
+type compiled func(e *evaluator) value
+
+func (e *evaluator) compile(x Expr) compiled {
+	d := e.d
 	if name, ok := x.(string); ok {
 		if p, ok := d.Params[name]; ok {
-			return &node{op: "literal", literal: fromLiteral(p)}
+			v := fromLiteral(p)
+			return func(*evaluator) value { return v }
 		}
-		return &node{op: "name", name: name}
+		switch name {
+		case "open":
+			return func(e *evaluator) value { return num(e.bars[e.i].Open) }
+		case "high":
+			return func(e *evaluator) value { return num(e.bars[e.i].High) }
+		case "low":
+			return func(e *evaluator) value { return num(e.bars[e.i].Low) }
+		case "close":
+			return func(e *evaluator) value { return num(e.bars[e.i].Close) }
+		case "volume":
+			return func(e *evaluator) value { return num(e.bars[e.i].Volume) }
+		}
+		series := e.index[name]
+		return func(e *evaluator) value { return e.history[series][e.i] }
 	}
 	a, ok := x.([]any)
 	if !ok {
-		return &node{op: "literal", literal: fromLiteral(x)}
+		v := fromLiteral(x)
+		return func(*evaluator) value { return v }
 	}
-	n := &node{op: a[0].(string)}
-	if n.op == "prev" {
-		n.name = a[1].(string)
-		n.length = int(a[2].(float64))
-		return n
+	op := a[0].(string)
+	if op == "prev" {
+		src := e.resolve(a[1].(string))
+		length := int(a[2].(float64))
+		return func(e *evaluator) value { return e.named(&src, e.i-length) }
 	}
-	end := len(a)
-	switch n.op {
+	end, length := len(a), 0
+	switch op {
 	case "atr", "ema", "sma", "rma", "rsi", "highest", "lowest":
-		n.length = int(static(d, a[end-1]).(float64))
+		length = int(static(d, a[end-1]).(float64))
 		end--
 	}
+	var args []compiled
 	for _, a := range a[1:end] {
-		n.args = append(n.args, compile(d, a))
+		args = append(args, e.compile(a))
 	}
-	return n
+	switch op {
+	case "atr":
+		var avg average
+		return func(e *evaluator) value {
+			var previous *Bar
+			if e.i > 0 {
+				previous = &e.bars[e.i-1]
+			}
+			return num(avg.next(trueRange(e.bars[e.i], previous), length, false))
+		}
+	// Pine v6 uses lazy boolean and ternary evaluation:
+	// https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/#lazy-evaluation-of-conditions
+	// Indicator calls that must run every bar belong in preceding named series.
+	case "if":
+		test, then, otherwise := args[0], args[1], args[2]
+		return func(e *evaluator) value {
+			if test(e).b {
+				return then(e)
+			}
+			return otherwise(e)
+		}
+	case "and":
+		l, r := args[0], args[1]
+		return func(e *evaluator) value { return boolean(l(e).b && r(e).b) }
+	case "or":
+		l, r := args[0], args[1]
+		return func(e *evaluator) value { return boolean(l(e).b || r(e).b) }
+	}
+	x0 := args[0]
+	switch op {
+	case "not":
+		return func(e *evaluator) value { return boolean(!x0(e).b) }
+	case "na":
+		return func(e *evaluator) value { return boolean(math.IsNaN(x0(e).n)) }
+	case "ema", "rma":
+		var avg average
+		ema := op == "ema"
+		return func(e *evaluator) value { return num(avg.next(x0(e).n, length, ema)) }
+	case "sma":
+		var w window
+		return func(e *evaluator) value { return num(w.next(x0(e).n, length, "sma")) }
+	case "highest", "lowest":
+		var w window
+		highest := op == "highest"
+		return func(e *evaluator) value { return num(w.extremum(x0(e).n, length, highest)) }
+	case "rsi":
+		var rsi relativeStrength
+		return func(e *evaluator) value { return num(rsi.next(x0(e).n, length)) }
+	case "abs":
+		return func(e *evaluator) value { return num(math.Abs(x0(e).n)) }
+	}
+	// Binary operands are evaluated left to right, as indicator state requires.
+	x1 := args[1]
+	switch op {
+	case "max":
+		return func(e *evaluator) value { a := x0(e); b := x1(e); return num(math.Max(a.n, b.n)) }
+	case "min":
+		return func(e *evaluator) value { a := x0(e); b := x1(e); return num(math.Min(a.n, b.n)) }
+	case "+":
+		return func(e *evaluator) value { a := x0(e); b := x1(e); return num(a.n + b.n) }
+	case "-":
+		return func(e *evaluator) value { a := x0(e); b := x1(e); return num(a.n - b.n) }
+	case "*":
+		return func(e *evaluator) value { a := x0(e); b := x1(e); return num(float64(a.n * b.n)) }
+	case "/":
+		return func(e *evaluator) value {
+			a := x0(e)
+			b := x1(e)
+			if b.n == 0 {
+				return num(math.NaN())
+			}
+			return num(a.n / b.n)
+		}
+	}
+	var test func(a, b float64) bool
+	switch op {
+	case ">":
+		test = func(a, b float64) bool { return a > b }
+	case ">=":
+		test = func(a, b float64) bool { return a >= b }
+	case "<":
+		test = func(a, b float64) bool { return a < b }
+	case "<=":
+		test = func(a, b float64) bool { return a <= b }
+	case "==":
+		test = func(a, b float64) bool { return a == b }
+	default:
+		test = func(a, b float64) bool { return a != b }
+	}
+	equal := op == "=="
+	ordered := op != "==" && op != "!="
+	return func(e *evaluator) value {
+		a := x0(e)
+		b := x1(e)
+		if a.boolean {
+			if ordered {
+				return boolean(test(a.n, b.n))
+			}
+			return boolean((a.b == b.b) == equal)
+		}
+		// Pine v6 comparisons involving numeric na are false, including !=:
+		// https://www.tradingview.com/pine-script-docs/language/operators/#comparison-operators
+		// https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/#boolean-values-cannot-be-na
+		if math.IsNaN(a.n) || math.IsNaN(b.n) {
+			return boolean(false)
+		}
+		// https://www.tradingview.com/pine-script-docs/language/type-system/#float
+		// Pine rounds float comparison operands to nine fractional digits.
+		return boolean(test(pineComparisonNumber(a.n), pineComparisonNumber(b.n)))
+	}
 }
 
 type evaluator struct {
 	d       Definition
 	bars    []Bar
-	history map[string][]value
+	history [][]value
+	index   map[string]int
 	types   map[string]string
 	i       int
 }
 
-func (e *evaluator) named(name string, i int) value {
+func (e *evaluator) named(s *source, i int) value {
 	if i < 0 {
-		return missing(e.types[name])
+		return s.before
 	}
-	if p, ok := e.d.Params[name]; ok {
-		return fromLiteral(p)
+	if s.param != nil {
+		return *s.param
 	}
-	b := e.bars[i]
-	switch name {
+	b := &e.bars[i]
+	switch s.price {
+	case "":
+		return e.history[s.series][i]
 	case "open":
 		return num(b.Open)
 	case "high":
@@ -157,106 +302,8 @@ func (e *evaluator) named(name string, i int) value {
 		return num(b.Low)
 	case "close":
 		return num(b.Close)
-	case "volume":
-		return num(b.Volume)
 	}
-	return e.history[name][i]
-}
-func (e *evaluator) eval(n *node) value {
-	switch n.op {
-	case "literal":
-		return n.literal
-	case "name":
-		return e.named(n.name, e.i)
-	case "prev":
-		return e.named(n.name, e.i-n.length)
-	case "atr":
-		var previous *Bar
-		if e.i > 0 {
-			previous = &e.bars[e.i-1]
-		}
-		return num(n.avg.next(trueRange(e.bars[e.i], previous), n.length, false))
-	}
-	// Pine v6 uses lazy boolean and ternary evaluation:
-	// https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/#lazy-evaluation-of-conditions
-	// Indicator calls that must run every bar belong in preceding named series.
-	switch n.op {
-	case "if":
-		if e.eval(n.args[0]).b {
-			return e.eval(n.args[1])
-		}
-		return e.eval(n.args[2])
-	case "and":
-		return boolean(e.eval(n.args[0]).b && e.eval(n.args[1]).b)
-	case "or":
-		return boolean(e.eval(n.args[0]).b || e.eval(n.args[1]).b)
-	}
-	a := e.eval(n.args[0])
-	var b value
-	if len(n.args) > 1 {
-		b = e.eval(n.args[1])
-	}
-	switch n.op {
-	case "not":
-		return boolean(!a.b)
-	case "na":
-		return boolean(math.IsNaN(a.n))
-	case "ema", "rma":
-		return num(n.avg.next(a.n, n.length, n.op == "ema"))
-	case "sma", "highest", "lowest":
-		return num(n.win.next(a.n, n.length, n.op))
-	case "rsi":
-		return num(n.rsi.next(a.n, n.length))
-	case "abs":
-		return num(math.Abs(a.n))
-	case "max":
-		return num(math.Max(a.n, b.n))
-	case "min":
-		return num(math.Min(a.n, b.n))
-	case "+":
-		return num(a.n + b.n)
-	case "-":
-		return num(a.n - b.n)
-	case "*":
-		return num(float64(a.n * b.n))
-	case "/":
-		if b.n == 0 {
-			return num(math.NaN())
-		}
-		return num(a.n / b.n)
-	}
-	// Pine v6 comparisons involving numeric na are false, including !=:
-	// https://www.tradingview.com/pine-script-docs/language/operators/#comparison-operators
-	// https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-6/#boolean-values-cannot-be-na
-	if !a.boolean && (math.IsNaN(a.n) || math.IsNaN(b.n)) {
-		return boolean(false)
-	}
-	// https://www.tradingview.com/pine-script-docs/language/type-system/#float
-	// Pine rounds float comparison operands to nine fractional digits.
-	if !a.boolean {
-		a.n = pineComparisonNumber(a.n)
-		b.n = pineComparisonNumber(b.n)
-	}
-	switch n.op {
-	case ">":
-		return boolean(a.n > b.n)
-	case ">=":
-		return boolean(a.n >= b.n)
-	case "<":
-		return boolean(a.n < b.n)
-	case "<=":
-		return boolean(a.n <= b.n)
-	case "==":
-		if a.boolean {
-			return boolean(a.b == b.b)
-		}
-		return boolean(a.n == b.n)
-	default:
-		if a.boolean {
-			return boolean(a.b != b.b)
-		}
-		return boolean(a.n != b.n)
-	}
+	return num(b.Volume)
 }
 
 func pineComparisonNumber(x float64) float64 {
@@ -330,12 +377,11 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 			return Result{}, fmt.Errorf("unordered bar %d", i)
 		}
 	}
-	e := evaluator{d: d, bars: bars, history: map[string][]value{}, types: map[string]string{}}
-	roots := make([]*node, len(d.Series))
+	e := evaluator{d: d, bars: bars, history: make([][]value, len(d.Series)), index: map[string]int{}, types: map[string]string{}}
 	for i, s := range d.Series {
-		roots[i] = compile(d, s.Expr)
 		e.types[s.Name] = s.Type
-		e.history[s.Name] = make([]value, 0, len(bars))
+		e.index[s.Name] = i
+		e.history[i] = make([]value, 0, len(bars))
 	}
 	for p := range prices {
 		e.types[p] = "number"
@@ -343,14 +389,20 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 	for p, x := range d.Params {
 		e.types[p] = literalType(x)
 	}
-	sides := map[string][2]*node{}
-	for _, s := range []struct {
-		name string
-		side *Side
-	}{{"long", d.Long}, {"short", d.Short}} {
-		if s.side != nil {
-			sides[s.name] = [2]*node{compile(d, s.side.Entry), compile(d, s.side.Exit)}
+	roots := make([]compiled, len(d.Series))
+	for i, s := range d.Series {
+		roots[i] = e.compile(s.Expr)
+	}
+	directions := [2]string{"long", "short"}
+	var sides [2]*[2]compiled
+	for i, side := range [2]*Side{d.Long, d.Short} {
+		if side != nil {
+			sides[i] = &[2]compiled{e.compile(side.Entry), e.compile(side.Exit)}
 		}
+	}
+	var riskATR source
+	if d.Risk != nil {
+		riskATR = e.resolve(d.Risk.ATR)
 	}
 	result := Result{Trades: []Trade{}, State: State{Status: "flat"}, Series: map[string]any{}, Warmup: validation.Warmup, Stable: validation.Stable}
 	riskEnabled := d.Risk != nil && (d.Risk.Enabled == nil || static(d, d.Risk.Enabled).(bool))
@@ -421,7 +473,7 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 		}
 		historical := frozen && relocking && through != nil && !b.Time.Add(30*time.Minute).After(*through)
 		if current >= 0 && !historical {
-			t := result.Trades[current]
+			t := &result.Trades[current]
 			if t.Stop != nil && t.Target != nil {
 				stopHit, targetHit := b.Low <= *t.Stop, b.High >= *t.Target
 				stopGap, targetGap := b.Open <= *t.Stop, b.Open >= *t.Target
@@ -449,14 +501,14 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 				}
 			}
 		}
-		for j, s := range d.Series {
-			e.history[s.Name] = append(e.history[s.Name], e.eval(roots[j]))
+		for j, root := range roots {
+			e.history[j] = append(e.history[j], root(&e))
 		}
 		entry, exit := "", false
-		for _, direction := range []string{"long", "short"} {
-			if nodes, ok := sides[direction]; ok {
-				enter := e.eval(nodes[0]).b
-				leave := e.eval(nodes[1]).b
+		for k, direction := range directions {
+			if nodes := sides[k]; nodes != nil {
+				enter := nodes[0](&e).b
+				leave := nodes[1](&e).b
 				if enter {
 					entry = direction
 				}
@@ -472,7 +524,7 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 		willRelock := !historical && riskEnabled && !exit && entry != "" && current >= 0 && result.Trades[current].Direction == entry && relocking
 		var atr *float64
 		if (newEntry || willRelock) && d.Risk != nil {
-			atr = pointer(e.named(d.Risk.ATR, i).n)
+			atr = pointer(e.named(&riskATR, i).n)
 			if atr != nil && *atr < 0 {
 				return Result{}, fmt.Errorf("negative risk ATR at bar %d", i)
 			}
@@ -500,10 +552,10 @@ func evaluateStored(d Definition, bars []Bar, existing []Signal) (Result, error)
 			pending = &Pending{Action: "exit", Direction: result.Trades[current].Direction, SignalTime: b.Time, ReferencePrice: b.Close}
 		}
 	}
-	for _, s := range d.Series {
+	for j, s := range d.Series {
 		result.Series[s.Name] = missing(s.Type).display()
 		if len(bars) > 0 {
-			result.Series[s.Name] = e.history[s.Name][len(bars)-1].display()
+			result.Series[s.Name] = e.history[j][len(bars)-1].display()
 		}
 	}
 	if current >= 0 {

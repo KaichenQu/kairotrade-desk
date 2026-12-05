@@ -150,7 +150,7 @@ Model risk flags are ids from this closed vocabulary. The server de-duplicates m
 | `dilution` | 股本稀释风险 | `debt` | 债务压力 |
 | `regulatory` | 监管风险 | `uncertain_catalyst` | 催化不明 |
 
-Pending commentary recovery uses only the shared cache for up to 14 days and the existing three-attempt slot budget. Corrupt or mismatched entries are logged with a bounded class, deleted and treated as absent; restored comments pass the same field checks before saving. Cache loss can discard commentary; the mechanical run stays saved and completed slots do not reserve comments again. Only a call that writes a run sends Telegram. The CLI reports when it applies pending commentary. An equal or superseded entry on a manual CLI run is cleared before a fresh computation; scheduled recovery remains a no-op in that case and does not reserve again.
+Pending commentary recovery uses only the shared cache for up to 14 days and the existing three-attempt slot budget. Corrupt or mismatched entries are logged with a bounded class, deleted and treated as absent; restored comments pass the same field checks before saving. Cache loss can discard commentary; the mechanical run stays saved and completed slots do not reserve comments again. The CLI reports when it applies pending commentary. An equal or superseded entry on a manual CLI run is cleared before a fresh computation; scheduled recovery remains a no-op in that case and does not reserve again.
 
 ## Daily watch picks
 
